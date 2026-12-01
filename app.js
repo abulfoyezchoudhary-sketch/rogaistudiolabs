@@ -494,25 +494,18 @@
 
   async function runAiHordeDirect(model, promptText, onStatus) {
     onStatus('Submitting to AI Horde (' + model.hordeModel + ')...');
-    const subRes = await fetch('https://aihorde.net/api/v2/generate/async', {
+    const sub = await apiJson('/api/horde', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'rogaistudio:2.0:web' },
-      body: JSON.stringify({ prompt: promptText, models: [model.hordeModel], nsfw: false, censor_nsfw: true, params: { width: 512, height: 512, steps: 24, n: 1 } })
+      body: JSON.stringify({ action: 'submit', modelId: model.id, prompt: promptText })
     });
-    if (!subRes.ok) throw new Error('AI Horde busy (HTTP ' + subRes.status + ').');
-    const { id: jobId, message } = await subRes.json();
-    if (!jobId) throw new Error(message || 'AI Horde rejected request.');
     for (let i = 0; i < 36; i++) {
       await new Promise((r) => setTimeout(r, 3000));
-      const chk = await (await fetch('https://aihorde.net/api/v2/generate/check/' + jobId, { headers: { 'Client-Agent': 'rogaistudio:2.0:web' } })).json();
-      if (chk.faulted) throw new Error('AI Horde worker faulted.');
-      if (chk.done) {
-        const st = await (await fetch('https://aihorde.net/api/v2/generate/status/' + jobId, { headers: { 'Client-Agent': 'rogaistudio:2.0:web' } })).json();
-        const img = st.generations && st.generations[0] && st.generations[0].img;
-        if (img) return img;
-        throw new Error('No image returned by AI Horde.');
-      }
-      onStatus('AI Horde queue position ' + (chk.queue_position || 0) + ' (~' + (chk.wait_time || 15) + 's)...');
+      const poll = await apiJson('/api/horde', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'poll', hordeJobId: sub.id })
+      });
+      if (poll.done && poll.image) return poll.image;
+      onStatus('AI Horde queue position ' + (poll.queuePosition || 0) + ' (~' + (poll.waitTime || 15) + 's)...');
     }
     throw new Error('AI Horde timed out.');
   }
@@ -585,7 +578,7 @@
       renderAccountUI();
 
       let mediaUrl;
-      if (model.provider === 'cf') {
+      if (model.provider === 'cf' || model.provider === 'nvidia') {
         mediaUrl = authz.image;
       } else if (model.provider === 'horde') {
         mediaUrl = await runAiHordeDirect(model, promptText, updateStatus);
@@ -593,7 +586,7 @@
         mediaUrl = await runGradioDirect(model, promptText || 'Enhance image clarity', state.refFile, updateStatus);
       }
 
-      if (model.provider !== 'cf' && jobId) {
+      if (model.provider !== 'cf' && model.provider !== 'nvidia' && jobId) {
         const done = await apiJson('/api/generate/complete', {
           method: 'POST',
           body: JSON.stringify({ jobId, outcome: 'completed' })
@@ -612,7 +605,7 @@
       await refreshSession();
       showToast('Generation complete!');
     } catch (err) {
-      if (jobId && model.provider !== 'cf') {
+      if (jobId && model.provider !== 'cf' && model.provider !== 'nvidia') {
         try {
           const ref = await apiJson('/api/generate/complete', {
             method: 'POST',
@@ -662,7 +655,7 @@
     const statsGrid = document.getElementById('adminStatsGrid');
     const listEl = document.getElementById('adminPromosList');
     try {
-      const [stats, promosData] = await Promise.all([apiJson('/api/admin/stats'), apiJson('/api/admin/promos')]);
+      const [stats, promosData, keysData] = await Promise.all([apiJson('/api/admin/stats'), apiJson('/api/admin/promos'), apiJson('/api/admin/keys').catch(() => ({ keys: [] }))]);
       statsGrid.innerHTML = `
         <div style="padding:12px;border-radius:12px;background:#0e191b;border:1px solid var(--border-light);"><div style="font-size:0.72rem;color:var(--ink-muted);">Users</div><div style="font-size:1.3rem;font-weight:700;">${escapeHtml(stats.users)}</div></div>
         <div style="padding:12px;border-radius:12px;background:#0e191b;border:1px solid var(--border-light);"><div style="font-size:0.72rem;color:var(--ink-muted);">Generations</div><div style="font-size:1.3rem;font-weight:700;">${escapeHtml(stats.totalGenerations)}</div></div>
@@ -682,6 +675,30 @@
         });
         listEl.appendChild(row);
       });
+      const keysListEl = document.getElementById('adminKeysList');
+      if (keysListEl) {
+        keysListEl.innerHTML = '';
+        (keysData.keys || []).forEach((k) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#0e191b;border:1px solid var(--border-light);font-size:0.8rem;';
+          row.innerHTML = `
+            <div><strong>${escapeHtml(k.provider.toUpperCase())}</strong> <span style="color:#9db5b0;">(${escapeHtml(k.key_hint)})</span> • ${k.is_active ? 'Active' : 'Disabled'}</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm toggle-key-btn">${k.is_active ? 'Disable' : 'Enable'}</button>
+              <button type="button" class="btn btn-secondary btn-sm delete-key-btn">Delete</button>
+            </div>
+          `;
+          row.querySelector('.toggle-key-btn').addEventListener('click', async () => {
+            await apiJson('/api/admin/keys', { method: 'PATCH', body: JSON.stringify({ id: k.id, isActive: !k.is_active }) });
+            loadAdminDashboard();
+          });
+          row.querySelector('.delete-key-btn').addEventListener('click', async () => {
+            await apiJson('/api/admin/keys?id=' + encodeURIComponent(k.id), { method: 'DELETE' });
+            loadAdminDashboard();
+          });
+          keysListEl.appendChild(row);
+        });
+      }
     } catch (err) {
       statsGrid.innerHTML = `<p style="color:#f8b4b4;font-size:0.82rem;">${escapeHtml(err.message)}</p>`;
     }
@@ -780,6 +797,31 @@
       closeModal('creditsModal');
       showToast('All sessions revoked');
     });
+
+    // Owner Admin API Key Vault
+    const keyForm = document.getElementById('adminKeyForm');
+    if (keyForm) {
+      keyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('adminKeyMsg');
+        try {
+          await apiJson('/api/admin/keys', {
+            method: 'POST',
+            body: JSON.stringify({
+              provider: document.getElementById('adminKeyProvider').value,
+              apiKey: document.getElementById('adminKeyValue').value.trim()
+            })
+          });
+          document.getElementById('adminKeyValue').value = '';
+          msg.className = 'form-msg success';
+          msg.textContent = 'API key encrypted and saved!';
+          loadAdminDashboard();
+        } catch (err) {
+          msg.className = 'form-msg error';
+          msg.textContent = err.message;
+        }
+      });
+    }
 
     // Owner Admin Promo Creation
     document.getElementById('adminCreatePromoForm').addEventListener('submit', async (e) => {
