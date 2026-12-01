@@ -23,7 +23,7 @@
     recentRuns: [],
     section: 'video',
     mode: 't2v',
-    modelId: 'ltx-video-t2v',
+    modelId: 'rog-flash-t2v',
     refFile: null,
     refImageName: '',
     isGenerating: false,
@@ -293,7 +293,7 @@
     if (state.zeroGpuPaused) {
       const availCount = MODELS.filter(isModelVisible).length;
       banner.style.display = 'flex';
-      banner.innerHTML = '<span><strong>Daily ZeroGPU quota reached:</strong> Hugging Face ZeroGPU models are hidden for now so you won\'t hit errors. Showing <strong>' + availCount + ' available models</strong> (Cloudflare Workers AI Edge).</span><button type="button" id="restoreZeroGpuBtn" class="studio-chip" style="padding:5px 12px;font-size:0.74rem;">Show ZeroGPU Again</button>';
+      banner.innerHTML = '<span><strong>Daily ZeroGPU quota reached:</strong> Hugging Face ZeroGPU models are hidden for now so you won\'t hit errors. Showing <strong>' + availCount + ' available models</strong> (ROG Flash 15s Video &amp; Cloudflare Workers AI).</span><button type="button" id="restoreZeroGpuBtn" class="studio-chip" style="padding:5px 12px;font-size:0.74rem;">Show ZeroGPU Again</button>';
       const btn = document.getElementById('restoreZeroGpuBtn');
       if (btn) {
         btn.addEventListener('click', () => {
@@ -544,6 +544,34 @@
       let mediaUrl;
       if (model.provider === 'cf') {
         mediaUrl = authz.image;
+      } else if (model.provider === 'rog_canvas') {
+        if (!window.RogVideoEngine || !window.RogVideoEngine.renderTextToVideo) {
+          throw new Error('ROG Flash Video Engine failed to load. Please hard-refresh the page.');
+        }
+        resultCanvas.innerHTML = '';
+        const liveCanvas = document.createElement('canvas');
+        liveCanvas.className = 'result-media-video';
+        liveCanvas.style.cssText = 'width:100%;max-height:420px;border-radius:14px;background:#040708;';
+        const statusLine = document.createElement('p');
+        statusLine.style.cssText = 'font-size:0.84rem;color:#dce8e4;margin-top:8px;';
+        statusLine.textContent = 'Initializing 15-second HD studio render...';
+        resultCanvas.appendChild(liveCanvas);
+        resultCanvas.appendChild(statusLine);
+        const rogRes = await window.RogVideoEngine.renderTextToVideo({
+          prompt: promptText,
+          keyframes: Array.isArray(authz.keyframes) ? authz.keyframes : [],
+          durationSec: authz.durationSec || 15,
+          width: 1280,
+          height: 720,
+          fps: 30,
+          previewCanvas: liveCanvas,
+          onProgress: (msg) => {
+            document.getElementById('livePromptSummary').textContent = msg;
+            statusLine.textContent = msg;
+          }
+        });
+        mediaUrl = rogRes.url;
+        dlBtn.download = 'rog-flash-15s-video.webm';
       } else {
         mediaUrl = await runGradioDirect(model, promptText || 'Enhance image clarity', state.refFile, updateStatus);
       }

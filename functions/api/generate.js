@@ -100,6 +100,41 @@ export async function onRequestPost({ request, env }) {
        VALUES (?, ?, ?, ?, ?, 'reserved', 0, 0, ?, ?)`
     ).bind(jobId, auth.user.id, model.id, model.provider, model.mode, idempotencyKey, nowIso).run();
   }
+  // Built-in ROG Flash 15s Text-to-Video: generate up to 3 cohesive AI storyboard keyframes via Cloudflare Workers AI (if bound)
+  // Falls back seamlessly to browser procedural 3D-parallax world rendering if AI binding is unavailable.
+  if (model.provider === 'rog_canvas') {
+    const shots = [
+      `Wide cinematic establishing shot of ${prompt}, ultra-detailed, atmospheric lighting, volumetric light, 16:9 film still`,
+      `Dynamic medium angle shot of ${prompt}, dramatic depth of field, cinematic color grading, rich detail`,
+      `Dramatic close-up climax shot of ${prompt}, glowing highlights, shallow depth of field, movie cinematography`
+    ];
+    const keyframes = [];
+    if (env.AI && prompt) {
+      const results = await Promise.allSettled(
+        shots.map((shotPrompt) =>
+          env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt: shotPrompt, num_steps: 4 })
+        )
+      );
+      for (const r of results) {
+        if (r.status === 'fulfilled' && r.value && r.value.image) {
+          const raw = String(r.value.image);
+          keyframes.push(raw.startsWith('data:') ? raw : `data:image/png;base64,${raw}`);
+        }
+      }
+    }
+    const balRow = await env.DB.prepare('SELECT credit_balance FROM users WHERE id = ?').bind(auth.user.id).first();
+    return jsonResponse({
+      ok: true,
+      jobId,
+      status: 'reserved',
+      engine: 'rog_canvas',
+      durationSec: 15,
+      keyframes,
+      creditsReserved: cost,
+      creditBalance: balRow ? balRow.credit_balance : auth.user.creditBalance
+    });
+  }
+
   // Server-side Cloudflare Workers AI execution when provider === 'cf'
   if (model.provider === 'cf') {
     if (!env.AI) {

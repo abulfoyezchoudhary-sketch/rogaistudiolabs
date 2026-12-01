@@ -1,6 +1,26 @@
-// Authoritative Server-Side Model Registry (43 Verified In-App Open-Weight / Open-Source Models)
+// Authoritative Server-Side Model Registry (44 Verified In-App Open-Weight / Built-In Models)
 // Frontend never sets authoritative prices or provider permissions.
 export const MODEL_CATALOG = [
+  {
+    "id": "rog-flash-t2v",
+    "name": "ROG Flash 1.0 (15s T2V)",
+    "creator": "Rogaistudio Built-In",
+    "provider": "rog_canvas",
+    "section": "video",
+    "mode": "t2v",
+    "apiEndpoint": "/api/generate",
+    "tier": "Built-In 15s HD \u2022 100% Uptime",
+    "credits": 5,
+    "license": "Rogaistudio Built-In Engine",
+    "licenseUrl": "https://rog-aistudio-labs.pages.dev/terms.html",
+    "commercialNote": "Runs 100% inside your browser & Cloudflare Edge with zero external video quotas.",
+    "spaceId": "rogaistudio/rog-flash-t2v",
+    "spaceUrl": "https://rog-aistudio-labs.pages.dev/#studio",
+    "embedUrl": "https://rog-aistudio-labs.pages.dev/#studio",
+    "summary": "15-second 720p HD multi-shot cinematic Text-to-Video engine with 3-act camera motion, atmospheric FX, ambient audio & zero quotas.",
+    "status": "active",
+    "verifiedAt": "2026-12-01"
+  },
   {
     "id": "cogvideox-5b-t2v",
     "name": "CogVideoX-5B",

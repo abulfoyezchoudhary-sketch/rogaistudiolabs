@@ -197,8 +197,9 @@ test('7. Promo codes use CSPRNG format, normalize cleanly, and HMAC/SHA-256 veri
   assert.equal(await hmacVerify('payload-1', sig, 'wrong-secret'), false);
 });
 
-test('8. Authoritative server-side model catalog preserves all 43 in-app models and valid credit prices', () => {
-  assert.equal(MODEL_CATALOG.length, 43);
+test('8. Authoritative server-side model catalog preserves all 44 in-app models including ROG Flash 15s T2V', () => {
+  assert.equal(MODEL_CATALOG.length, 44);
+  assert.equal(getModelById('rog-flash-t2v').provider, 'rog_canvas');
   assert.equal(MODEL_CATALOG.some((m) => ['hub', 'horde', 'nvidia'].includes(m.provider)), false);
   assert.equal(getModelById('flux-1-schnell').credits, 5);
   assert.equal(getModelById('ltx-2-5-t2v').credits, 35);
