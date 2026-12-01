@@ -7,8 +7,10 @@ const CHAT_MODELS = {
     name: 'ROG Flash 1.1',
     speedLabel: 'Fast',
     cfModels: [
-      '@cf/meta/llama-3.1-8b-instruct-fp8',
-      '@cf/meta/llama-3.1-8b-instruct'
+      '@cf/qwen/qwen3-30b-a3b-fp8',
+      '@cf/meta/llama-3.2-3b-instruct',
+      '@cf/google/gemma-4-26b-a4b-it',
+      '@cf/meta/llama-4-scout-17b-16e-instruct'
     ],
     maxTokens: 1400,
     temperature: 0.4,
@@ -19,9 +21,10 @@ const CHAT_MODELS = {
     name: 'ROG Hydrogen',
     speedLabel: 'Balanced Research',
     cfModels: [
+      '@cf/google/gemma-4-26b-a4b-it',
       '@cf/meta/llama-4-scout-17b-16e-instruct',
-      '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-      '@cf/meta/llama-3.1-8b-instruct-fp8'
+      '@cf/qwen/qwen3-30b-a3b-fp8',
+      '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
     ],
     maxTokens: 2048,
     temperature: 0.35,
@@ -33,9 +36,9 @@ const CHAT_MODELS = {
     speedLabel: 'Deep Research',
     cfModels: [
       '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-      '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b',
-      '@cf/meta/llama-4-scout-17b-16e-instruct',
-      '@cf/meta/llama-3.1-8b-instruct-fp8'
+      '@cf/google/gemma-4-26b-a4b-it',
+      '@cf/qwen/qwen3-30b-a3b-fp8',
+      '@cf/meta/llama-4-scout-17b-16e-instruct'
     ],
     maxTokens: 3072,
     temperature: 0.25,
@@ -241,6 +244,27 @@ async function runVisionScan(env, imageBase64, userPrompt) {
     }
   }
 
+  // Fallback to Google Gemma 4 26B Vision (OpenAI-style multimodal messages)
+  try {
+    const dataUri = String(imageBase64 || '').startsWith('data:')
+      ? imageBase64
+      : `data:image/jpeg;base64,${cleanB64}`;
+    const res = await env.AI.run('@cf/google/gemma-4-26b-a4b-it', {
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: scanPrompt },
+            { type: 'image_url', image_url: { url: dataUri } }
+          ]
+        }
+      ],
+      max_tokens: 1024
+    });
+    const txt = extractAiText(res);
+    if (txt) return txt;
+  } catch {}
+
   // Fallback to LLaVA 1.5 7B Vision
   try {
     const res = await env.AI.run('@cf/llava-hf/llava-1.5-7b-hf', {
@@ -257,7 +281,7 @@ async function runVisionScan(env, imageBase64, userPrompt) {
 
 async function planSearchQueries(env, userQuery) {
   try {
-    const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fp8', {
+    const res = await env.AI.run('@cf/meta/llama-3.2-3b-instruct', {
       messages: [
         {
           role: 'system',
