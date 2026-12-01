@@ -1707,8 +1707,8 @@
           </svg>
         </div>
         <div class="hero-visual-meta">
-          <span><strong>213 Open Models</strong> Ready</span>
-          <span>3 – 35 Credits / Run</span>
+          <span><strong>43 In-App Models</strong> Ready</span>
+          <span>4 – 35 Credits / Run</span>
         </div>
       </div>
     </div>
@@ -1733,7 +1733,7 @@
 
         <div class="counters-row">
           <div>
-            <div class="counter-val" data-count="213">213</div>
+            <div class="counter-val" data-count="43">43</div>
             <div class="counter-label">Curated AI Models</div>
           </div>
           <div>
@@ -1781,19 +1781,19 @@
           <h2 class="section-title" data-split="words">Built on <span class="serif-italic">verified</span> models.</h2>
         </div>
         <p class="section-desc">
-          Smart 5-tier pricing: community AI Horde image models cost just 3 credits, ZeroGPU image models run 5–18 credits, and video engines scale from 15 to 35 credits.
+          Transparent server-verified pricing: Cloudflare Workers AI edge models cost 4 credits, ZeroGPU image models run 5–18 credits, and video engines scale from 15 to 35 credits.
         </p>
       </div>
 
       <div class="showcase-toolbar">
         <div id="showcaseFilters" class="mode-pills" role="tablist" aria-label="Filter showcase models">
-          <button type="button" class="mode-pill active showcase-filter-btn" data-sc-filter="all">All (213)</button>
-          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="t2v">Text to Video (17)</button>
-          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="i2v">Image to Video (14)</button>
-          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="t2i">Text to Image (172)</button>
-          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="i2i">Image to Image (10)</button>
+          <button type="button" class="mode-pill active showcase-filter-btn" data-sc-filter="all">All (43)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="t2v">Text to Video (8)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="i2v">Image to Video (10)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="t2i">Text to Image (18)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="i2i">Image to Image (7)</button>
         </div>
-        <input id="showcaseSearchInput" type="search" class="showcase-search-input" placeholder="Search 213 models (Wan, Qwen, FLUX, LTX...)" aria-label="Search models" />
+        <input id="showcaseSearchInput" type="search" class="showcase-search-input" placeholder="Search 43 models (Wan, Qwen, FLUX, LTX...)" aria-label="Search models" />
       </div>
       <div id="showcaseGrid" class="showcase-grid"></div>
     </div>
@@ -2035,7 +2035,7 @@
       <div class="faq-list">
         <div class="faq-item">
           <button type="button" class="faq-btn"><span>How do free credits work on Rogaistudio?</span><span class="faq-plus">+</span></button>
-          <div class="faq-panel">Every new user who signs in with Google receives 200 free starter credits once per Google identity. Community AI Horde image models cost 3 credits, Cloudflare Workers AI models cost 4 credits, ZeroGPU image models cost 5–18 credits, video models cost 15–35 credits, and Hub/Colab open-weight links cost 0 credits.</div>
+          <div class="faq-panel">Every new user who signs in with Google receives 200 free starter credits once per Google identity. Cloudflare Workers AI edge models cost 4 credits, ZeroGPU image models cost 5–18 credits, and video models cost 15–35 credits.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-btn"><span>Where do I get promo codes for more credits?</span><span class="faq-plus">+</span></button>
@@ -2168,21 +2168,7 @@
       <p class="modal-sub">Server-verified single-owner dashboard. All administrative actions are recorded in the append-only audit log.</p>
       <div id="adminStatsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;"></div>
 
-            <form id="adminKeyForm" style="padding:16px;border-radius:14px;background:#0e191b;border:1px solid var(--border-light);margin-bottom:16px;">
-        <div style="font-size:0.86rem;font-weight:700;margin-bottom:10px;color:#7fb3a8;">Owner API Key Vault (Encrypted)</div>
-        <label for="adminKeyProvider" class="field-label">Which Website's API Key</label>
-        <select id="adminKeyProvider" class="field-input" required>
-          <option value="aihorde">AI Horde (aihorde.net — Free)</option>
-          <option value="nvidia">NVIDIA NIM (build.nvidia.com — Free)</option>
-        </select>
-        <label for="adminKeyValue" class="field-label">API Key</label>
-        <input id="adminKeyValue" type="password" required placeholder="Paste API key..." class="field-input" autocomplete="off" />
-        <div id="adminKeyMsg" class="form-msg"></div>
-        <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Save API Key</button>
-      </form>
-      <div id="adminKeysList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
-
-      <form id="adminCreatePromoForm" style="padding:16px;border-radius:14px;background:#0e191b;border:1px solid var(--border-light);margin-bottom:16px;">
+<form id="adminCreatePromoForm" style="padding:16px;border-radius:14px;background:#0e191b;border:1px solid var(--border-light);margin-bottom:16px;">
         <div style="font-size:0.86rem;font-weight:700;margin-bottom:10px;color:#d9b38c;">Create Promotional Code</div>
         <label for="adminCampaignInput" class="field-label">Campaign Name (optional)</label>
         <input id="adminCampaignInput" type="text" placeholder="e.g., Rival OG YouTube Drop" class="field-input" maxlength="80" />

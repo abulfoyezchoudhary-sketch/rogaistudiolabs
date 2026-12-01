@@ -225,7 +225,7 @@
           <p class="card-text">${escapeHtml(m.summary)}</p>
         </div>
         <div class="card-footer">
-          <span class="credit-price">${m.provider === 'hub' ? '0 cr (Hub)' : m.credits + ' Credits'}</span>
+          <span class="credit-price">${m.credits} Credits</span>
           <button type="button" class="btn btn-secondary btn-sm launch-model-btn">Use in Studio &rarr;</button>
         </div>
       `;
@@ -266,7 +266,7 @@
           <div class="model-opt-name">${escapeHtml(m.name)}</div>
           <div class="model-opt-meta">${escapeHtml(m.mode.toUpperCase())} • ${escapeHtml(m.tier)} • ${escapeHtml(m.license)}</div>
         </div>
-        <span class="model-cost-tag">${m.provider === 'hub' ? 'Hub' : m.credits + ' cr'}</span>
+        <span class="model-cost-tag">${m.credits} cr</span>
       `;
       opt.addEventListener('click', () => {
         state.section = m.section;
@@ -293,7 +293,7 @@
     if (state.zeroGpuPaused) {
       const availCount = MODELS.filter(isModelVisible).length;
       banner.style.display = 'flex';
-      banner.innerHTML = '<span><strong>Daily ZeroGPU quota reached:</strong> Hugging Face ZeroGPU models are hidden for now so you won\'t hit errors. Showing <strong>' + availCount + ' available models</strong> (Cloudflare Edge, AI Horde &amp; Hub/Colab).</span><button type="button" id="restoreZeroGpuBtn" class="studio-chip" style="padding:5px 12px;font-size:0.74rem;">Show ZeroGPU Again</button>';
+      banner.innerHTML = '<span><strong>Daily ZeroGPU quota reached:</strong> Hugging Face ZeroGPU models are hidden for now so you won\'t hit errors. Showing <strong>' + availCount + ' available models</strong> (Cloudflare Workers AI Edge).</span><button type="button" id="restoreZeroGpuBtn" class="studio-chip" style="padding:5px 12px;font-size:0.74rem;">Show ZeroGPU Again</button>';
       const btn = document.getElementById('restoreZeroGpuBtn');
       if (btn) {
         btn.addEventListener('click', () => {
@@ -492,24 +492,6 @@
     return mediaUrl;
   }
 
-  async function runAiHordeDirect(model, promptText, onStatus) {
-    onStatus('Submitting to AI Horde (' + model.hordeModel + ')...');
-    const sub = await apiJson('/api/horde', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'submit', modelId: model.id, prompt: promptText })
-    });
-    for (let i = 0; i < 36; i++) {
-      await new Promise((r) => setTimeout(r, 3000));
-      const poll = await apiJson('/api/horde', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'poll', hordeJobId: sub.id })
-      });
-      if (poll.done && poll.image) return poll.image;
-      onStatus('AI Horde queue position ' + (poll.queuePosition || 0) + ' (~' + (poll.waitTime || 15) + 's)...');
-    }
-    throw new Error('AI Horde timed out.');
-  }
-
   async function executeGeneration() {
     if (state.isGenerating) return;
     if (!state.authenticated) {
@@ -520,24 +502,6 @@
     const model = getActiveModel();
     if (!model) return;
     const promptText = document.getElementById('promptInput').value.trim();
-
-    if (model.provider === 'hub') {
-      copyToClipboard(promptText);
-      document.getElementById('outputLockedState').style.display = 'none';
-      document.getElementById('liveFrameWrap').classList.add('active');
-      document.getElementById('downloadResultBtn').style.display = 'none';
-      document.getElementById('statusDot').style.background = '#7fb3a8';
-      document.getElementById('outputStageTitle').textContent = model.name + ' • Free Open Weights (0 credits)';
-      document.getElementById('livePromptSummary').textContent = 'Prompt copied! Launch on Hugging Face, Google Colab, or Kaggle.';
-      document.getElementById('resultCanvas').innerHTML = `
-        <p style="font-size:0.92rem;color:#eef2ee;max-width:520px;"><strong>${escapeHtml(model.name)}</strong> (${escapeHtml(model.license)}) runs via external GPU notebooks (0 credits charged).</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-          <a href="${escapeHtml(model.spaceUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Model Repo ↗</a>
-          <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Google Colab ↗</a>
-        </div>
-      `;
-      return;
-    }
 
     if (!promptText && model.id !== 'kandinsky-imagesr-2' && model.id !== 'realesrgan-upscaler') {
       showToast('Please enter a prompt first');
@@ -578,15 +542,13 @@
       renderAccountUI();
 
       let mediaUrl;
-      if (model.provider === 'cf' || model.provider === 'nvidia') {
+      if (model.provider === 'cf') {
         mediaUrl = authz.image;
-      } else if (model.provider === 'horde') {
-        mediaUrl = await runAiHordeDirect(model, promptText, updateStatus);
       } else {
         mediaUrl = await runGradioDirect(model, promptText || 'Enhance image clarity', state.refFile, updateStatus);
       }
 
-      if (model.provider !== 'cf' && model.provider !== 'nvidia' && jobId) {
+      if (model.provider !== 'cf' && jobId) {
         const done = await apiJson('/api/generate/complete', {
           method: 'POST',
           body: JSON.stringify({ jobId, outcome: 'completed' })
@@ -605,7 +567,7 @@
       await refreshSession();
       showToast('Generation complete!');
     } catch (err) {
-      if (jobId && model.provider !== 'cf' && model.provider !== 'nvidia') {
+      if (jobId && model.provider !== 'cf') {
         try {
           const ref = await apiJson('/api/generate/complete', {
             method: 'POST',
@@ -619,7 +581,7 @@
       const isZeroQuota = /zerogpu|quota exceeded|runs limit/i.test(errMsg);
       if (isZeroQuota && model.provider === 'hf') {
         state.zeroGpuPaused = true;
-        // Automatically switch to the next available working model (prefer Cloudflare/Horde T2I if no video left)
+        // Automatically switch to the next available working model (prefer Cloudflare Workers AI T2I if no video left)
         const nextSameMode = getModelsForCurrentSelection()[0];
         if (nextSameMode) {
           state.modelId = nextSameMode.id;
@@ -655,7 +617,7 @@
     const statsGrid = document.getElementById('adminStatsGrid');
     const listEl = document.getElementById('adminPromosList');
     try {
-      const [stats, promosData, keysData] = await Promise.all([apiJson('/api/admin/stats'), apiJson('/api/admin/promos'), apiJson('/api/admin/keys').catch(() => ({ keys: [] }))]);
+      const [stats, promosData] = await Promise.all([apiJson('/api/admin/stats'), apiJson('/api/admin/promos')]);
       statsGrid.innerHTML = `
         <div style="padding:12px;border-radius:12px;background:#0e191b;border:1px solid var(--border-light);"><div style="font-size:0.72rem;color:var(--ink-muted);">Users</div><div style="font-size:1.3rem;font-weight:700;">${escapeHtml(stats.users)}</div></div>
         <div style="padding:12px;border-radius:12px;background:#0e191b;border:1px solid var(--border-light);"><div style="font-size:0.72rem;color:var(--ink-muted);">Generations</div><div style="font-size:1.3rem;font-weight:700;">${escapeHtml(stats.totalGenerations)}</div></div>
@@ -675,30 +637,6 @@
         });
         listEl.appendChild(row);
       });
-      const keysListEl = document.getElementById('adminKeysList');
-      if (keysListEl) {
-        keysListEl.innerHTML = '';
-        (keysData.keys || []).forEach((k) => {
-          const row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#0e191b;border:1px solid var(--border-light);font-size:0.8rem;';
-          row.innerHTML = `
-            <div><strong>${escapeHtml(k.provider.toUpperCase())}</strong> <span style="color:#9db5b0;">(${escapeHtml(k.key_hint)})</span> • ${k.is_active ? 'Active' : 'Disabled'}</div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-secondary btn-sm toggle-key-btn">${k.is_active ? 'Disable' : 'Enable'}</button>
-              <button type="button" class="btn btn-secondary btn-sm delete-key-btn">Delete</button>
-            </div>
-          `;
-          row.querySelector('.toggle-key-btn').addEventListener('click', async () => {
-            await apiJson('/api/admin/keys', { method: 'PATCH', body: JSON.stringify({ id: k.id, isActive: !k.is_active }) });
-            loadAdminDashboard();
-          });
-          row.querySelector('.delete-key-btn').addEventListener('click', async () => {
-            await apiJson('/api/admin/keys?id=' + encodeURIComponent(k.id), { method: 'DELETE' });
-            loadAdminDashboard();
-          });
-          keysListEl.appendChild(row);
-        });
-      }
     } catch (err) {
       statsGrid.innerHTML = `<p style="color:#f8b4b4;font-size:0.82rem;">${escapeHtml(err.message)}</p>`;
     }
@@ -797,32 +735,6 @@
       closeModal('creditsModal');
       showToast('All sessions revoked');
     });
-
-    // Owner Admin API Key Vault
-    const keyForm = document.getElementById('adminKeyForm');
-    if (keyForm) {
-      keyForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const msg = document.getElementById('adminKeyMsg');
-        try {
-          await apiJson('/api/admin/keys', {
-            method: 'POST',
-            body: JSON.stringify({
-              provider: document.getElementById('adminKeyProvider').value,
-              apiKey: document.getElementById('adminKeyValue').value.trim()
-            })
-          });
-          document.getElementById('adminKeyValue').value = '';
-          msg.className = 'form-msg success';
-          msg.textContent = 'API key encrypted and saved!';
-          loadAdminDashboard();
-        } catch (err) {
-          msg.className = 'form-msg error';
-          msg.textContent = err.message;
-        }
-      });
-    }
-
     // Owner Admin Promo Creation
     document.getElementById('adminCreatePromoForm').addEventListener('submit', async (e) => {
       e.preventDefault();

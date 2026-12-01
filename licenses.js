@@ -20,7 +20,7 @@
         <td>${esc(m.provider.toUpperCase())}</td>
         <td>${esc(m.mode.toUpperCase())}</td>
         <td><a href="${esc(m.licenseUrl || m.spaceUrl)}" target="_blank" rel="noopener noreferrer">${esc(m.license)}</a></td>
-        <td>${m.provider === 'hub' ? '0 (Hub)' : esc(m.credits) + ' cr'}</td>
+        <td>${esc(m.credits)} cr</td>
       </tr>
     `).join('');
   }
