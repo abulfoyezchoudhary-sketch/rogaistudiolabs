@@ -30,7 +30,8 @@
     lenis: null,
     showcaseFilter: 'all',
     showcaseQuery: '',
-    dropdownQuery: ''
+    dropdownQuery: '',
+    zeroGpuPaused: false
   };
 
   let toastTimer = null;
@@ -84,8 +85,13 @@
     return data;
   }
 
+  function isModelVisible(m) {
+    if (state.zeroGpuPaused && m.provider === 'hf') return false;
+    return true;
+  }
+
   function getModelsForCurrentSelection() {
-    return MODELS.filter((m) => m.section === state.section && m.mode === state.mode);
+    return MODELS.filter((m) => isModelVisible(m) && m.section === state.section && m.mode === state.mode);
   }
 
   function getActiveModel() {
@@ -194,6 +200,7 @@
     const grid = document.getElementById('showcaseGrid');
     const q = state.showcaseQuery.trim().toLowerCase();
     const items = MODELS.filter((m) => {
+      if (!isModelVisible(m)) return false;
       const catOk = state.showcaseFilter === 'all' || m.mode === state.showcaseFilter;
       const qOk = !q || m.name.toLowerCase().includes(q) || m.summary.toLowerCase().includes(q) || (m.license || '').toLowerCase().includes(q);
       return catOk && qOk;
@@ -239,7 +246,7 @@
     container.innerHTML = '';
     const q = state.dropdownQuery.trim().toLowerCase();
     const sourceList = q
-      ? MODELS.filter((m) => m.name.toLowerCase().includes(q) || (m.tier || '').toLowerCase().includes(q) || m.mode.includes(q))
+      ? MODELS.filter((m) => isModelVisible(m) && (m.name.toLowerCase().includes(q) || (m.tier || '').toLowerCase().includes(q) || m.mode.includes(q)))
       : availableModels;
 
     if (!sourceList.length) {
@@ -274,8 +281,36 @@
     });
   }
 
+  function renderZeroGpuBanner() {
+    let banner = document.getElementById('zeroGpuPausedBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'zeroGpuPausedBanner';
+      banner.style.cssText = 'display:none;padding:12px 16px;border-radius:14px;background:rgba(217,179,140,0.14);border:1px solid rgba(217,179,140,0.35);color:#f3dfc8;font-size:0.82rem;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;';
+      const studioBody = document.querySelector('.studio-body');
+      if (studioBody) studioBody.prepend(banner);
+    }
+    if (state.zeroGpuPaused) {
+      const availCount = MODELS.filter(isModelVisible).length;
+      banner.style.display = 'flex';
+      banner.innerHTML = '<span><strong>Daily ZeroGPU quota reached:</strong> Hugging Face ZeroGPU models are hidden for now so you won\'t hit errors. Showing <strong>' + availCount + ' available models</strong> (Cloudflare Edge, AI Horde &amp; Hub/Colab).</span><button type="button" id="restoreZeroGpuBtn" class="studio-chip" style="padding:5px 12px;font-size:0.74rem;">Show ZeroGPU Again</button>';
+      const btn = document.getElementById('restoreZeroGpuBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          state.zeroGpuPaused = false;
+          renderShowcaseCards();
+          renderStudio();
+          showToast('ZeroGPU models restored');
+        });
+      }
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
   function renderStudio() {
     if (!MODELS.length) return;
+    renderZeroGpuBanner();
     document.getElementById('tabVideo').classList.toggle('active', state.section === 'video');
     document.getElementById('tabImage').classList.toggle('active', state.section === 'image');
 
@@ -587,10 +622,33 @@
           renderAccountUI();
         } catch {}
       }
+      const errMsg = String((err && err.message) || 'Provider busy.');
+      const isZeroQuota = /zerogpu|quota exceeded|runs limit/i.test(errMsg);
+      if (isZeroQuota && model.provider === 'hf') {
+        state.zeroGpuPaused = true;
+        // Automatically switch to the next available working model (prefer Cloudflare/Horde T2I if no video left)
+        const nextSameMode = getModelsForCurrentSelection()[0];
+        if (nextSameMode) {
+          state.modelId = nextSameMode.id;
+        } else {
+          state.section = 'image';
+          state.mode = 't2i';
+          const fallbackImg = getModelsForCurrentSelection()[0];
+          if (fallbackImg) state.modelId = fallbackImg.id;
+        }
+        renderShowcaseCards();
+        renderStudio();
+      }
       document.getElementById('statusDot').style.background = '#f87171';
-      document.getElementById('outputStageTitle').textContent = 'Generation did not complete';
-      document.getElementById('livePromptSummary').textContent = err.message || 'Provider error. Any reserved credits were refunded.';
-      resultCanvas.innerHTML = `<p style="font-size:0.9rem;color:#f8b4b4;max-width:460px;">${escapeHtml(err.message || 'Provider busy.')}</p>`;
+      document.getElementById('outputStageTitle').textContent = isZeroQuota
+        ? 'Daily ZeroGPU quota reached — switched to available models'
+        : 'Generation did not complete';
+      document.getElementById('livePromptSummary').textContent = isZeroQuota
+        ? 'Hugging Face ZeroGPU models have been hidden for now so you can keep generating smoothly with the remaining available models.'
+        : errMsg;
+      resultCanvas.innerHTML = isZeroQuota
+        ? '<p style="font-size:0.92rem;color:#f3dfc8;max-width:500px;line-height:1.55;">Your free daily Hugging Face ZeroGPU limit is reached (0 credits lost). We automatically hid ZeroGPU models and switched your Studio to the remaining available models—just click <strong>Generate</strong> again!</p>'
+        : `<p style="font-size:0.9rem;color:#f8b4b4;max-width:460px;">${escapeHtml(errMsg)}</p>`;
       showToast(err.message || 'Generation failed');
     } finally {
       state.isGenerating = false;
