@@ -52,3 +52,5 @@ npx wrangler pages dev . --d1=DB=rogaistudio-db --local
 - No web application is invulnerable; defense in depth reduces risk but cannot eliminate it.
 - Public third-party providers (Hugging Face ZeroGPU and AI Horde) run directly from the user's browser after `/api/generate` reserves credits; a determined user could still visit Hugging Face or AI Horde directly outside Rogaistudio.
 - Legal pages (`terms.html`, `privacy.html`, `contact.html`) contain clearly marked `[OWNER_CONTACT_EMAIL_PLACEHOLDER]` fields that must be updated and reviewed before commercial launch.
+
+
