@@ -1,3 +1,4 @@
+import { decryptSecret } from '../_lib/crypto.js';
 import { getModelById } from '../_lib/models.js';
 import { requireAuth } from '../_lib/auth.js';
 import { enforceRateLimit, jsonResponse, verifySameOrigin } from '../_lib/security.js';
@@ -99,6 +100,72 @@ export async function onRequestPost({ request, env }) {
       `INSERT INTO generation_jobs (id, user_id, model_id, provider, mode, status, credits_reserved, credits_charged, idempotency_key, created_at)
        VALUES (?, ?, ?, ?, ?, 'reserved', 0, 0, ?, ?)`
     ).bind(jobId, auth.user.id, model.id, model.provider, model.mode, idempotencyKey, nowIso).run();
+  }
+
+
+  // Server-side NVIDIA NIM execution using Owner's encrypted key from D1 provider_keys
+  if (model.provider === 'nvidia') {
+    let nimKey = String(env.NVIDIA_API_KEY || '').trim();
+    if (env.DB && env.SESSION_SECRET) {
+      try {
+        const kRow = await env.DB.prepare(
+          "SELECT key_ciphertext, key_iv FROM provider_keys WHERE provider = 'nvidia' AND is_active = 1 ORDER BY created_at DESC LIMIT 1"
+        ).first();
+        if (kRow) nimKey = await decryptSecret(kRow.key_ciphertext, kRow.key_iv, env.SESSION_SECRET);
+      } catch {}
+    }
+    if (!nimKey) {
+      if (cost > 0) {
+        await env.DB.batch([
+          env.DB.prepare('UPDATE users SET credit_balance = credit_balance + ?, updated_at = ? WHERE id = ?').bind(cost, nowIso, auth.user.id),
+          env.DB.prepare('UPDATE generation_jobs SET status = ?, completed_at = ? WHERE id = ?').bind('refunded', nowIso, jobId),
+          env.DB.prepare(
+            `INSERT INTO credit_ledger (id, user_id, transaction_type, amount, balance_after, reference_id, idempotency_key, created_at, description)
+             VALUES (?, ?, 'generation_refund', ?, (SELECT credit_balance FROM users WHERE id = ?), ?, ?, ?, ?)`
+          ).bind(crypto.randomUUID(), auth.user.id, cost, auth.user.id, jobId, `refund:${jobId}`, nowIso, 'Refund: NVIDIA NIM key not added in Admin Vault')
+        ]);
+      }
+      return jsonResponse({ error: 'NVIDIA NIM API key is not configured yet in Admin Vault. Credits refunded.' }, 503);
+    }
+
+    try {
+      const nimPayload = model.id === 'nv-flux-1-schnell'
+        ? { prompt, steps: 4, seed: 0 }
+        : (model.id === 'nv-flux-1-dev' ? { prompt, steps: 28, cfg_scale: 3.5 } : { prompt, steps: 28, cfg_scale: 5 });
+
+      const nimRes = await fetch(model.apiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${nimKey}`
+        },
+        body: JSON.stringify(nimPayload)
+      });
+      const nimData = await nimRes.json().catch(() => ({}));
+      const b64 = (nimData.artifacts && nimData.artifacts[0] && nimData.artifacts[0].base64) || nimData.image || null;
+      if (!nimRes.ok || !b64) {
+        throw new Error('NVIDIA NIM generation failed');
+      }
+      await env.DB.prepare('UPDATE generation_jobs SET status = ?, credits_charged = ?, completed_at = ? WHERE id = ?')
+        .bind('completed', cost, new Date().toISOString(), jobId)
+        .run();
+      const balRow = await env.DB.prepare('SELECT credit_balance FROM users WHERE id = ?').bind(auth.user.id).first();
+      const image = String(b64).startsWith('data:') ? b64 : `data:image/png;base64,${b64}`;
+      return jsonResponse({ ok: true, jobId, status: 'completed', image, creditBalance: balRow.credit_balance });
+    } catch {
+      if (cost > 0) {
+        await env.DB.batch([
+          env.DB.prepare('UPDATE users SET credit_balance = credit_balance + ?, updated_at = ? WHERE id = ?').bind(cost, new Date().toISOString(), auth.user.id),
+          env.DB.prepare('UPDATE generation_jobs SET status = ?, completed_at = ? WHERE id = ?').bind('refunded', new Date().toISOString(), jobId),
+          env.DB.prepare(
+            `INSERT INTO credit_ledger (id, user_id, transaction_type, amount, balance_after, reference_id, idempotency_key, created_at, description)
+             VALUES (?, ?, 'generation_refund', ?, (SELECT credit_balance FROM users WHERE id = ?), ?, ?, ?, ?)`
+          ).bind(crypto.randomUUID(), auth.user.id, cost, auth.user.id, jobId, `refund:${jobId}`, new Date().toISOString(), 'Refund: NVIDIA NIM provider error')
+        ]);
+      }
+      return jsonResponse({ error: 'NVIDIA NIM generation failed. Credits refunded.' }, 502);
+    }
   }
 
   // Server-side Cloudflare Workers AI execution when provider === 'cf'
