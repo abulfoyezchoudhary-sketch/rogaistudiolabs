@@ -2,6 +2,30 @@ import { getModelById } from '../_lib/models.js';
 import { requireAuth } from '../_lib/auth.js';
 import { enforceRateLimit, jsonResponse, verifySameOrigin } from '../_lib/security.js';
 
+async function cfResultToDataUrl(result) {
+  if (!result) return null;
+  if (typeof result === 'object' && typeof result.image === 'string' && result.image.length > 0) {
+    return result.image.startsWith('data:') ? result.image : `data:image/jpeg;base64,${result.image}`;
+  }
+  if (result instanceof ReadableStream || (result && typeof result.getReader === 'function')) {
+    const buf = new Uint8Array(await new Response(result).arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) {
+      bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    }
+    return `data:image/png;base64,${btoa(bin)}`;
+  }
+  if (result instanceof Uint8Array || result instanceof ArrayBuffer) {
+    const buf = result instanceof Uint8Array ? result : new Uint8Array(result);
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) {
+      bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    }
+    return `data:image/png;base64,${btoa(bin)}`;
+  }
+  return null;
+}
+
 const CF_MODEL_MAP = {
   'cf-flux-1-schnell': '@cf/black-forest-labs/flux-1-schnell',
   'cf-sdxl-base': '@cf/stabilityai/stable-diffusion-xl-base-1.0',
@@ -100,28 +124,55 @@ export async function onRequestPost({ request, env }) {
        VALUES (?, ?, ?, ?, ?, 'reserved', 0, 0, ?, ?)`
     ).bind(jobId, auth.user.id, model.id, model.provider, model.mode, idempotencyKey, nowIso).run();
   }
-  // Built-in ROG Flash 15s Text-to-Video: generate up to 3 cohesive AI storyboard keyframes via Cloudflare Workers AI (if bound)
-  // Falls back seamlessly to browser procedural 3D-parallax world rendering if AI binding is unavailable.
+  // Built-in ROG Flash 15s Text-to-Video: generates 3 unique prompt-matched AI storyboard keyframes via Cloudflare Workers AI
   if (model.provider === 'rog_canvas') {
-    const shots = [
-      `Wide cinematic establishing shot of ${prompt}, ultra-detailed, atmospheric lighting, volumetric light, 16:9 film still`,
-      `Dynamic medium angle shot of ${prompt}, dramatic depth of field, cinematic color grading, rich detail`,
-      `Dramatic close-up climax shot of ${prompt}, glowing highlights, shallow depth of field, movie cinematography`
-    ];
-    const keyframes = [];
-    if (env.AI && prompt) {
-      const results = await Promise.allSettled(
-        shots.map((shotPrompt) =>
-          env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt: shotPrompt, num_steps: 4 })
-        )
-      );
-      for (const r of results) {
-        if (r.status === 'fulfilled' && r.value && r.value.image) {
-          const raw = String(r.value.image);
-          keyframes.push(raw.startsWith('data:') ? raw : `data:image/png;base64,${raw}`);
-        }
+    if (!env.AI) {
+      if (cost > 0) {
+        await env.DB.batch([
+          env.DB.prepare('UPDATE users SET credit_balance = credit_balance + ?, updated_at = ? WHERE id = ?').bind(cost, nowIso, auth.user.id),
+          env.DB.prepare('UPDATE generation_jobs SET status = ?, completed_at = ? WHERE id = ?').bind('refunded', nowIso, jobId),
+          env.DB.prepare(
+            `INSERT INTO credit_ledger (id, user_id, transaction_type, amount, balance_after, reference_id, idempotency_key, created_at, description)
+             VALUES (?, ?, 'generation_refund', ?, (SELECT credit_balance FROM users WHERE id = ?), ?, ?, ?, ?)`
+          ).bind(crypto.randomUUID(), auth.user.id, cost, auth.user.id, jobId, `refund:${jobId}`, nowIso, 'Refund: Workers AI binding unavailable')
+        ]);
       }
+      return jsonResponse({
+        error: 'Cloudflare Workers AI binding (AI) is not connected yet. Add a Workers AI binding named "AI" in Cloudflare Pages → Settings → Bindings, then redeploy. Credits refunded.'
+      }, 503);
     }
+
+    const shots = [
+      `Wide cinematic establishing shot: ${prompt}. Ultra-detailed, rich natural lighting, film still, 16:9 widescreen composition`,
+      `Dynamic medium shot from a new angle: ${prompt}. Crisp foreground subject, dramatic depth of field, cinematic movie frame`,
+      `Close-up dramatic climax shot: ${prompt}. Expressive details, cinematic rim lighting, shallow depth of field, high detail`
+    ];
+
+    const results = await Promise.allSettled(
+      shots.map(async (shotPrompt) => {
+        const res = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt: shotPrompt, steps: 4 });
+        return cfResultToDataUrl(res);
+      })
+    );
+
+    const keyframes = results
+      .filter((r) => r.status === 'fulfilled' && r.value)
+      .map((r) => r.value);
+
+    if (!keyframes.length) {
+      if (cost > 0) {
+        await env.DB.batch([
+          env.DB.prepare('UPDATE users SET credit_balance = credit_balance + ?, updated_at = ? WHERE id = ?').bind(cost, new Date().toISOString(), auth.user.id),
+          env.DB.prepare('UPDATE generation_jobs SET status = ?, completed_at = ? WHERE id = ?').bind('refunded', new Date().toISOString(), jobId),
+          env.DB.prepare(
+            `INSERT INTO credit_ledger (id, user_id, transaction_type, amount, balance_after, reference_id, idempotency_key, created_at, description)
+             VALUES (?, ?, 'generation_refund', ?, (SELECT credit_balance FROM users WHERE id = ?), ?, ?, ?, ?)`
+          ).bind(crypto.randomUUID(), auth.user.id, cost, auth.user.id, jobId, `refund:${jobId}`, new Date().toISOString(), 'Refund: Workers AI keyframe error')
+        ]);
+      }
+      return jsonResponse({ error: 'Cloudflare Workers AI could not generate scene frames right now. Credits refunded.' }, 502);
+    }
+
     const balRow = await env.DB.prepare('SELECT credit_balance FROM users WHERE id = ?').bind(auth.user.id).first();
     return jsonResponse({
       ok: true,
@@ -153,14 +204,14 @@ export async function onRequestPost({ request, env }) {
 
     try {
       const cfModel = CF_MODEL_MAP[model.id] || CF_MODEL_MAP['cf-flux-1-schnell'];
-      const result = await env.AI.run(cfModel, { prompt });
+      const cfPayload = model.id === 'cf-flux-1-schnell' ? { prompt, steps: 4 } : { prompt };
+      const result = await env.AI.run(cfModel, cfPayload);
+      const image = await cfResultToDataUrl(result);
+      if (!image) throw new Error('Empty image from Workers AI');
       await env.DB.prepare('UPDATE generation_jobs SET status = ?, credits_charged = ?, completed_at = ? WHERE id = ?')
         .bind('completed', cost, new Date().toISOString(), jobId)
         .run();
       const balRow = await env.DB.prepare('SELECT credit_balance FROM users WHERE id = ?').bind(auth.user.id).first();
-      const image = result && result.image
-        ? (String(result.image).startsWith('data:') ? result.image : `data:image/png;base64,${result.image}`)
-        : null;
       return jsonResponse({ ok: true, jobId, status: 'completed', image, creditBalance: balRow.credit_balance });
     } catch {
       if (cost > 0) {

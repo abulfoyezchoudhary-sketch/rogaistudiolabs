@@ -26,6 +26,7 @@ import { onRequestPost as authStart } from '../functions/api/auth/google/start.j
 import { onRequestGet as adminStats } from '../functions/api/admin/stats.js';
 import { onRequestPost as adminCreatePromo } from '../functions/api/admin/promos.js';
 import { onRequestPost as adminAddKey } from '../functions/api/admin/keys.js';
+import { onRequestPost as chatPost } from '../functions/api/chat.js';
 import { onRequestPost as generateHandler } from '../functions/api/generate.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -238,4 +239,32 @@ test('11. Owner API Key Vault encrypts keys with AES-256-GCM and rejects unauthe
     body: JSON.stringify({ provider: 'aihorde', apiKey: 'secret-key-abc' })
   });
   assert.equal((await adminAddKey({ request: req, env: { DB: mockEmptyDb, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 401);
+});
+
+test('12. Chat AI enforces CSRF origin check, reports missing AI binding cleanly, and runs ROG Flash 1.1 / Hydrogen / Argon', async () => {
+  const badOriginReq = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-argon', message: 'Hello', webSearch: false })
+  });
+  assert.equal((await chatPost({ request: badOriginReq, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 403);
+
+  const noAiReq = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-flash-1.1', message: 'Hello', webSearch: false })
+  });
+  assert.equal((await chatPost({ request: noAiReq, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 503);
+
+  const mockAi = { run: async () => ({ response: 'Verified answer from ROG Argon.' }) };
+  const okReq = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-argon', message: 'Hello', webSearch: false })
+  });
+  const res = await chatPost({ request: okReq, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev', AI: mockAi } });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.modelName, 'ROG Argon');
+  assert.equal(data.answer, 'Verified answer from ROG Argon.');
 });

@@ -1612,6 +1612,61 @@
       }
       .story-word { opacity: 1 !important; }
     }
+  
+    /* --- ROG Chat AI Workspace (Gemini / Claude Style) --- */
+    .chat-studio-body { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px; }
+    .chat-topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-model-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chat-model-pill { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #dce8e5; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+    .chat-model-pill:hover { border-color: rgba(127,179,168,0.55); background: rgba(127,179,168,0.1); }
+    .chat-model-pill.active { background: rgba(127,179,168,0.18); border-color: #7fb3a8; box-shadow: 0 0 0 1px rgba(127,179,168,0.35); }
+    .chat-model-pill strong { font-size: 0.84rem; color: #f5f3ee; }
+    .chat-model-pill span { font-size: 0.7rem; color: #9ebdb6; }
+    .chat-tools-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .chat-toggle-chip { padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #dce8e5; cursor: pointer; }
+    .chat-toggle-chip.active { background: rgba(127,179,168,0.2); border-color: #7fb3a8; color: #eef2ee; }
+    .chat-messages { min-height: 360px; max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 18px; background: rgba(8,14,15,0.72); border: 1px solid rgba(255,255,255,0.09); }
+    .chat-empty-state { margin: auto; text-align: center; max-width: 580px; padding: 24px 12px; }
+    .chat-empty-state h3 { font-size: 1.25rem; color: #f5f3ee; margin-bottom: 8px; font-weight: 600; }
+    .chat-empty-state p { font-size: 0.86rem; color: #9ebdb6; margin-bottom: 18px; line-height: 1.55; }
+    .chat-starters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; text-align: left; }
+    .chat-starter-btn { padding: 11px 13px; border-radius: 13px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #dce8e5; font-size: 0.8rem; line-height: 1.4; cursor: pointer; text-align: left; transition: all 0.2s ease; }
+    .chat-starter-btn:hover { background: rgba(127,179,168,0.14); border-color: rgba(127,179,168,0.45); }
+    .chat-msg { display: flex; width: 100%; }
+    .chat-msg-user { justify-content: flex-end; }
+    .chat-msg-ai { justify-content: flex-start; }
+    .chat-bubble-user { max-width: 82%; padding: 12px 16px; border-radius: 16px 16px 4px 16px; background: rgba(127,179,168,0.2); border: 1px solid rgba(127,179,168,0.38); color: #f5f3ee; font-size: 0.9rem; line-height: 1.55; word-break: break-word; }
+    .chat-user-img { max-width: 220px; max-height: 180px; border-radius: 10px; display: block; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2); }
+    .chat-bubble-ai { max-width: 92%; width: 100%; padding: 14px 18px; border-radius: 16px 16px 16px 4px; background: rgba(17,27,29,0.92); border: 1px solid rgba(255,255,255,0.1); color: #e8efec; font-size: 0.9rem; line-height: 1.62; }
+    .chat-ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .chat-model-badge { font-size: 0.75rem; font-weight: 700; color: #d9b38c; letter-spacing: 0.03em; }
+    .chat-thinking-row { display: flex; align-items: center; gap: 10px; color: #a8c7c0; font-size: 0.85rem; }
+    .chat-pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #7fb3a8; animation: chatPulse 1.1s infinite ease-in-out; flex-shrink: 0; }
+    @keyframes chatPulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.2); } }
+    .chat-research-box { margin-bottom: 12px; padding: 9px 12px; border-radius: 11px; background: rgba(127,179,168,0.08); border: 1px solid rgba(127,179,168,0.22); font-size: 0.78rem; color: #bcd4ce; }
+    .chat-research-box summary { cursor: pointer; font-weight: 600; color: #9fd0c6; }
+    .chat-steps-list { margin: 8px 0 6px 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; color: #9ebdb6; }
+    .chat-sources-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chat-source-chip { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #dce8e5; font-size: 0.72rem; text-decoration: none; }
+    .chat-source-chip:hover { border-color: #7fb3a8; color: #ffffff; }
+    .chat-markdown .chat-p { margin: 0 0 10px; }
+    .chat-markdown .chat-p:last-child { margin-bottom: 0; }
+    .chat-markdown .chat-h { margin: 14px 0 6px; color: #f5f3ee; font-weight: 700; }
+    .chat-markdown .chat-list { margin: 6px 0 10px 20px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .chat-markdown .chat-quote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #7fb3a8; background: rgba(127,179,168,0.08); border-radius: 0 8px 8px 0; color: #cde0db; }
+    .chat-markdown .chat-link { color: #7fb3a8; text-decoration: underline; }
+    .chat-markdown .chat-inline-code { padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.1); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84em; color: #f3dfc8; }
+    .chat-code-block { margin: 10px 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #070d0e; }
+    .chat-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: rgba(255,255,255,0.05); font-size: 0.74rem; color: #9ebdb6; }
+    .chat-copy-code-btn { padding: 3px 9px; border-radius: 6px; background: rgba(127,179,168,0.2); border: 1px solid rgba(127,179,168,0.4); color: #eef2ee; font-size: 0.72rem; cursor: pointer; }
+    .chat-code-block pre { margin: 0; padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; line-height: 1.5; color: #e2f1ed; }
+    .chat-image-preview-wrap { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(127,179,168,0.12); border: 1px solid rgba(127,179,168,0.35); }
+    .chat-composer { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(12,21,23,0.92); border: 1px solid rgba(255,255,255,0.14); }
+    .chat-input { width: 100%; min-height: 44px; max-height: 160px; resize: none; background: transparent; border: none; outline: none; color: #f5f3ee; font-family: inherit; font-size: 0.92rem; line-height: 1.5; }
+    .chat-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .chat-attach-actions { display: flex; gap: 8px; align-items: center; }
+    @media (max-width: 640px) { .chat-studio-body { padding: 14px; } .chat-messages { min-height: 300px; max-height: 440px; } }
+
   </style>
 </head>
 <body>
@@ -1880,7 +1935,7 @@
           </h2>
         </div>
         <p class="section-desc" style="color: var(--ink-light-muted);">
-          Select Video or Image below, choose a model from the picker, and run directly on free Hugging Face ZeroGPU servers.
+          Chat with live internet research & book-page scanning (free unlimited), or switch to Video and Image generation in one workspace.
         </p>
       </div>
 
@@ -1888,7 +1943,11 @@
         <!-- Top Bar: Video / Image Sections + Account & Credits -->
         <div class="studio-topbar">
           <div class="section-switcher" role="tablist" aria-label="Generation section">
-            <button id="tabVideo" type="button" role="tab" aria-selected="true" class="switch-tab active" data-section="video">
+            <button id="tabChat" type="button" role="tab" aria-selected="true" class="switch-tab active" data-section="chat">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Chat
+            </button>
+            <button id="tabVideo" type="button" role="tab" aria-selected="false" class="switch-tab" data-section="video">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
               Video
             </button>
@@ -1913,7 +1972,71 @@
           </div>
         </div>
 
-        <div class="studio-body">
+        <!-- Chat AI Workspace (Free Unlimited • Live Internet Research • Camera & Photo Scanner) -->
+        <div id="chatStudioBody" class="chat-studio-body">
+          <div class="chat-topbar-row">
+            <div class="chat-model-pills" role="group" aria-label="Select ROG Chat AI Model">
+              <button type="button" class="chat-model-pill active" data-chat-model="rog-flash-1.1" aria-pressed="true">
+                <strong>⚡ ROG Flash 1.1</strong>
+                <span>Fast • Quick Web Search • Free</span>
+              </button>
+              <button type="button" class="chat-model-pill" data-chat-model="rog-hydrogen" aria-pressed="false">
+                <strong>🧪 ROG Hydrogen</strong>
+                <span>Balanced • Multi-Site Reader • Free</span>
+              </button>
+              <button type="button" class="chat-model-pill" data-chat-model="rog-argon" aria-pressed="false">
+                <strong>🔬 ROG Argon</strong>
+                <span>Deep Research &amp; Reasoning • Free</span>
+              </button>
+            </div>
+            <div class="chat-tools-row">
+              <button id="chatWebSearchToggle" type="button" class="chat-toggle-chip active">🌐 Web Search: ON</button>
+              <button id="chatNewBtn" type="button" class="chat-toggle-chip">+ New Chat</button>
+            </div>
+          </div>
+
+          <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div id="chatEmptyState" class="chat-empty-state">
+              <h3>Ask ROG AI anything — live web research &amp; photo scanning</h3>
+              <p>Choose <strong>ROG Flash 1.1</strong> for instant answers, <strong>ROG Hydrogen</strong> for balanced multi-site research &amp; code, or <strong>ROG Argon</strong> for deep cross-verified research. Upload or scan a book page with the camera to solve questions step-by-step.</p>
+              <div class="chat-starters-grid">
+                <button type="button" class="chat-starter-btn" data-prompt="Research the latest breakthroughs in solid-state EV batteries and compare the leading companies with sources.">Research latest solid-state EV battery breakthroughs</button>
+                <button type="button" class="chat-starter-btn" data-prompt="Write a clean, responsive HTML, CSS, and JavaScript Pomodoro study timer with dark mode.">Build a responsive Pomodoro study timer in HTML/JS</button>
+                <button type="button" class="chat-starter-btn" data-prompt="Explain Newton's three laws of motion with simple everyday examples and exam-ready formulas.">Explain Newton's three laws with exam formulas</button>
+                <button type="button" class="chat-starter-btn" data-prompt="Compare Python and JavaScript for building modern web APIs, including pros, cons, and performance.">Compare Python vs JavaScript for web APIs</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="chatImagePreviewWrap" class="chat-image-preview-wrap">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img id="chatImageThumb" alt="Scanned photo preview" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);" />
+              <div>
+                <div id="chatImageName" style="font-size:0.82rem;font-weight:600;color:#f5f3ee;">Photo ready</div>
+                <div style="font-size:0.72rem;color:#9ebdb6;">ROG Vision will scan text/questions from this photo &amp; answer</div>
+              </div>
+            </div>
+            <button id="chatRemoveImageBtn" type="button" class="chat-toggle-chip">Remove ×</button>
+          </div>
+
+          <div class="chat-composer">
+            <textarea id="chatInput" class="chat-input" rows="2" placeholder="Ask anything, paste code, or snap a photo of a book page / question..."></textarea>
+            <div class="chat-composer-bar">
+              <div class="chat-attach-actions">
+                <label for="chatPhotoInput" class="chat-toggle-chip" style="cursor:pointer;">🖼️ Upload Photo</label>
+                <input id="chatPhotoInput" type="file" accept="image/*" style="display:none;" />
+                <button id="chatCameraBtn" type="button" class="chat-toggle-chip">📷 Scan with Camera</button>
+                <input id="chatCameraFallbackInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+              </div>
+              <button id="chatSendBtn" type="button" class="btn-generate" style="padding:9px 18px;">
+                <span>Send</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mediaStudioBody" class="studio-body" style="display:none;">
           <!-- Mode Pills + Gemini-Style Model Selector -->
           <div class="studio-controls-row">
             <div id="modePills" class="mode-pills" role="group" aria-label="Generation mode"></div>
@@ -2204,6 +2327,18 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- Modal 5: Live Camera Book & Question Scanner -->
+  <div id="cameraModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="modal-card" style="max-width:560px;">
+      <button id="cameraCloseBtn" type="button" class="modal-close" aria-label="Close camera">&times;</button>
+      <h3 id="cameraModalTitle">Scan Book Page or Question</h3>
+      <p id="cameraStatusMsg" class="modal-sub">Point your camera at a printed or handwritten question and click Capture Photo.</p>
+      <video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:340px;border-radius:14px;background:#040708;object-fit:cover;margin-bottom:14px;"></video>
+      <button id="cameraCaptureBtn" type="button" class="btn btn-primary" style="width:100%;">Capture Photo &amp; Scan</button>
+    </div>
+  </div>
+
+  <script src="/chat.js" defer></script>
   <script src="/rog-video-engine.js" defer></script>
   <script src="/app.js" defer></script>
 </body>

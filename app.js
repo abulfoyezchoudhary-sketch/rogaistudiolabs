@@ -21,7 +21,7 @@
     oauthConfigured: false,
     user: null,
     recentRuns: [],
-    section: 'video',
+    section: 'chat',
     mode: 't2v',
     modelId: 'rog-flash-t2v',
     refFile: null,
@@ -309,10 +309,19 @@
   }
 
   function renderStudio() {
-    if (!MODELS.length) return;
+    const isChat = state.section === 'chat';
+    const tabChat = document.getElementById('tabChat');
+    const tabVideo = document.getElementById('tabVideo');
+    const tabImage = document.getElementById('tabImage');
+    if (tabChat) { tabChat.classList.toggle('active', isChat); tabChat.setAttribute('aria-selected', isChat ? 'true' : 'false'); }
+    if (tabVideo) { tabVideo.classList.toggle('active', state.section === 'video'); tabVideo.setAttribute('aria-selected', state.section === 'video' ? 'true' : 'false'); }
+    if (tabImage) { tabImage.classList.toggle('active', state.section === 'image'); tabImage.setAttribute('aria-selected', state.section === 'image' ? 'true' : 'false'); }
+    const chatBody = document.getElementById('chatStudioBody');
+    const mediaBody = document.getElementById('mediaStudioBody');
+    if (chatBody) chatBody.style.display = isChat ? 'flex' : 'none';
+    if (mediaBody) mediaBody.style.display = isChat ? 'none' : '';
+    if (isChat || !MODELS.length) return;
     renderZeroGpuBanner();
-    document.getElementById('tabVideo').classList.toggle('active', state.section === 'video');
-    document.getElementById('tabImage').classList.toggle('active', state.section === 'image');
 
     const modePills = document.getElementById('modePills');
     const modes = state.section === 'video'
@@ -833,9 +842,11 @@
     document.querySelectorAll('.switch-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         state.section = tab.dataset.section;
-        state.mode = state.section === 'video' ? 't2v' : 't2i';
-        const avail = getModelsForCurrentSelection();
-        if (avail.length) state.modelId = avail[0].id;
+        if (state.section !== 'chat') {
+          state.mode = state.section === 'video' ? 't2v' : 't2i';
+          const avail = getModelsForCurrentSelection();
+          if (avail.length) state.modelId = avail[0].id;
+        }
         renderStudio();
       });
     });
