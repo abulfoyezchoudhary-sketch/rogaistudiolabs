@@ -17,6 +17,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const body = await request.json().catch(() => ({}));
+  const platform = body.platform === 'android' ? 'android' : 'web';
   if (body.acceptedTerms !== true) {
     return jsonResponse({ error: 'You must accept the Terms of Service and Privacy Policy before signing in.' }, 400);
   }
@@ -34,6 +35,7 @@ export async function onRequestPost({ request, env }) {
         codeVerifier,
         termsVersion: CURRENT_TERMS_VERSION,
         privacyVersion: CURRENT_PRIVACY_VERSION,
+        platform,
         exp: Math.floor(Date.now() / 1000) + 600
       })
     )

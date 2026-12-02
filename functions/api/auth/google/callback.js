@@ -1,4 +1,4 @@
-import { base64UrlDecodeToBytes, hmacVerify, verifyGoogleIdToken } from '../../../_lib/crypto.js';
+import { base64UrlDecodeToBytes, hmacVerify, randomToken, sha256Hex, verifyGoogleIdToken } from '../../../_lib/crypto.js';
 import { createPersistentSession, getOAuthCookieName, writeAuditLog } from '../../../_lib/auth.js';
 import { buildCookie, enforceRateLimit, getAllowedOrigin, isSecureRequest, parseCookies } from '../../../_lib/security.js';
 
@@ -146,6 +146,23 @@ export async function onRequestGet({ request, env }) {
         // Concurrent owner claim prevented by PRIMARY KEY CHECK (id = 1)
       }
     }
+  }
+
+  if (tx.platform === 'android') {
+    const mobileCode = randomToken(32);
+    const codeHash = await sha256Hex(mobileCode);
+    const expIso = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+    try {
+      await env.DB.prepare(
+        'INSERT INTO mobile_auth_codes (code_hash, user_id, created_at, expires_at, consumed_at) VALUES (?, ?, ?, ?, NULL)'
+      ).bind(codeHash, user.id, nowIso, expIso).run();
+    } catch {}
+    const headers = new Headers({
+      Location: `rogai://auth/callback?code=${encodeURIComponent(mobileCode)}`,
+      'Cache-Control': 'no-store, private'
+    });
+    headers.append('Set-Cookie', clearOAuth);
+    return new Response(null, { status: 302, headers });
   }
 
   const { cookie: sessionCookie } = await createPersistentSession(env.DB, user.id, request);

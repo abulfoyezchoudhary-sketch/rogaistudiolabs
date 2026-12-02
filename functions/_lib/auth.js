@@ -37,7 +37,7 @@ export async function createPersistentSession(db, userId, request) {
     path: '/'
   });
 
-  return { sessionId, cookie };
+  return { sessionId, cookie, rawToken };
 }
 
 export function clearSessionCookie(request) {
@@ -53,7 +53,11 @@ export function clearSessionCookie(request) {
 export async function getAuthenticatedSession(request, env) {
   if (!env || !env.DB) return null;
   const cookies = parseCookies(request.headers.get('Cookie'));
-  const rawToken = cookies[getSessionCookieName(request)] || cookies['__Host-rogai_session'] || cookies['rogai_session'];
+  let rawToken = cookies[getSessionCookieName(request)] || cookies['__Host-rogai_session'] || cookies['rogai_session'];
+  if (!rawToken) {
+    const authHdr = request.headers.get('Authorization') || '';
+    if (authHdr.startsWith('Bearer ')) rawToken = authHdr.slice(7).trim();
+  }
   if (!rawToken) return null;
 
   const tokenHash = await sha256Hex(rawToken);

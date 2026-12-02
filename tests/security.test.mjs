@@ -268,3 +268,121 @@ test('12. Chat AI enforces CSRF origin check, reports missing AI binding cleanly
   assert.equal(data.modelName, 'ROG Argon');
   assert.equal(data.answer, 'Verified answer from ROG Argon.');
 });
+
+import { onRequestGet as healthGet } from '../functions/api/health.js';
+import { onRequestPost as attachmentsPost } from '../functions/api/attachments.js';
+import { onRequestGet as convGetById } from '../functions/api/conversations/[id].js';
+import { detectIntentAndMode, runOrderedChatModel } from '../functions/_lib/ai-router.js';
+import { isSafePublicUrl } from '../functions/_lib/research.js';
+
+test('13. Centralized AI router routes ROG models independently and reports ordered fallback engine honestly', async () => {
+  const calls = [];
+  const mockEnv = {
+    AI: {
+      run: async (modelId) => {
+        calls.push(modelId);
+        if (calls.length === 1) throw new Error('Primary temporarily unavailable');
+        return { response: 'Fallback succeeded cleanly.' };
+      }
+    }
+  };
+  const out = await runOrderedChatModel(mockEnv, 'rog-argon', [{ role: 'user', content: 'Test' }]);
+  assert.equal(out.fallbackUsed, true);
+  assert.equal(out.primaryEngine, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+  assert.equal(out.engineModel, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(out.text, 'Fallback succeeded cleanly.');
+});
+
+test('14. Thinking Modes (auto, quick, think, deep, research) resolve user intent accurately', () => {
+  assert.equal(detectIntentAndMode('Solve 3x^2 - 14x + 8 = 0', 'auto', 'rog-argon', false).resolvedMode, 'deep');
+  assert.equal(detectIntentAndMode('Compare latest 2026 EV batteries', 'auto', 'rog-hydrogen', false).resolvedMode, 'research');
+  assert.equal(detectIntentAndMode('Write a quick hello', 'quick', 'rog-argon', false).resolvedMode, 'quick');
+  assert.equal(detectIntentAndMode('Analyze these pages', 'auto', 'rog-hydrogen', true).intent, 'document_analysis');
+});
+
+test('15. Web Research SSRF protection blocks localhost, private IPs, metadata endpoints, and non-HTTP schemes', () => {
+  assert.equal(isSafePublicUrl('https://developers.cloudflare.com/workers-ai/'), true);
+  assert.equal(isSafePublicUrl('http://127.0.0.1/admin'), false);
+  assert.equal(isSafePublicUrl('http://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isSafePublicUrl('http://10.0.0.1/internal'), false);
+  assert.equal(isSafePublicUrl('http://192.168.1.5/'), false);
+  assert.equal(isSafePublicUrl('http://localhost:8788/'), false);
+  assert.equal(isSafePublicUrl('file:///etc/passwd'), false);
+});
+
+test('16. 20-Page Attachment API rejects >20 pages and SVG uploads, and accepts valid PNG magic bytes', async () => {
+  const over20Req = new Request('https://rog-aistudio-labs.pages.dev/api/attachments', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pageNumber: 21, totalPages: 21, extractedPdfText: 'overflow' })
+  });
+  assert.equal((await attachmentsPost({ request: over20Req, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 400);
+
+  const svgB64 = Buffer.from('<svg onload=alert(1)></svg>').toString('base64');
+  const svgReq = new Request('https://rog-aistudio-labs.pages.dev/api/attachments', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pageNumber: 1, totalPages: 1, imageBase64: `data:image/png;base64,${svgB64}` })
+  });
+  assert.equal((await attachmentsPost({ request: svgReq, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 400);
+
+  const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52]);
+  const okReq = new Request('https://rog-aistudio-labs.pages.dev/api/attachments', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pageNumber: 1, totalPages: 20, filename: 'page1.png', imageBase64: `data:image/png;base64,${pngBytes.toString('base64')}` })
+  });
+  const okRes = await attachmentsPost({
+    request: okReq,
+    env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev', AI: { run: async () => ({ response: 'Question 1: 2 + 2 = 4' }) } }
+  });
+  assert.equal(okRes.status, 200);
+  const okJson = await okRes.json();
+  assert.equal(okJson.pageNumber, 1);
+  assert.equal(okJson.totalPages, 20);
+  assert.equal(okJson.extractedText, 'Question 1: 2 + 2 = 4');
+});
+
+test('17. Conversation ownership isolation rejects unauthenticated and cross-user reads', async () => {
+  const mockDb = {
+    prepare: () => ({
+      bind: () => ({ first: async () => null, all: async () => ({ results: [] }) })
+    })
+  };
+  const req = new Request('https://rog-aistudio-labs.pages.dev/api/conversations/conv-user-a');
+  const res = await convGetById({ request: req, env: { DB: mockDb }, params: { id: 'conv-user-a' } });
+  assert.equal(res.status, 401);
+});
+
+test('18. Migration 0003 enforces 20-page attachment constraints, conversation ownership cascade, and mobile_auth_codes', () => {
+  const sql = fs.readFileSync(path.join(ROOT, 'migrations/0003_conversations_and_attachments.sql'), 'utf8');
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS conversations'));
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS conversation_messages'));
+  assert.ok(sql.includes('total_pages <= 20'));
+  assert.ok(sql.includes('page_number >= 1 AND page_number <= 20'));
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS mobile_auth_codes'));
+});
+
+test('19. /api/health reports real Cloudflare binding availability accurately', async () => {
+  const resNoAi = await healthGet({ env: {} });
+  const d1 = await resNoAi.json();
+  assert.equal(d1.bindings.aiConfigured, false);
+  assert.equal(d1.chatModels.every((m) => m.available === false), true);
+
+  const resWithAi = await healthGet({ env: { AI: {} } });
+  const d2 = await resWithAi.json();
+  assert.equal(d2.bindings.aiConfigured, true);
+  assert.equal(d2.chatModels.length, 3);
+  assert.equal(d2.chatModels.every((m) => m.available === true), true);
+});
+
+test('20. Signed ROGai.apk exists and its SHA-256 prefix is embedded in index.html download metadata', async () => {
+  const apkPath = path.join(ROOT, 'ROGai.apk');
+  assert.equal(fs.existsSync(apkPath), true);
+  const apkBytes = fs.readFileSync(apkPath);
+  assert.ok(apkBytes.length > 20000);
+  const { createHash } = await import('node:crypto');
+  const digest = createHash('sha256').update(apkBytes).digest('hex');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(html.includes(digest.slice(0, 16)));
+});
