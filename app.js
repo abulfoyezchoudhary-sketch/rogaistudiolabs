@@ -905,20 +905,84 @@
 
   function initMotion() {
     const header = document.getElementById('siteHeader');
-    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 80), { passive: true });
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), { passive: true });
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Subtle tactile magnetic hover physics on desktop primary buttons
+    if (window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.magnetic').forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - r.left - r.width / 2) * 0.18;
+          const dy = (e.clientY - r.top - r.height / 2) * 0.18;
+          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = '';
+        });
+      });
+    }
+
     if (window.gsap && window.ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
+
       if (window.Lenis) {
-        const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
+        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
         state.lenis = lenis;
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add((t) => lenis.raf(t * 1000));
         gsap.ticker.lagSmoothing(0);
       }
+
+      // Top scroll progress bar
       const bar = document.getElementById('scrollProgress');
       if (bar) {
         gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.15 } });
+      }
+
+      // Hero smooth entrance
+      gsap.from('.hero-copy > *', {
+        y: 26, opacity: 0, duration: 0.85, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity'
+      });
+      gsap.from('.hero-visual', {
+        y: 32, opacity: 0, scale: 0.97, duration: 1.0, delay: 0.18, ease: 'power3.out', clearProps: 'transform,opacity'
+      });
+
+      // Scroll-triggered section headings & studio shell reveal
+      document.querySelectorAll('.section-head, .story-paragraph, .studio-shell, .faq-item').forEach((el) => {
+        gsap.from(el, {
+          y: 28, opacity: 0, duration: 0.75, ease: 'power3.out', clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+        });
+      });
+
+      // Animated counters
+      document.querySelectorAll('.counter-val[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count) || 0;
+        const obj = { val: 0 };
+        gsap.to(obj, {
+          val: target, duration: 1.4, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+          onUpdate: () => { el.textContent = String(Math.round(obj.val)); }
+        });
+      });
+
+      // Subtle scroll parallax frames
+      document.querySelectorAll('[data-parallax-scroll]').forEach((el) => {
+        const dist = Number(el.dataset.parallaxScroll) || 30;
+        gsap.fromTo(el, { y: dist }, {
+          y: -dist, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+        });
+      });
+
+      // Workflow cards stagger
+      const wfCards = document.querySelectorAll('.workflow-card');
+      if (wfCards.length) {
+        gsap.from(wfCards, {
+          y: 34, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out', clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: wfCards[0], start: 'top 86%', once: true }
+        });
       }
     }
   }

@@ -1785,6 +1785,55 @@
       .chat-workspace-shell.sidebar-collapsed .chat-sidebar { display: none; }
     } .chat-messages { min-height: 300px; max-height: 440px; } }
 
+  
+    /* --- Advanced Website & ChatGPT/Gemini Smooth Animations --- */
+    .btn, .btn-generate, .studio-chip, .chat-toggle-chip, .chat-new-btn, .chat-starter-btn, .chat-select, .chat-apk-link, .switch-tab, .mode-pill {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+    .btn:hover, .btn-generate:hover, .chat-new-btn:hover, .chat-starter-btn:hover, .chat-apk-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+    .btn:active, .btn-generate:active, .chat-toggle-chip:active, .chat-new-btn:active, .chat-starter-btn:active {
+      transform: scale(0.97);
+    }
+    .chat-messages { scroll-behavior: smooth; }
+    .chat-msg-enter { animation: chatMsgSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes chatMsgSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .chat-gemini-spark {
+      width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, #7fb3a8, #d9b38c, #a78bfa, #7fb3a8);
+      animation: geminiSpin 1.4s linear infinite;
+      box-shadow: 0 0 14px rgba(127, 179, 168, 0.55);
+    }
+    @keyframes geminiSpin {
+      0% { transform: rotate(0deg) scale(0.92); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(0.92); }
+    }
+    .chat-shimmer-text {
+      background: linear-gradient(90deg, var(--chat-muted) 0%, var(--chat-text) 50%, var(--chat-muted) 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: chatShimmer 1.8s linear infinite;
+      font-weight: 500;
+    }
+    @keyframes chatShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .chat-stream-cursor {
+      display: inline-block; width: 8px; height: 15px; margin-left: 3px; vertical-align: middle;
+      border-radius: 3px; background: linear-gradient(180deg, var(--chat-accent), var(--chat-gold));
+      animation: cursorBlink 0.75s ease-in-out infinite;
+    }
+    @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .chat-scroll-btn { animation: chatMsgSlideUp 0.24s ease both; }
+
   </style>
 </head>
 <body>
@@ -2112,8 +2161,8 @@
               <div id="chatConvList" class="chat-conv-list"></div>
 
               <div class="chat-apk-card">
-                <strong style="color:var(--chat-text);">Android App (ROGai v2.0.0)</strong>
-                <span id="apkMetaLine" title="SHA-256: 1ac7da03c61555e2ddb0e69408728c7603eaa47f44cdfd14898e7d0b04750eab">v2.0.0 • 36.8 KB • SHA-256: 1ac7da03c61555e2…</span>
+                <strong style="color:var(--chat-text);">Android App (ROGai v2.0.1)</strong>
+                <span id="apkMetaLine" title="SHA-256: 1839936c47a41150bb001e30ec3e622873896c1ecd42a9e8757bb62fda7ca75c">v2.0.1 • 40.8 KB • SHA-256: 1839936c47a41150…</span>
                 <a href="/ROGai.apk" download="ROGai.apk" class="chat-apk-link">📱 Download ROGai.apk</a>
               </div>
               <div id="chatSidebarProfile" class="chat-sb-profile"></div>
@@ -2147,8 +2196,8 @@
 
               <div id="chatMessages" class="chat-messages" aria-live="polite">
                 <div id="chatEmptyState" class="chat-empty-state">
-                  <h3>Rogaistudio AI — Research, Code &amp; 20-Page Document Analysis</h3>
-                  <p>Switch seamlessly between <strong>ROG Flash 1.1</strong>, <strong>ROG Hydrogen</strong>, and <strong>ROG Argon</strong> with selectable <strong>Thinking Modes</strong>, live multi-website citations, and up to <strong>20 photos or PDF pages</strong> per message.</p>
+                  <h3>Rogaistudio AI — Research, Code &amp; Document Analysis</h3>
+                  <p>Switch seamlessly between <strong>ROG Flash 1.1</strong>, <strong>ROG Hydrogen</strong>, and <strong>ROG Argon</strong> with selectable <strong>Thinking Modes</strong>, live multi-website citations, and seamless <strong>image and file</strong> analysis.</p>
                   <div class="chat-starters-grid">
                     <button type="button" class="chat-starter-btn" data-prompt="Research the latest breakthroughs in solid-state EV batteries and compare the leading companies in a table with sources.">Research solid-state EV battery breakthroughs (table + sources)</button>
                     <button type="button" class="chat-starter-btn" data-prompt="Write a complete, clean HTML/CSS/JS Pomodoro timer with dark mode and audio alert.">Build a responsive Pomodoro timer in HTML/CSS/JS</button>
@@ -2164,12 +2213,12 @@
                 <div id="chatAttachProgress" style="display:none;font-size:0.75rem;font-weight:600;"></div>
                 <div id="chatPagesTray" class="chat-pages-tray"></div>
                 <div class="chat-composer">
-                  <textarea id="chatInput" class="chat-input" rows="2" placeholder="Ask Rogaistudio AI anything, paste code, or attach up to 20 photos / PDF pages..."></textarea>
+                  <textarea id="chatInput" class="chat-input" rows="2" placeholder="Ask Rogaistudio AI anything, write code, or attach images and files..."></textarea>
                   <div class="chat-composer-bar">
                     <div class="chat-attach-actions">
-                      <label for="chatPhotoInput" class="chat-toggle-chip" style="cursor:pointer;">🖼️ Photos (≤20)</label>
+                      <label for="chatPhotoInput" class="chat-toggle-chip" style="cursor:pointer;">🖼️ Images</label>
                       <input id="chatPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" multiple style="display:none;" />
-                      <label for="chatPdfInput" class="chat-toggle-chip" style="cursor:pointer;">📄 PDF (≤20p)</label>
+                      <label for="chatPdfInput" class="chat-toggle-chip" style="cursor:pointer;">📎 Files</label>
                       <input id="chatPdfInput" type="file" accept="application/pdf" style="display:none;" />
                       <button id="chatCameraBtn" type="button" class="chat-toggle-chip">📷 Camera</button>
                       <input id="chatCameraFallbackInput" type="file" accept="image/*" capture="environment" style="display:none;" />

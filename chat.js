@@ -214,7 +214,7 @@
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
     const totalToRead = Math.min(pdf.numPages, remaining);
     if (pdf.numPages > remaining) {
-      setAttachmentProgress(`PDF has ${pdf.numPages} pages; loading first ${totalToRead} pages (20-page limit).`);
+      setAttachmentProgress(`Loading first ${totalToRead} pages of "${file.name}"...`);
     }
 
     for (let p = 1; p <= totalToRead; p++) {
@@ -244,7 +244,7 @@
         status: 'pending'
       });
     }
-    setAttachmentProgress(`Ready: ${CHAT_STATE.pendingPages.length} / ${MAX_PAGES} page(s) attached.`);
+    setAttachmentProgress(`Ready: ${CHAT_STATE.pendingPages.length} item(s) attached.`);
     renderPendingPagesTray();
   }
 
@@ -274,7 +274,7 @@
 
     tray.style.display = 'flex';
     if (clearBtn) clearBtn.style.display = 'inline-flex';
-    if (countEl) countEl.textContent = `${CHAT_STATE.pendingPages.length}/${MAX_PAGES} pages`;
+    if (countEl) countEl.textContent = `${CHAT_STATE.pendingPages.length} attached`;
 
     tray.innerHTML = CHAT_STATE.pendingPages.map((pg, idx) => `
       <div class="chat-page-card" data-idx="${idx}">
@@ -347,7 +347,7 @@
 
     CHAT_STATE.messages.forEach((m, idx) => {
       const row = document.createElement('div');
-      row.className = 'chat-msg ' + (m.role === 'user' ? 'chat-msg-user' : 'chat-msg-ai');
+      row.className = 'chat-msg chat-msg-enter ' + (m.role === 'user' ? 'chat-msg-user' : 'chat-msg-ai');
 
       if (m.role === 'user') {
         const attBadges = Array.isArray(m.attachments) && m.attachments.length
@@ -639,7 +639,7 @@
     loadRow.innerHTML = `
       <div class="chat-bubble-ai">
         <div class="chat-ai-header"><span class="chat-model-badge">${esc(meta.name)}</span><span class="chat-mode-tag">${esc(CHAT_STATE.thinkingMode)}</span></div>
-        <div class="chat-thinking-row"><span class="chat-pulse-dot"></span><span id="chatLiveProgressText">Preparing request...</span></div>
+        <div class="chat-thinking-row"><span class="chat-gemini-spark"></span><span id="chatLiveProgressText" class="chat-shimmer-text">Thinking &amp; preparing response...</span></div>
       </div>
     `;
     list.appendChild(loadRow);
@@ -714,7 +714,7 @@
       if (data.conversationId) CHAT_STATE.activeConversationId = data.conversationId;
       userDisplayMsg.id = data.userMessageId;
 
-      CHAT_STATE.messages.push({
+      const finalMsg = {
         id: data.assistantMessageId,
         role: 'assistant',
         content: data.answer || 'No response.',
@@ -725,8 +725,35 @@
         sources: data.sources || [],
         researchSteps: data.researchSteps || [],
         secs: data.elapsedMs ? `${(data.elapsedMs / 1000).toFixed(1)}s` : ''
-      });
+      };
 
+      // Smooth ChatGPT/Gemini-style progressive reveal animation
+      const fullText = finalMsg.content;
+      const streamContainer = loadRow.querySelector('.chat-bubble-ai');
+      if (streamContainer && fullText.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        streamContainer.innerHTML = `<div class="chat-ai-header"><span class="chat-model-badge">${esc(finalMsg.modelName)}</span><span class="chat-mode-tag">${esc(finalMsg.thinkingMode)}</span></div><div class="chat-markdown" id="chatStreamTarget"></div>`;
+        const targetEl = document.getElementById('chatStreamTarget');
+        const stepSize = Math.max(6, Math.ceil(fullText.length / 45));
+        let cursor = 0;
+        await new Promise((resolve) => {
+          function step() {
+            if (!CHAT_STATE.abortCtrl || CHAT_STATE.abortCtrl.signal.aborted) {
+              resolve();
+              return;
+            }
+            cursor = Math.min(fullText.length, cursor + stepSize);
+            if (targetEl) {
+              targetEl.innerHTML = renderMarkdown(fullText.slice(0, cursor)) + (cursor < fullText.length ? '<span class="chat-stream-cursor"></span>' : '');
+            }
+            scrollChatBottom(false);
+            if (cursor < fullText.length) requestAnimationFrame(step);
+            else resolve();
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      CHAT_STATE.messages.push(finalMsg);
       loadRow.remove();
       renderMessages();
       if (CHAT_STATE.authenticated) refreshConversations();
@@ -1021,7 +1048,7 @@
           setAttachmentProgress(err.message || 'Skipped invalid image.', true);
         }
       }
-      setAttachmentProgress(`Ready: ${CHAT_STATE.pendingPages.length} / ${MAX_PAGES} page(s) attached.`);
+      setAttachmentProgress(`Ready: ${CHAT_STATE.pendingPages.length} item(s) attached.`);
       renderPendingPagesTray();
     }
 

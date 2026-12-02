@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
                     intent.setType("image/*");
                     intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    startActivityForResult(Intent.createChooser(intent, "Select Photos (up to 20)"), REQ_GALLERY);
+                    startActivityForResult(Intent.createChooser(intent, "Select Images"), REQ_GALLERY);
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "Unable to open photo picker", Toast.LENGTH_SHORT).show();
                 }
