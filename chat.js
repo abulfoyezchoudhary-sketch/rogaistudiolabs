@@ -1170,7 +1170,7 @@
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       VOICE_STATE.dictating = true;
       VOICE_STATE.dictAudioChunks = [];
       setMicBtnState(true, 'Recording…');
@@ -1236,7 +1236,7 @@
   async function startLiveAudioVisualizer() {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       VOICE_STATE.liveStream = stream;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -1264,7 +1264,29 @@
           if (core) core.style.transform = `scale(${s.toFixed(3)})`;
           if (r1) r1.style.transform = `scale(${(1 + avg * 1.1).toFixed(3)})`;
           if (r2) r2.style.transform = `scale(${(1 + avg * 1.45).toFixed(3)})`;
+          VOICE_STATE.bargeFrames = 0;
+        } else if (VOICE_STATE.livePhase === 'speaking' && !VOICE_STATE.liveMuted) {
+          const nowMs = performance.now();
+          const gracePassed = (nowMs - (VOICE_STATE.speakStartedAt || 0)) > 650;
+          let speechSum = 0;
+          const startBin = 2, endBin = Math.min(data.length, 32);
+          for (let bi = startBin; bi < endBin; bi++) speechSum += data[bi];
+          const speechLvl = speechSum / Math.max(1, endBin - startBin) / 255;
+          if (gracePassed && speechLvl > 0.24) {
+            VOICE_STATE.bargeFrames = (VOICE_STATE.bargeFrames || 0) + 1;
+            if (VOICE_STATE.bargeFrames >= 7) {
+              VOICE_STATE.bargeFrames = 0;
+              stopLiveSpeaking();
+              startLiveListeningTurn();
+            }
+          } else {
+            VOICE_STATE.bargeFrames = Math.max(0, (VOICE_STATE.bargeFrames || 0) - 1);
+          }
+          if (core) core.style.transform = '';
+          if (r1) r1.style.transform = '';
+          if (r2) r2.style.transform = '';
         } else {
+          VOICE_STATE.bargeFrames = 0;
           if (core) core.style.transform = '';
           if (r1) r1.style.transform = '';
           if (r2) r2.style.transform = '';
@@ -1433,7 +1455,9 @@
     }
 
     stopLiveSpeaking();
-    setLivePhase('speaking', 'Speaking… tap orb or Speak Now to interrupt');
+    VOICE_STATE.speakStartedAt = performance.now();
+    VOICE_STATE.bargeFrames = 0;
+    setLivePhase('speaking', 'Speaking… just talk anytime to interrupt');
 
     const utter = new SpeechSynthesisUtterance(spoken);
     const resolvedLang = langTag && langTag !== 'auto' ? langTag : 'en-US';

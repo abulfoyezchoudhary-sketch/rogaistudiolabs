@@ -12,6 +12,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -65,6 +68,7 @@ public class MainActivity extends Activity {
     private String pendingSpeechLang = "en-IN";
     private String pendingSpeechMode = "dictation";
     private String activeSpeechMode = "dictation";
+    private volatile boolean bargeInActive = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -145,6 +149,7 @@ public class MainActivity extends Activity {
 
                             @Override
                             public void onDone(String utteranceId) {
+                                stopBargeInMonitor();
                                 callJs("window.onNativeTtsDone && window.onNativeTtsDone();");
                             }
 
@@ -157,6 +162,63 @@ public class MainActivity extends Activity {
                 }
             });
         } catch (Exception ignored) {}
+    }
+
+
+    private void stopBargeInMonitor() {
+        bargeInActive = false;
+    }
+
+    private void startBargeInMonitor() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        stopBargeInMonitor();
+        bargeInActive = true;
+        new Thread(() -> {
+            AudioRecord rec = null;
+            try {
+                int sampleRate = 16000;
+                int minBuf = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                if (minBuf <= 0) return;
+                rec = new AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, sampleRate,
+                        AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(minBuf, 2048));
+                if (rec.getState() != AudioRecord.STATE_INITIALIZED) return;
+                rec.startRecording();
+                short[] buf = new short[1024];
+                long startMs = System.currentTimeMillis();
+                int loudFrames = 0;
+                while (bargeInActive) {
+                    int n = rec.read(buf, 0, buf.length);
+                    if (n <= 0) continue;
+                    if (System.currentTimeMillis() - startMs < 750) continue; // brief grace window
+                    long sumSq = 0;
+                    for (int i = 0; i < n; i++) sumSq += (long) buf[i] * buf[i];
+                    double rms = Math.sqrt((double) sumSq / n);
+                    if (rms > 2400.0) {
+                        loudFrames++;
+                        if (loudFrames >= 4) {
+                            bargeInActive = false;
+                            runOnUiThread(() -> {
+                                try { stopBargeInMonitor();
+                    if (textToSpeech != null) textToSpeech.stop(); } catch (Exception ignored) {}
+                                callJs("window.onNativeBargeIn && window.onNativeBargeIn();");
+                            });
+                            break;
+                        }
+                    } else {
+                        loudFrames = Math.max(0, loudFrames - 1);
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (rec != null) {
+                    try { rec.stop(); } catch (Exception ignored) {}
+                    try { rec.release(); } catch (Exception ignored) {}
+                }
+            }
+        }).start();
     }
 
     @Override
@@ -420,6 +482,7 @@ public class MainActivity extends Activity {
                     textToSpeech.setSpeechRate(1.03f);
                     Bundle params = new Bundle();
                     textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, params, "rogai_live_" + System.currentTimeMillis());
+                    startBargeInMonitor();
                 } catch (Exception e) {
                     callJs("window.onNativeTtsDone && window.onNativeTtsDone();");
                 }
@@ -430,6 +493,7 @@ public class MainActivity extends Activity {
         public void stopSpeaking() {
             runOnUiThread(() -> {
                 try {
+                    stopBargeInMonitor();
                     if (textToSpeech != null) textToSpeech.stop();
                 } catch (Exception ignored) {}
             });

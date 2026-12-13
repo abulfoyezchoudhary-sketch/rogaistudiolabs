@@ -638,7 +638,6 @@
     </div>
     <div class="mob-live-ctrls">
       <button id="mobLiveMute" class="mob-live-btn" type="button">🎙️ Mute</button>
-      <button id="mobLiveSpeak" class="mob-live-btn" type="button">✋ Speak</button>
       <button id="mobLiveEnd" class="mob-live-btn end" type="button">📞 End</button>
     </div>
   </div>
@@ -1353,7 +1352,7 @@
           appendMessageNode(aMsg);
 
           if (aiEl) aiEl.textContent = 'Assistant: ' + reply;
-          setMobLivePhase('speaking', 'Speaking… tap orb to interrupt');
+          setMobLivePhase('speaking', 'Speaking… just talk anytime to interrupt');
           const clean = cleanSpeechText(reply);
           if (window.AndroidBridge && window.AndroidBridge.speakText) {
             window.AndroidBridge.speakText(clean, data.spokenLanguage || MOB_VOICE.liveLang);
@@ -1420,6 +1419,7 @@
         if (mb) mb.classList.remove('recording');
       };
 
+      window.onNativeBargeIn = function () { if (MOB_VOICE.liveOpen && !MOB_VOICE.liveMuted) { startMobLiveListen(); } };
       window.onNativeTtsDone = function () {
         if (MOB_VOICE.liveOpen && MOB_VOICE.livePhase === 'speaking') {
           startMobLiveListen();
