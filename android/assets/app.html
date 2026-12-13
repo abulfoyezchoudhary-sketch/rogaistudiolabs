@@ -271,6 +271,214 @@
     }
     @keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
+  
+    .mini-btn.recording {
+      background: rgba(239,68,68,0.22);
+      color: #fecaca;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.55);
+      animation: mobMicPulse 1.2s ease-out infinite;
+    }
+    @keyframes mobMicPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+    .live-pill-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(127,179,168,0.55);
+      background: linear-gradient(135deg, rgba(127,179,168,0.25), rgba(56,189,248,0.22));
+      color: #e6fffa;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mob-live-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 18px 28px;
+      background: radial-gradient(circle at 50% 35%, rgba(20,44,48,0.97), rgba(7,10,14,0.99) 72%);
+      color: #f4f7f6;
+    }
+    .mob-live-overlay.open { display: flex; }
+    .mob-live-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mob-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .mob-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .mob-live-lang {
+      background: rgba(255,255,255,0.09);
+      color: #f4f7f6;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .mob-live-lang option { background: #10161c; color: #f4f7f6; }
+    .mob-live-center {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      text-align: center;
+    }
+    .mob-orb-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mob-orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(127,179,168,0.38);
+      transition: transform 0.1s ease-out;
+    }
+    .mob-orb-core {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a7f3d0 0%, #38bdf8 50%, #1e3a8a 100%);
+      box-shadow: 0 0 55px rgba(56,189,248,0.45), inset 0 0 24px rgba(255,255,255,0.45);
+      transition: transform 0.1s ease-out;
+      animation: mobOrbFloat 3.2s ease-in-out infinite;
+    }
+    .mob-live-overlay[data-state="thinking"] .mob-orb-core {
+      background: radial-gradient(circle at 35% 30%, #fde68a 0%, #a78bfa 52%, #312e81 100%);
+      box-shadow: 0 0 60px rgba(167,139,250,0.55);
+    }
+    .mob-live-overlay[data-state="speaking"] .mob-orb-core {
+      background: radial-gradient(circle at 35% 30%, #6ee7b7 0%, #14b8a6 50%, #0f766e 100%);
+      box-shadow: 0 0 68px rgba(20,184,166,0.6);
+      animation: mobOrbSpeak 0.85s ease-in-out infinite alternate;
+    }
+    .mob-live-overlay[data-state="muted"] .mob-orb-core {
+      background: radial-gradient(circle at 35% 30%, #94a3b8 0%, #475569 60%, #1e293b 100%);
+      animation: none;
+    }
+    @keyframes mobOrbFloat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes mobOrbSpeak { from { transform: scale(1.01); } to { transform: scale(1.12); } }
+    .mob-live-status { font-size: 0.98rem; font-weight: 700; color: #cfe6e0; }
+    .mob-live-caps {
+      width: 100%;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .mob-live-ctrls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .mob-live-btn {
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mob-live-btn.active { background: rgba(250,204,21,0.24); border-color: #facc15; color: #fef08a; }
+    .mob-live-btn.end { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #f87171; padding: 0 22px; }
+
+  
+    .mob-mode-switch {
+      display: inline-flex;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mob-mode-btn {
+      border: none;
+      background: transparent;
+      color: #9fb1ad;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mob-mode-btn.active {
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      color: #04130c;
+    }
+    .mob-gen-img {
+      margin-top: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(34,197,94,0.35);
+    }
+    .mob-gen-img img { width: 100%; display: block; }
+    .mob-task-card {
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(34,197,94,0.35);
+      background: rgba(8,16,14,0.9);
+      overflow: hidden;
+    }
+    .mob-task-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34,197,94,0.1);
+    }
+    .mob-task-iframe { width: 100%; height: 300px; border: none; background: #fff; display: block; }
+    .mob-task-canvas { width: 100%; aspect-ratio: 16/9; background: #05080b; display: block; }
+
   </style>
 </head>
 <body>
@@ -304,7 +512,8 @@
         <span class="brand-title">rivalogaichat</span>
       </div>
       <div class="topbar-right">
-        <button id="webToggleBtn" class="web-pill on" type="button">🌐 Web: ON</button>
+        <div class="mob-mode-switch"><button id="mobModeChat" type="button" class="mob-mode-btn active">Chat</button><button id="mobModeTask" type="button" class="mob-mode-btn">Task</button></div>
+      <button id="webToggleBtn" class="web-pill on" type="button">🌐 Web: ON</button>
         <button id="newChatTopBtn" class="icon-btn" type="button" aria-label="New chat">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         </button>
@@ -316,6 +525,10 @@
       <div id="welcomeView" class="welcome">
         <div class="welcome-hi">Hello, welcome to<br/>rivalogaichat</div>
         <div class="welcome-sub">Free unlimited AI with live internet research, code generation, and camera book-page scanning.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:12px;">
+          <button id="mobEmptyChatCard" type="button" class="mob-mode-btn active" style="padding:10px;border-radius:14px;border:1px solid #22c55e;text-align:left;">💬 Chat Mode<br/><span style="font-weight:400;font-size:0.68rem;opacity:0.85;">Answers, Images &amp; Live</span></button>
+          <button id="mobEmptyTaskCard" type="button" class="mob-mode-btn" style="padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);text-align:left;">⚡ Task Mode<br/><span style="font-weight:400;font-size:0.68rem;opacity:0.85;">Websites, Videos &amp; Docs</span></button>
+        </div>
         <div class="starter-grid">
           <button type="button" class="starter-card" data-p="Research the latest space exploration missions happening right now with sources.">🚀 Latest space missions with live sources</button>
           <button type="button" class="starter-card" data-p="Write a clean, responsive calculator app in HTML, CSS, and JavaScript.">💻 Build a responsive calculator in HTML/JS</button>
@@ -382,12 +595,52 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
 
+          <button id="micBtn" class="mini-btn" type="button" aria-label="Voice dictation">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+
+          <button id="liveVoiceBtn" class="live-pill-btn" type="button" aria-label="Live voice call">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+            <span>Live</span>
+          </button>
+
           <button id="sendBtn" class="send-btn" type="button" aria-label="Send">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
           </button>
         </div>
       </div>
     </section>
+  </div>
+
+  
+  <div id="mobLiveOverlay" class="mob-live-overlay" data-state="listening">
+    <div class="mob-live-top">
+      <div class="mob-live-badge"><span class="mob-live-dot" id="mobLiveDot"></span><span id="mobLiveModel">ROG Flash 1.1 • Live</span></div>
+      <select id="mobLiveLang" class="mob-live-lang">
+        <option value="auto">🌐 Auto</option>
+        <option value="en-IN">🇮🇳 English (IN)</option>
+        <option value="en-US">🇺🇸 English (US)</option>
+        <option value="hi-IN">🇮🇳 हिन्दी</option>
+        <option value="bn-IN">🇮🇳 বাংলা</option>
+        <option value="hinglish">🇮🇳 Hinglish</option>
+      </select>
+    </div>
+    <div class="mob-live-center">
+      <div class="mob-orb-wrap" id="mobOrbWrap">
+        <div class="mob-orb-ring" id="mobOrbRing"></div>
+        <div class="mob-orb-core" id="mobOrbCore"></div>
+      </div>
+      <div class="mob-live-status" id="mobLiveStatus">Listening… speak naturally</div>
+      <div class="mob-live-caps">
+        <div id="mobLiveYou" style="color:#93c5fd;margin-bottom:6px;">You: —</div>
+        <div id="mobLiveAi" style="color:#f8fafc;">Assistant: Ready! Speak in English, Hindi, Bengali, or Hinglish.</div>
+      </div>
+    </div>
+    <div class="mob-live-ctrls">
+      <button id="mobLiveMute" class="mob-live-btn" type="button">🎙️ Mute</button>
+      <button id="mobLiveSpeak" class="mob-live-btn" type="button">✋ Speak</button>
+      <button id="mobLiveEnd" class="mob-live-btn end" type="button">📞 End</button>
+    </div>
   </div>
 
   <script>
@@ -398,6 +651,8 @@
 
       const STATE = {
         model: 'rog-flash-1.1',
+        appMode: 'chat',
+        memories: [],
         webSearch: true,
         busy: false,
         sessions: [],
@@ -565,6 +820,62 @@
             researchHtml + '<div class="md">' + renderMarkdown(msg.content) + '</div></div>';
           bindCopyButtons(row);
         }
+        if (msg.role !== 'user') {
+          const bEl = row.querySelector('.bubble-ai');
+          if (bEl && Array.isArray(msg.generatedImages) && msg.generatedImages.length) {
+            msg.generatedImages.forEach((gi) => {
+              const wrap = document.createElement('div');
+              wrap.className = 'mob-gen-img';
+              wrap.innerHTML = '<img src="' + esc(gi.dataUrl) + '" alt="Generated image" />';
+              bEl.appendChild(wrap);
+            });
+          }
+          if (bEl && typeof msg.content === 'string' && /```task-(html|video|svg|docx)/i.test(msg.content)) {
+            const re = /```task-(html|video|svg|docx)(?::([^\n`]+))?\n([\s\S]*?)```/gi;
+            let tm;
+            while ((tm = re.exec(msg.content)) !== null) {
+              const kind = tm[1].toLowerCase();
+              const fname = (tm[2] || ('deliverable.' + kind)).trim();
+              const body = tm[3].trim();
+              const card = document.createElement('div');
+              card.className = 'mob-task-card';
+              card.innerHTML = '<div class="mob-task-head"><span>⚡ ' + esc(kind.toUpperCase()) + ' • ' + esc(fname) + '</span></div>';
+              if (kind === 'html') {
+                const ifr = document.createElement('iframe');
+                ifr.className = 'mob-task-iframe';
+                ifr.setAttribute('sandbox', 'allow-scripts allow-forms');
+                ifr.srcdoc = body;
+                card.appendChild(ifr);
+              } else if (kind === 'video') {
+                const cv = document.createElement('canvas');
+                cv.width = 960; cv.height = 540;
+                cv.className = 'mob-task-canvas';
+                card.appendChild(cv);
+                try {
+                  const fn = new Function(body + '\nreturn typeof renderFrame === "function" ? renderFrame : null;')();
+                  if (fn) {
+                    const cx = cv.getContext('2d');
+                    const t0 = performance.now();
+                    const step = (now) => {
+                      if (!document.body.contains(cv)) return;
+                      try { cx.save(); fn(cx, cv.width, cv.height, ((now - t0) / 1000) % 8, 8); cx.restore(); } catch {}
+                      requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                  }
+                } catch {}
+              } else if (kind === 'svg') {
+                const sb = new Blob([body], { type: 'image/svg+xml;charset=utf-8' });
+                const im = document.createElement('img');
+                im.src = URL.createObjectURL(sb);
+                im.style.width = '100%';
+                im.style.display = 'block';
+                card.appendChild(im);
+              }
+              bEl.appendChild(card);
+            }
+          }
+        }
         box.appendChild(row);
         box.scrollTop = box.scrollHeight;
         return row;
@@ -628,6 +939,44 @@
         document.getElementById('drawerBackdrop').classList.remove('open');
       }
 
+
+      // Native Android HTTPS API Bridge (eliminates WebView "Origin: null" HTTP 403 errors)
+      const PENDING_NATIVE_REQS = {};
+      function decodeUtf8Base64(b64) {
+        if (!b64) return '';
+        try {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder('utf-8').decode(bytes);
+        } catch {
+          try { return atob(b64); } catch { return ''; }
+        }
+      }
+      window.__onNativeApiResponse = function (reqId, status, b64Body) {
+        const entry = PENDING_NATIVE_REQS[reqId];
+        if (!entry) return;
+        delete PENDING_NATIVE_REQS[reqId];
+        const text = decodeUtf8Base64(b64Body);
+        let data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch {}
+        entry.resolve({ ok: status >= 200 && status < 300, status, data });
+      };
+
+      function rogApiPost(path, payloadObj) {
+        const jsonBody = JSON.stringify(payloadObj || {});
+        if (window.AndroidBridge && typeof window.AndroidBridge.nativeApiRequest === 'function') {
+          return new Promise((resolve) => {
+            const reqId = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            PENDING_NATIVE_REQS[reqId] = { resolve };
+            window.AndroidBridge.nativeApiRequest(reqId, path, 'POST', jsonBody, STATE.sessionToken || '');
+          });
+        }
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, STATE.sessionToken ? { Authorization: 'Bearer ' + STATE.sessionToken } : {});
+        return fetch('https://rog-aistudio-labs.pages.dev' + path, { method: 'POST', headers, body: jsonBody })
+          .then(async (res) => ({ ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) }));
+      }
+
       async function send(overridePrompt) {
         if (STATE.busy) return;
         const input = document.getElementById('promptInput');
@@ -671,40 +1020,34 @@
             for (let pi = 0; pi < queuedPages.length; pi++) {
               const stEl = loadRow.querySelector('.shimmer-txt');
               if (stEl) stEl.textContent = 'Analyzing attachment ' + (pi + 1) + ' of ' + queuedPages.length + '...';
-              const aRes = await fetch('https://rog-aistudio-labs.pages.dev/api/attachments', {
-                method: 'POST',
-                headers: hdrs,
-                body: JSON.stringify({
-                  batchId: attBatchId,
-                  pageNumber: pi + 1,
-                  totalPages: queuedPages.length,
-                  filename: queuedPages[pi].filename,
-                  imageBase64: queuedPages[pi].dataUrl,
-                  userHint: text.slice(0, 200)
-                })
+              const aRes = await rogApiPost('/api/attachments', {
+                batchId: attBatchId,
+                pageNumber: pi + 1,
+                totalPages: queuedPages.length,
+                filename: queuedPages[pi].filename,
+                imageBase64: queuedPages[pi].dataUrl,
+                userHint: text.slice(0, 200)
               });
-              const aData = await aRes.json().catch(() => ({}));
+              const aData = aRes.data || {};
               if (aRes.ok) analyzedPages.push({ pageNumber: aData.pageNumber, filename: aData.filename, extractedText: aData.extractedText, status: aData.status });
             }
             STATE.pendingPages = [];
             if (typeof renderMobilePagesTray === 'function') renderMobilePagesTray();
           }
           const hist = sess.messages.slice(-9, -1).map((m) => ({ role: m.role, content: m.content || '[Attachment]' }));
-          const res = await fetch(API_URL, {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, STATE.sessionToken ? { Authorization: 'Bearer ' + STATE.sessionToken } : {}),
-            body: JSON.stringify({
-              model: STATE.model,
-              thinkingMode: STATE.thinkingMode || 'auto',
-              message: text,
-              webSearch: STATE.webSearch,
-              imageBase64: (!analyzedPages.length && img) ? img : undefined,
-              attachmentBatchId: attBatchId || undefined,
-              pages: analyzedPages.length ? analyzedPages : undefined,
-              history: hist
-            })
+          const res = await rogApiPost('/api/chat', {
+            model: STATE.model,
+            appMode: STATE.appMode || 'chat',
+            thinkingMode: STATE.thinkingMode || 'auto',
+            clientMemories: (STATE.memories || []).slice(0, 25),
+            message: text,
+            webSearch: STATE.webSearch,
+            imageBase64: (!analyzedPages.length && img) ? img : undefined,
+            attachmentBatchId: attBatchId || undefined,
+            pages: analyzedPages.length ? analyzedPages : undefined,
+            history: hist
           });
-          const data = await res.json().catch(() => ({}));
+          const data = res.data || {};
           if (!res.ok) throw new Error(data.error || ('Request failed (HTTP ' + res.status + ')'));
 
           const aiMsg = {
@@ -713,8 +1056,15 @@
             modelName: data.modelName || MODEL_NAMES[STATE.model],
             sources: data.sources || [],
             steps: data.researchSteps || [],
+            generatedImages: Array.isArray(data.generatedImages) ? data.generatedImages : [],
             secs: data.elapsedMs ? (data.elapsedMs / 1000).toFixed(1) + 's' : ''
           };
+          if (Array.isArray(data.savedMemories) && data.savedMemories.length) {
+            data.savedMemories.forEach((f) => {
+              if (f && !STATE.memories.includes(f)) STATE.memories.unshift(f);
+            });
+            try { localStorage.setItem('rogai_mob_memories_v1', JSON.stringify(STATE.memories.slice(0, 30))); } catch {}
+          }
           // Smooth Gemini/ChatGPT progressive word-by-word reveal animation
           const fullAns = aiMsg.content || '';
           const bubbleEl = loadRow.querySelector('.bubble-ai');
@@ -850,12 +1200,8 @@
             return;
           }
           try {
-            const res = await fetch('https://rog-aistudio-labs.pages.dev/api/auth/google/start', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ acceptedTerms: true, platform: 'android' })
-            });
-            const data = await res.json();
+            const res = await rogApiPost('/api/auth/google/start', { acceptedTerms: true, platform: 'android' });
+            const data = res.data || {};
             if (data.authUrl && window.AndroidBridge && window.AndroidBridge.openExternalUrl) {
               window.AndroidBridge.openExternalUrl(data.authUrl);
             }
@@ -865,12 +1211,8 @@
 
       window.onNativeOAuthCode = async function (code) {
         try {
-          const res = await fetch('https://rog-aistudio-labs.pages.dev/api/auth/mobile-exchange', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code })
-          });
-          const data = await res.json();
+          const res = await rogApiPost('/api/auth/mobile-exchange', { code });
+          const data = res.data || {};
           if (data.ok && data.sessionToken) {
             STATE.sessionToken = data.sessionToken;
             if (window.AndroidBridge && window.AndroidBridge.saveSessionToken) window.AndroidBridge.saveSessionToken(data.sessionToken);
@@ -899,6 +1241,273 @@
         if (!dataUrl || STATE.pendingPages.length >= 20) return;
         STATE.pendingPages.push({ dataUrl, filename: name || ('Page ' + (STATE.pendingPages.length + 1)) });
         renderMobilePagesTray();
+      };
+
+
+
+      try {
+        const savedMem = JSON.parse(localStorage.getItem('rogai_mob_memories_v1') || '[]');
+        if (Array.isArray(savedMem)) STATE.memories = savedMem;
+      } catch {}
+      const mobChatBtn = document.getElementById('mobModeChat');
+      const mobTaskBtn = document.getElementById('mobModeTask');
+      const setMobMode = (mode) => {
+        STATE.appMode = mode === 'task' ? 'task' : 'chat';
+        if (mobChatBtn) mobChatBtn.classList.toggle('active', STATE.appMode === 'chat');
+        if (mobTaskBtn) mobTaskBtn.classList.toggle('active', STATE.appMode === 'task');
+        const inp = document.getElementById('promptInput');
+        if (inp) inp.placeholder = STATE.appMode === 'task' ? 'Task Mode: build website, video, SVG, or doc...' : 'Ask ROGai anything...';
+      };
+      const mobEmptyChat = document.getElementById('mobEmptyChatCard');
+      const mobEmptyTask = document.getElementById('mobEmptyTaskCard');
+      const syncMobEmpty = () => {
+        if (mobEmptyChat) mobEmptyChat.classList.toggle('active', STATE.appMode === 'chat');
+        if (mobEmptyTask) mobEmptyTask.classList.toggle('active', STATE.appMode === 'task');
+      };
+      if (mobChatBtn) mobChatBtn.addEventListener('click', () => { setMobMode('chat'); syncMobEmpty(); });
+      if (mobTaskBtn) mobTaskBtn.addEventListener('click', () => { setMobMode('task'); syncMobEmpty(); });
+      if (mobEmptyChat) mobEmptyChat.addEventListener('click', () => { setMobMode('chat'); syncMobEmpty(); });
+      if (mobEmptyTask) mobEmptyTask.addEventListener('click', () => { setMobMode('task'); syncMobEmpty(); });
+
+      // ---- Native Android Mic Dictation & Live Voice Call ----
+      const MOB_VOICE = {
+        dictating: false,
+        liveOpen: false,
+        liveMuted: false,
+        livePhase: 'idle',
+        liveLang: 'auto'
+      };
+
+      function cleanSpeechText(raw) {
+        return String(raw || '')
+          .replace(/```[\s\S]*?```/g, ' ')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/[*_#`>~|]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function setMobLivePhase(phase, label) {
+        MOB_VOICE.livePhase = phase;
+        const ov = document.getElementById('mobLiveOverlay');
+        const st = document.getElementById('mobLiveStatus');
+        const dot = document.getElementById('mobLiveDot');
+        if (ov) ov.setAttribute('data-state', phase);
+        if (st && label) st.textContent = label;
+        if (dot) {
+          const cols = { listening: '#34d399', thinking: '#a78bfa', speaking: '#2dd4bf', muted: '#94a3b8' };
+          dot.style.background = cols[phase] || '#34d399';
+        }
+      }
+
+      function startMobLiveListen() {
+        if (!MOB_VOICE.liveOpen) return;
+        if (MOB_VOICE.liveMuted) {
+          setMobLivePhase('muted', 'Microphone muted');
+          return;
+        }
+        if (window.AndroidBridge && window.AndroidBridge.stopSpeaking) window.AndroidBridge.stopSpeaking();
+        setMobLivePhase('listening', 'Listening… speak naturally');
+        if (window.AndroidBridge && window.AndroidBridge.startSpeechRecognition) {
+          window.AndroidBridge.startSpeechRecognition(MOB_VOICE.liveLang, 'live');
+        }
+      }
+
+      async function sendMobLiveTurn(spoken) {
+        if (!MOB_VOICE.liveOpen || !spoken) return;
+        setMobLivePhase('thinking', MODEL_NAMES[STATE.model] + ' is thinking…');
+        const youEl = document.getElementById('mobLiveYou');
+        const aiEl = document.getElementById('mobLiveAi');
+        if (youEl) youEl.textContent = 'You: ' + spoken;
+
+        let sess = getActiveSession();
+        if (!sess) {
+          sess = { id: String(Date.now()), title: spoken.slice(0, 40), messages: [] };
+          STATE.sessions.unshift(sess);
+          STATE.activeSessionId = sess.id;
+        }
+        const uMsg = { role: 'user', content: spoken, img: '' };
+        sess.messages.push(uMsg);
+        appendMessageNode(uMsg);
+
+        try {
+          const hist = sess.messages.slice(-9, -1).map((m) => ({ role: m.role, content: m.content || '' }));
+          const res = await rogApiPost('/api/chat', {
+            model: STATE.model,
+            thinkingMode: 'quick',
+            message: spoken,
+            webSearch: STATE.webSearch,
+            history: hist,
+            voiceMode: true,
+            preferredLanguage: MOB_VOICE.liveLang
+          });
+          if (!MOB_VOICE.liveOpen) return;
+          const data = res.data || {};
+          if (!res.ok) throw new Error(data.error || 'Request failed');
+          const reply = String(data.answer || 'Sorry, I did not catch that.');
+          const aMsg = { role: 'assistant', content: reply, modelName: data.modelName || MODEL_NAMES[STATE.model], sources: data.sources || [], steps: data.researchSteps || [] };
+          sess.messages.push(aMsg);
+          saveSessions();
+          renderHistoryList();
+          appendMessageNode(aMsg);
+
+          if (aiEl) aiEl.textContent = 'Assistant: ' + reply;
+          setMobLivePhase('speaking', 'Speaking… tap orb to interrupt');
+          const clean = cleanSpeechText(reply);
+          if (window.AndroidBridge && window.AndroidBridge.speakText) {
+            window.AndroidBridge.speakText(clean, data.spokenLanguage || MOB_VOICE.liveLang);
+          } else {
+            setTimeout(startMobLiveListen, 800);
+          }
+        } catch (err) {
+          if (!MOB_VOICE.liveOpen) return;
+          if (aiEl) aiEl.textContent = 'Assistant: ' + ((err && err.message) || 'Connection error.');
+          setTimeout(() => { if (MOB_VOICE.liveOpen && !MOB_VOICE.liveMuted) startMobLiveListen(); }, 1300);
+        }
+      }
+
+      window.onNativeSpeechState = function (st) {
+        if (st === 'listening' && MOB_VOICE.liveOpen) setMobLivePhase('listening', 'Listening… speak naturally');
+      };
+
+      window.onNativeSpeechRms = function (rms) {
+        if (!MOB_VOICE.liveOpen || MOB_VOICE.livePhase !== 'listening') return;
+        const norm = Math.max(0, Math.min(1, (Number(rms) + 2) / 12));
+        const core = document.getElementById('mobOrbCore');
+        const ring = document.getElementById('mobOrbRing');
+        if (core) core.style.transform = 'scale(' + (1 + norm * 0.22).toFixed(3) + ')';
+        if (ring) ring.style.transform = 'scale(' + (1 + norm * 0.55).toFixed(3) + ')';
+      };
+
+      window.onNativeSpeechResult = function (b64Text, isFinal, mode) {
+        const text = decodeUtf8Base64(b64Text).trim();
+        if (mode === 'live' && MOB_VOICE.liveOpen) {
+          const youEl = document.getElementById('mobLiveYou');
+          if (youEl && text) youEl.textContent = 'You: ' + text;
+          if (isFinal) {
+            if (text) sendMobLiveTurn(text);
+            else if (!MOB_VOICE.liveMuted) setTimeout(startMobLiveListen, 350);
+          }
+          return;
+        }
+        // Dictation mode
+        const inp = document.getElementById('promptInput');
+        if (inp && text) {
+          inp.value = text;
+          inp.style.height = 'auto';
+          inp.style.height = Math.min(120, inp.scrollHeight) + 'px';
+        }
+        if (isFinal) {
+          MOB_VOICE.dictating = false;
+          const mb = document.getElementById('micBtn');
+          if (mb) mb.classList.remove('recording');
+          if (text && !STATE.busy) send();
+        }
+      };
+
+      window.onNativeSpeechError = function (msg) {
+        if (MOB_VOICE.liveOpen) {
+          if (msg === 'no-speech' && !MOB_VOICE.liveMuted && MOB_VOICE.livePhase === 'listening') {
+            setTimeout(startMobLiveListen, 450);
+          } else if (msg !== 'no-speech') {
+            setMobLivePhase('muted', msg || 'Microphone unavailable');
+          }
+          return;
+        }
+        MOB_VOICE.dictating = false;
+        const mb = document.getElementById('micBtn');
+        if (mb) mb.classList.remove('recording');
+      };
+
+      window.onNativeTtsDone = function () {
+        if (MOB_VOICE.liveOpen && MOB_VOICE.livePhase === 'speaking') {
+          startMobLiveListen();
+        }
+      };
+
+      function openMobLive() {
+        MOB_VOICE.liveOpen = true;
+        MOB_VOICE.liveMuted = false;
+        const ov = document.getElementById('mobLiveOverlay');
+        const ml = document.getElementById('mobLiveModel');
+        const mb = document.getElementById('mobLiveMute');
+        if (ml) ml.textContent = MODEL_NAMES[STATE.model] + ' • Live';
+        if (mb) { mb.classList.remove('active'); mb.textContent = '🎙️ Mute'; }
+        if (ov) ov.classList.add('open');
+        startMobLiveListen();
+      }
+
+      function closeMobLive() {
+        MOB_VOICE.liveOpen = false;
+        MOB_VOICE.liveMuted = false;
+        if (window.AndroidBridge && window.AndroidBridge.stopSpeechRecognition) window.AndroidBridge.stopSpeechRecognition();
+        if (window.AndroidBridge && window.AndroidBridge.stopSpeaking) window.AndroidBridge.stopSpeaking();
+        const ov = document.getElementById('mobLiveOverlay');
+        if (ov) ov.classList.remove('open');
+      }
+
+      const micBtnEl = document.getElementById('micBtn');
+      if (micBtnEl) {
+        micBtnEl.addEventListener('click', () => {
+          if (MOB_VOICE.dictating) {
+            MOB_VOICE.dictating = false;
+            micBtnEl.classList.remove('recording');
+            if (window.AndroidBridge && window.AndroidBridge.stopSpeechRecognition) window.AndroidBridge.stopSpeechRecognition();
+            return;
+          }
+          MOB_VOICE.dictating = true;
+          micBtnEl.classList.add('recording');
+          if (window.AndroidBridge && window.AndroidBridge.startSpeechRecognition) {
+            window.AndroidBridge.startSpeechRecognition(MOB_VOICE.liveLang, 'dictation');
+          }
+        });
+      }
+
+      const liveVoiceBtnEl = document.getElementById('liveVoiceBtn');
+      if (liveVoiceBtnEl) liveVoiceBtnEl.addEventListener('click', openMobLive);
+
+      const mobLiveEndEl = document.getElementById('mobLiveEnd');
+      if (mobLiveEndEl) mobLiveEndEl.addEventListener('click', closeMobLive);
+
+      const mobLiveLangEl = document.getElementById('mobLiveLang');
+      if (mobLiveLangEl) {
+        mobLiveLangEl.addEventListener('change', (e) => {
+          MOB_VOICE.liveLang = e.target.value || 'auto';
+          if (MOB_VOICE.liveOpen && MOB_VOICE.livePhase === 'listening' && !MOB_VOICE.liveMuted) startMobLiveListen();
+        });
+      }
+
+      const mobLiveMuteEl = document.getElementById('mobLiveMute');
+      if (mobLiveMuteEl) {
+        mobLiveMuteEl.addEventListener('click', () => {
+          MOB_VOICE.liveMuted = !MOB_VOICE.liveMuted;
+          mobLiveMuteEl.classList.toggle('active', MOB_VOICE.liveMuted);
+          mobLiveMuteEl.textContent = MOB_VOICE.liveMuted ? '🔇 Unmute' : '🎙️ Mute';
+          if (MOB_VOICE.liveMuted) {
+            if (window.AndroidBridge && window.AndroidBridge.stopSpeechRecognition) window.AndroidBridge.stopSpeechRecognition();
+            setMobLivePhase('muted', 'Microphone muted');
+          } else {
+            startMobLiveListen();
+          }
+        });
+      }
+
+      const mobInterrupt = () => {
+        if (!MOB_VOICE.liveOpen) return;
+        MOB_VOICE.liveMuted = false;
+        if (mobLiveMuteEl) { mobLiveMuteEl.classList.remove('active'); mobLiveMuteEl.textContent = '🎙️ Mute'; }
+        startMobLiveListen();
+      };
+      const mobLiveSpeakEl = document.getElementById('mobLiveSpeak');
+      const mobOrbWrapEl = document.getElementById('mobOrbWrap');
+      if (mobLiveSpeakEl) mobLiveSpeakEl.addEventListener('click', mobInterrupt);
+      if (mobOrbWrapEl) mobOrbWrapEl.addEventListener('click', mobInterrupt);
+
+      const prevBack = window.handleAndroidBack;
+      window.handleAndroidBack = function () {
+        if (MOB_VOICE.liveOpen) { closeMobLive(); return true; }
+        return typeof prevBack === 'function' ? prevBack() : false;
       };
 
     })();

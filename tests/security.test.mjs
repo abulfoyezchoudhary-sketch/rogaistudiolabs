@@ -27,6 +27,8 @@ import { onRequestGet as adminStats } from '../functions/api/admin/stats.js';
 import { onRequestPost as adminCreatePromo } from '../functions/api/admin/promos.js';
 import { onRequestPost as adminAddKey } from '../functions/api/admin/keys.js';
 import { onRequestPost as chatPost } from '../functions/api/chat.js';
+import { onRequestPost as transcribePost } from '../functions/api/transcribe.js';
+import { onRequestGet as memoryGet, onRequestPost as memoryPost } from '../functions/api/memory.js';
 import { onRequestPost as generateHandler } from '../functions/api/generate.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -385,4 +387,190 @@ test('20. Signed ROGai.apk exists and its SHA-256 prefix is embedded in index.ht
   const digest = createHash('sha256').update(apkBytes).digest('hex');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(html.includes(digest.slice(0, 16)));
+});
+
+
+test('21. Permissions-Policy allows same-origin microphone for Voice Dictation and Live Voice Call', () => {
+  const hdr = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
+  assert.ok(hdr.includes('microphone=(self)'), '_headers must allow microphone=(self)');
+  assert.equal(hdr.includes('microphone=()'), false, '_headers must not block microphone=()');
+});
+
+test('22. Chat API supports Live Voice Call mode (voiceMode) with automatic spokenLanguage detection', async () => {
+  const mockAi = {
+    async run() {
+      return { response: 'नमस्ते! मैं ROG Flash 1.1 हूँ। बताइए मैं आपकी क्या मदद कर सकता हूँ?' };
+    }
+  };
+  const req = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-flash-1.1', message: 'Namaste kaise ho', webSearch: false, voiceMode: true, preferredLanguage: 'auto' })
+  });
+  const res = await chatPost({ request: req, env: { AI: mockAi, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.voiceMode, true);
+  assert.equal(data.spokenLanguage, 'hi-IN');
+});
+
+test('23. Whisper transcription API enforces same-origin CSRF, validates audio payload, and transcribes cleanly', async () => {
+  const badReq = new Request('https://rog-aistudio-labs.pages.dev/api/transcribe', {
+    method: 'POST',
+    headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ audioBase64: 'AAAA' })
+  });
+  assert.equal((await transcribePost({ request: badReq, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 403);
+
+  const mockAi = { async run() { return { text: 'Hello Rogaistudio live voice test' }; } };
+  const dummyAudio = Buffer.alloc(256, 1).toString('base64');
+  const okReq = new Request('https://rog-aistudio-labs.pages.dev/api/transcribe', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ audioBase64: dummyAudio, language: 'en-IN' })
+  });
+  const okRes = await transcribePost({ request: okReq, env: { AI: mockAi, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } });
+  assert.equal(okRes.status, 200);
+  const okData = await okRes.json();
+  assert.equal(okData.text, 'Hello Rogaistudio live voice test');
+});
+
+
+test('24. Original signature website animations are fully restored in app.js', () => {
+  const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  for (const token of ['splitElementText', 'marqueeTrack', 'storyParagraph', 'stack-card', 'footerWatermark', 'cursorDot', 'Lenis', 'ScrollTrigger.refresh']) {
+    assert.ok(appJs.includes(token), `Missing restored animation token: ${token}`);
+  }
+});
+
+test('25. New Neon Green AI Coding Emblem logo icons exist across Web, PWA, and Android with valid PNG signatures', () => {
+  const paths = ['logo.png', 'favicon.png', 'icon-192.png', 'icon-512.png', 'android/res/mipmap-xxxhdpi/ic_launcher.png'];
+  for (const rel of paths) {
+    const buf = fs.readFileSync(path.join(ROOT, rel));
+    assert.equal(buf[0], 0x89, `${rel} invalid PNG header`);
+    assert.equal(buf[1], 0x50, `${rel} invalid PNG header`);
+    assert.ok(buf.length > 1000, `${rel} unexpectedly small`);
+  }
+});
+
+test('26. ROG Argon executes Two-Pass Deep Precision Reasoning (Pass 1 verification plan + Pass 2 final synthesis)', async () => {
+  let calls = 0;
+  const mockAi = {
+    async run() {
+      calls++;
+      return { response: calls === 1 ? '- Verify edge cases and calculations.' : 'Verified precision answer from ROG Argon.' };
+    }
+  };
+  const req = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-argon', message: 'Derive the quadratic formula step by step with complete rigor', webSearch: false })
+  });
+  const res = await chatPost({ request: req, env: { AI: mockAi, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(calls, 2, 'ROG Argon must perform 2-pass verification');
+  assert.ok(data.researchSteps.some((s) => s.includes('ROG Argon Pass 1')));
+  assert.ok(data.researchSteps.some((s) => s.includes('ROG Argon Pass 2')));
+});
+
+test('27. Chat Mode automatically generates inline images via FLUX.1 Schnell without needing to switch to Task Mode', async () => {
+  const modelsCalled = [];
+  const mockAi = {
+    async run(model) {
+      modelsCalled.push(model);
+      if (model.includes('flux-1-schnell')) return { image: 'ZmFrZWpwZWc=' };
+      return { response: 'Here is your glowing neon cyberpunk tiger image!' };
+    }
+  };
+  const req = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-flash-1.1', appMode: 'chat', message: 'Generate an image of a neon green cyberpunk tiger', webSearch: false })
+  });
+  const res = await chatPost({ request: req, env: { AI: mockAi, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.ok(modelsCalled.some((m) => m.includes('flux-1-schnell')), 'FLUX.1 Schnell must be invoked');
+  assert.equal(data.generatedImages.length, 1);
+  assert.ok(data.generatedImages[0].dataUrl.startsWith('data:image/jpeg;base64,'));
+});
+
+test('28. Task Mode injects autonomous builder prompt and task-engine.js parses HTML, Video, SVG, DOCX, and ZIP blocks', async () => {
+  let seenSystem = '';
+  const mockAi = {
+    async run(_m, opts) {
+      seenSystem = opts.messages[0].content;
+      return { response: '```task-html:demo.html\n<h1>Hi</h1>\n```\n```task-video:clip.webm\nfunction renderFrame(ctx,w,h,t,d){}\n```' };
+    }
+  };
+  const req = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'rog-flash-1.1', appMode: 'task', message: 'Build a landing page and promo video', webSearch: false })
+  });
+  const res = await chatPost({ request: req, env: { AI: mockAi, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.appMode, 'task');
+  assert.ok(seenSystem.includes('TASK MODE ACTIVE'));
+
+  // Execute task-engine.js in VM-free global context to verify artifact parser
+  const engineCode = fs.readFileSync(path.join(ROOT, 'task-engine.js'), 'utf8');
+  const sandbox = {};
+  new Function('window', engineCode)(sandbox);
+  const parsed = sandbox.ROGTaskEngine.parseTaskArtifacts(data.answer);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].kind, 'html');
+  assert.equal(parsed[1].kind, 'video');
+});
+
+test('29. Pure-JS DOCX and ZIP builders generate valid OOXML Word packages with [Content_Types].xml and word/document.xml', () => {
+  const engineCode = fs.readFileSync(path.join(ROOT, 'task-engine.js'), 'utf8');
+  const sandbox = {};
+  new Function('window', engineCode)(sandbox);
+  const docxBytes = sandbox.ROGTaskEngine.buildDocxBytes('# Rogaistudio Report\n## Summary\nBuilt **100%** cleanly.', 'report.docx');
+  assert.equal(docxBytes[0], 0x50); // 'P'
+  assert.equal(docxBytes[1], 0x4b); // 'K'
+  const asStr = Buffer.from(docxBytes).toString('utf8');
+  assert.ok(asStr.includes('[Content_Types].xml'));
+  assert.ok(asStr.includes('word/document.xml'));
+  assert.ok(asStr.includes('Rogaistudio Report'));
+});
+
+test('30. Cross-Chat Memory API, Migration 0004, and chat auto-memory extraction work end-to-end', async () => {
+  const sql4 = fs.readFileSync(path.join(ROOT, 'migrations/0004_user_memory.sql'), 'utf8');
+  assert.ok(sql4.includes('CREATE TABLE IF NOT EXISTS user_memories'));
+
+  const badMemReq = new Request('https://rog-aistudio-labs.pages.dev/api/memory', {
+    method: 'POST',
+    headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fact: 'Test' })
+  });
+  assert.equal((await memoryPost({ request: badMemReq, env: { APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } })).status, 403);
+
+  const guestGet = new Request('https://rog-aistudio-labs.pages.dev/api/memory', { method: 'GET' });
+  assert.equal((await memoryGet({ request: guestGet, env: {} })).status, 200);
+
+  let seenPrompt = '';
+  const mockAi = {
+    async run(_m, opts) {
+      seenPrompt = opts.messages[0].content;
+      return { response: 'Got it! I will remember that.' };
+    }
+  };
+  const chatReq = new Request('https://rog-aistudio-labs.pages.dev/api/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://rog-aistudio-labs.pages.dev', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'rog-flash-1.1',
+      message: 'Remember that my favorite framework is Cloudflare Pages',
+      clientMemories: ['User is Shaan from Assam'],
+      webSearch: false
+    })
+  });
+  const res = await chatPost({ request: chatReq, env: { AI: mockAi, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' } });
+  const data = await res.json();
+  assert.ok(seenPrompt.includes('User is Shaan from Assam'));
+  assert.ok(data.savedMemories.length >= 1);
 });

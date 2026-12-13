@@ -11,6 +11,8 @@
 
   const CHAT_STATE = {
     model: 'rog-flash-1.1',
+    appMode: 'chat',
+    memories: [],
     thinkingMode: 'auto',
     webSearch: true,
     theme: 'dark',
@@ -403,6 +405,15 @@
             </div>
             ${researchHtml}
             <div class="chat-markdown">${renderMarkdown(m.content)}</div>
+            ${Array.isArray(m.generatedImages) && m.generatedImages.length ? m.generatedImages.map((img, gi) => `
+              <div class="chat-gen-img-wrap">
+                <img src="${esc(img.dataUrl)}" alt="${esc(img.prompt || 'Generated image')}" />
+                <div class="chat-gen-img-bar">
+                  <span>✨ Generated Image</span>
+                  <a href="${esc(img.dataUrl)}" download="rogai-image-${gi + 1}.jpg" class="task-art-btn primary" style="text-decoration:none;">⬇ Download</a>
+                </div>
+              </div>
+            `).join('') : ''}
             <div class="chat-msg-actions">
               <button type="button" class="chat-act-btn chat-copy-msg-btn" data-idx="${idx}">Copy</button>
               <button type="button" class="chat-act-btn chat-regen-btn" data-idx="${idx}">Regenerate</button>
@@ -410,6 +421,12 @@
             </div>
           </div>
         `;
+      }
+
+      // Mount interactive Task Mode deliverables (Live HTML, HD .webm Video, SVG/PNG, Word .docx, ZIP)
+      if (m.role !== 'user' && window.ROGTaskEngine && typeof window.ROGTaskEngine.renderTaskArtifactsInto === 'function') {
+        const bubble = row.querySelector('.chat-bubble-ai');
+        if (bubble) window.ROGTaskEngine.renderTaskArtifactsInto(bubble, m.content);
       }
 
       // Bind copy code buttons
@@ -471,13 +488,54 @@
     scrollChatBottom(false);
   }
 
+
+  const LOCAL_CONVS_KEY = 'rogai_local_convs_v1';
+
+  function loadLocalConversations() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LOCAL_CONVS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function saveLocalConversations(list) {
+    try { localStorage.setItem(LOCAL_CONVS_KEY, JSON.stringify((list || []).slice(0, 60))); } catch {}
+  }
+
+  function upsertCurrentLocalConversation(titleHint) {
+    const list = loadLocalConversations();
+    const now = new Date().toISOString();
+    let id = CHAT_STATE.activeConversationId;
+    if (!id) {
+      id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      CHAT_STATE.activeConversationId = id;
+    }
+    const existingIdx = list.findIndex((c) => c.id === id);
+    const title = (existingIdx >= 0 && list[existingIdx].title)
+      ? list[existingIdx].title
+      : String(titleHint || 'New Chat').trim().slice(0, 60) || 'New Chat';
+    const record = {
+      id,
+      title,
+      model_id: CHAT_STATE.model,
+      folder_name: existingIdx >= 0 ? (list[existingIdx].folder_name || '') : '',
+      is_pinned: existingIdx >= 0 ? (list[existingIdx].is_pinned || 0) : 0,
+      updated_at: now,
+      messages: CHAT_STATE.messages.slice(-50)
+    };
+    if (existingIdx >= 0) list.splice(existingIdx, 1);
+    list.unshift(record);
+    saveLocalConversations(list);
+    const memIdx = CHAT_STATE.conversations.findIndex((c) => c.id === id);
+    if (memIdx >= 0) CHAT_STATE.conversations.splice(memIdx, 1);
+    CHAT_STATE.conversations.unshift(record);
+    renderConversationsSidebar();
+  }
+
   function renderConversationsSidebar() {
     const listEl = document.getElementById('chatConvList');
     if (!listEl) return;
-    if (!CHAT_STATE.authenticated) {
-      listEl.innerHTML = '<div style="padding:12px 10px;font-size:0.78rem;color:var(--chat-muted);line-height:1.5;">Sign in with Google to save, pin, search, and sync conversations across PC &amp; Android.</div>';
-      return;
-    }
+
     const filtered = CHAT_STATE.conversations.filter((c) => {
       if (CHAT_STATE.activeFolder && (c.folder_name || '') !== CHAT_STATE.activeFolder) return false;
       if (CHAT_STATE.searchQuery && !(c.title || '').toLowerCase().includes(CHAT_STATE.searchQuery)) return false;
@@ -530,7 +588,8 @@
         await refreshConversations();
       });
       el.querySelector('.del-btn').addEventListener('click', async () => {
-        await apiFetch(`/api/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (CHAT_STATE.authenticated && !String(id).startsWith('local_')) { try { await apiFetch(`/api/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch {} }
+        saveLocalConversations(loadLocalConversations().filter((c) => c.id !== id));
         if (CHAT_STATE.activeConversationId === id) {
           CHAT_STATE.activeConversationId = null;
           CHAT_STATE.messages = [];
@@ -557,6 +616,15 @@
   }
 
   async function loadConversation(convId) {
+    const localMatch = loadLocalConversations().find((c) => c.id === convId);
+    if (localMatch && (!CHAT_STATE.authenticated || String(convId).startsWith('local_'))) {
+      CHAT_STATE.activeConversationId = localMatch.id;
+      CHAT_STATE.messages = Array.isArray(localMatch.messages) ? localMatch.messages : [];
+      if (localMatch.model_id) setActiveModel(localMatch.model_id);
+      renderConversationsSidebar();
+      renderMessages();
+      return;
+    }
     try {
       const data = await apiFetch(`/api/conversations/${encodeURIComponent(convId)}`);
       CHAT_STATE.activeConversationId = convId;
@@ -701,11 +769,13 @@
         signal: CHAT_STATE.abortCtrl.signal,
         body: JSON.stringify({
           model: CHAT_STATE.model,
+          appMode: CHAT_STATE.appMode,
           thinkingMode: CHAT_STATE.thinkingMode,
           webSearch: CHAT_STATE.webSearch,
           conversationId: CHAT_STATE.activeConversationId || undefined,
           attachmentBatchId: attachmentBatchId || undefined,
           pages: analyzedInlinePages.length ? analyzedInlinePages : undefined,
+          clientMemories: CHAT_STATE.memories.map((m) => m.fact).slice(0, 25),
           message: text,
           history: historyPayload
         })
@@ -724,8 +794,12 @@
         thinkingMode: data.thinkingModeUsed || CHAT_STATE.thinkingMode,
         sources: data.sources || [],
         researchSteps: data.researchSteps || [],
+        generatedImages: Array.isArray(data.generatedImages) ? data.generatedImages : [],
         secs: data.elapsedMs ? `${(data.elapsedMs / 1000).toFixed(1)}s` : ''
       };
+      if (Array.isArray(data.savedMemories) && data.savedMemories.length) {
+        data.savedMemories.forEach((f) => saveClientMemoryFact(f));
+      }
 
       // Smooth ChatGPT/Gemini-style progressive reveal animation
       const fullText = finalMsg.content;
@@ -756,6 +830,7 @@
       CHAT_STATE.messages.push(finalMsg);
       loadRow.remove();
       renderMessages();
+      upsertCurrentLocalConversation(text || 'New Chat');
       if (CHAT_STATE.authenticated) refreshConversations();
     } catch (err) {
       if (err && err.name === 'AbortError') {
@@ -900,6 +975,594 @@
 
       await refreshConversations();
     } catch {}
+  }
+
+
+  /* ==========================================================================
+     Voice Dictation (Mic Button) & Live Voice Call Mode (Gemini Live / ChatGPT Voice)
+     ========================================================================== */
+  const VOICE_STATE = {
+    dictating: false,
+    dictRec: null,
+    dictMediaRec: null,
+    dictAudioChunks: [],
+    dictBaseText: '',
+    dictFinalText: '',
+    liveOpen: false,
+    liveMuted: false,
+    livePhase: 'idle', // listening | thinking | speaking | muted
+    liveLang: 'auto',
+    liveRec: null,
+    liveAbort: null,
+    liveStream: null,
+    liveAudioCtx: null,
+    liveAnalyser: null,
+    liveRaf: 0,
+    liveMediaRec: null,
+    liveAudioChunks: []
+  };
+
+  function getSpeechRecognitionCtor() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+
+  function resolveRecognitionLang(pref) {
+    if (!pref || pref === 'auto') {
+      const navLang = (navigator.language || 'en-IN').trim();
+      return navLang || 'en-IN';
+    }
+    if (pref === 'hinglish') return 'en-IN';
+    return pref;
+  }
+
+  function cleanTextForSpeech(raw) {
+    return String(raw || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[*_#`>~|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function pickBestBrowserVoice(langTag) {
+    if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const target = String(langTag || 'en-US').toLowerCase();
+    const base = target.split('-')[0];
+    return (
+      voices.find((v) => v.lang && v.lang.toLowerCase() === target && /google|natural|neural|samantha|aria|lekha/i.test(v.name)) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase() === target) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(base + '-') && /google|natural|neural/i.test(v.name)) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(base)) ||
+      voices.find((v) => v.default) ||
+      voices[0]
+    );
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ''));
+      fr.onerror = () => reject(new Error('Failed to read recorded audio.'));
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  async function transcribeBlobViaWhisper(blob, langHint) {
+    const audioBase64 = await blobToBase64(blob);
+    const data = await apiFetch('/api/transcribe', {
+      method: 'POST',
+      body: JSON.stringify({ audioBase64, mimeType: blob.type || 'audio/webm', language: langHint || 'auto' })
+    });
+    return String(data.text || '').trim();
+  }
+
+  // ---- 1. Composer Mic Dictation (Speak -> Transcribe -> Auto-Send) ----
+  function setMicBtnState(active, labelText) {
+    const btn = document.getElementById('chatMicBtn');
+    const lbl = document.getElementById('chatMicLabel');
+    if (btn) btn.classList.toggle('recording', Boolean(active));
+    if (lbl) lbl.textContent = labelText || (active ? 'Listening…' : 'Mic');
+  }
+
+  function stopDictation(autoSendAfter = false) {
+    VOICE_STATE.dictating = false;
+    setMicBtnState(false, 'Mic');
+
+    if (VOICE_STATE.dictRec) {
+      try { VOICE_STATE.dictRec.onend = null; VOICE_STATE.dictRec.stop(); } catch {}
+      VOICE_STATE.dictRec = null;
+    }
+    if (VOICE_STATE.dictMediaRec && VOICE_STATE.dictMediaRec.state !== 'inactive') {
+      try { VOICE_STATE.dictMediaRec.stop(); } catch {}
+    }
+
+    if (autoSendAfter) {
+      const input = document.getElementById('chatInput');
+      if (input && input.value.trim() && !CHAT_STATE.busy) {
+        sendChatMessage();
+      }
+    }
+  }
+
+  async function toggleDictation() {
+    if (VOICE_STATE.dictating) {
+      stopDictation(true);
+      return;
+    }
+    if (VOICE_STATE.liveOpen) closeLiveVoiceCall();
+
+    const input = document.getElementById('chatInput');
+    const SR = getSpeechRecognitionCtor();
+
+    if (SR) {
+      VOICE_STATE.dictating = true;
+      VOICE_STATE.dictBaseText = input ? input.value.trim() : '';
+      VOICE_STATE.dictFinalText = '';
+      setMicBtnState(true, 'Listening…');
+
+      const rec = new SR();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = resolveRecognitionLang(VOICE_STATE.liveLang);
+      VOICE_STATE.dictRec = rec;
+
+      let silenceTimer = null;
+      const resetSilenceAutoSend = () => {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        silenceTimer = setTimeout(() => {
+          if (VOICE_STATE.dictating && VOICE_STATE.dictFinalText.trim()) {
+            stopDictation(true);
+          }
+        }, 2100);
+      };
+
+      rec.onresult = (event) => {
+        let interim = '';
+        let finals = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const r = event.results[i];
+          const txt = r[0] ? r[0].transcript : '';
+          if (r.isFinal) finals += txt + ' ';
+          else interim += txt;
+        }
+        VOICE_STATE.dictFinalText = finals.trim();
+        const combined = [VOICE_STATE.dictBaseText, finals.trim(), interim.trim()].filter(Boolean).join(' ');
+        if (input) {
+          input.value = combined;
+          input.style.height = 'auto';
+          input.style.height = Math.min(180, input.scrollHeight) + 'px';
+        }
+        if (finals.trim()) resetSilenceAutoSend();
+      };
+
+      rec.onerror = (ev) => {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        const msg = ev && ev.error === 'not-allowed'
+          ? 'Microphone permission blocked. Please allow microphone access in your browser.'
+          : (ev && ev.error === 'no-speech' ? '' : `Voice input error: ${(ev && ev.error) || 'unavailable'}`);
+        if (msg) setAttachmentProgress(msg, true);
+        stopDictation(false);
+      };
+
+      rec.onend = () => {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        if (VOICE_STATE.dictating) {
+          const hasText = Boolean(VOICE_STATE.dictFinalText.trim() || (input && input.value.trim()));
+          stopDictation(hasText);
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (err) {
+        stopDictation(false);
+        setAttachmentProgress('Could not start microphone dictation.', true);
+      }
+      return;
+    }
+
+    // Fallback: MediaRecorder -> Cloudflare Workers AI Whisper (/api/transcribe)
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setAttachmentProgress('Voice dictation is not supported in this browser.', true);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      VOICE_STATE.dictating = true;
+      VOICE_STATE.dictAudioChunks = [];
+      setMicBtnState(true, 'Recording…');
+      const mr = new MediaRecorder(stream);
+      VOICE_STATE.dictMediaRec = mr;
+      mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) VOICE_STATE.dictAudioChunks.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(VOICE_STATE.dictAudioChunks, { type: mr.mimeType || 'audio/webm' });
+        VOICE_STATE.dictAudioChunks = [];
+        if (blob.size < 200) return;
+        setMicBtnState(false, 'Transcribing…');
+        try {
+          const text = await transcribeBlobViaWhisper(blob, VOICE_STATE.liveLang);
+          if (text && input) {
+            input.value = [input.value.trim(), text].filter(Boolean).join(' ');
+            input.style.height = 'auto';
+            input.style.height = Math.min(180, input.scrollHeight) + 'px';
+            if (!CHAT_STATE.busy) sendChatMessage();
+          }
+        } catch (err) {
+          setAttachmentProgress(err.message || 'Audio transcription failed.', true);
+        } finally {
+          setMicBtnState(false, 'Mic');
+        }
+      };
+      mr.start();
+    } catch {
+      setMicBtnState(false, 'Mic');
+      setAttachmentProgress('Microphone permission denied.', true);
+    }
+  }
+
+  // ---- 2. Live Voice Call Mode (Hands-Free Phone Call Loop) ----
+  function setLivePhase(phase, statusLabel) {
+    VOICE_STATE.livePhase = phase;
+    const ov = document.getElementById('liveVoiceOverlay');
+    const lbl = document.getElementById('liveStateLabel');
+    const dot = document.getElementById('liveStatusDot');
+    if (ov) ov.setAttribute('data-state', phase);
+    if (lbl && statusLabel) lbl.textContent = statusLabel;
+    if (dot) {
+      const colors = { listening: '#34d399', thinking: '#a78bfa', speaking: '#2dd4bf', muted: '#94a3b8' };
+      const c = colors[phase] || '#34d399';
+      dot.style.background = c;
+      dot.style.boxShadow = `0 0 10px ${c}`;
+    }
+  }
+
+  function stopLiveAudioVisualizer() {
+    if (VOICE_STATE.liveRaf) { cancelAnimationFrame(VOICE_STATE.liveRaf); VOICE_STATE.liveRaf = 0; }
+    if (VOICE_STATE.liveStream) {
+      VOICE_STATE.liveStream.getTracks().forEach((t) => t.stop());
+      VOICE_STATE.liveStream = null;
+    }
+    if (VOICE_STATE.liveAudioCtx) {
+      try { VOICE_STATE.liveAudioCtx.close(); } catch {}
+      VOICE_STATE.liveAudioCtx = null;
+      VOICE_STATE.liveAnalyser = null;
+    }
+  }
+
+  async function startLiveAudioVisualizer() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      VOICE_STATE.liveStream = stream;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      VOICE_STATE.liveAudioCtx = ctx;
+      VOICE_STATE.liveAnalyser = analyser;
+
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const core = document.getElementById('liveOrbCore');
+      const r1 = document.getElementById('liveOrbRing1');
+      const r2 = document.getElementById('liveOrbRing2');
+
+      const tick = () => {
+        if (!VOICE_STATE.liveOpen) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length / 255;
+        if (VOICE_STATE.livePhase === 'listening' && !VOICE_STATE.liveMuted) {
+          const s = 1 + Math.min(0.28, avg * 0.9);
+          if (core) core.style.transform = `scale(${s.toFixed(3)})`;
+          if (r1) r1.style.transform = `scale(${(1 + avg * 1.1).toFixed(3)})`;
+          if (r2) r2.style.transform = `scale(${(1 + avg * 1.45).toFixed(3)})`;
+        } else {
+          if (core) core.style.transform = '';
+          if (r1) r1.style.transform = '';
+          if (r2) r2.style.transform = '';
+        }
+        VOICE_STATE.liveRaf = requestAnimationFrame(tick);
+      };
+      VOICE_STATE.liveRaf = requestAnimationFrame(tick);
+    } catch {}
+  }
+
+  function stopLiveRecognition() {
+    if (VOICE_STATE.liveRec) {
+      try { VOICE_STATE.liveRec.onend = null; VOICE_STATE.liveRec.stop(); } catch {}
+      VOICE_STATE.liveRec = null;
+    }
+  }
+
+  function stopLiveSpeaking() {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+  }
+
+  function startLiveListeningTurn() {
+    if (!VOICE_STATE.liveOpen) return;
+    if (VOICE_STATE.liveMuted) {
+      setLivePhase('muted', 'Microphone muted — tap Unmute to talk');
+      return;
+    }
+    stopLiveSpeaking();
+    stopLiveRecognition();
+
+    const SR = getSpeechRecognitionCtor();
+    if (!SR) {
+      setLivePhase('listening', 'Tap "Speak Now" to record a voice message');
+      return;
+    }
+
+    setLivePhase('listening', 'Listening… speak naturally');
+    const rec = new SR();
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = resolveRecognitionLang(VOICE_STATE.liveLang);
+    VOICE_STATE.liveRec = rec;
+
+    let finalSpoken = '';
+    const youEl = document.getElementById('liveTranscriptYou');
+
+    rec.onresult = (event) => {
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0] ? event.results[i][0].transcript : '';
+        if (event.results[i].isFinal) finalSpoken += t + ' ';
+        else interim += t;
+      }
+      const preview = (finalSpoken + interim).trim();
+      if (youEl && preview) youEl.textContent = `You: ${preview}`;
+    };
+
+    rec.onerror = (ev) => {
+      if (!VOICE_STATE.liveOpen || VOICE_STATE.liveMuted) return;
+      if (ev && ev.error === 'not-allowed') {
+        setLivePhase('muted', 'Microphone blocked — allow mic permission in browser');
+        return;
+      }
+      if (VOICE_STATE.livePhase === 'listening') {
+        setTimeout(() => {
+          if (VOICE_STATE.liveOpen && !VOICE_STATE.liveMuted && VOICE_STATE.livePhase === 'listening') {
+            startLiveListeningTurn();
+          }
+        }, 450);
+      }
+    };
+
+    rec.onend = () => {
+      if (!VOICE_STATE.liveOpen || VOICE_STATE.liveMuted) return;
+      const text = finalSpoken.trim();
+      if (text) {
+        sendLiveVoiceTurn(text);
+      } else if (VOICE_STATE.livePhase === 'listening') {
+        setTimeout(() => {
+          if (VOICE_STATE.liveOpen && !VOICE_STATE.liveMuted && VOICE_STATE.livePhase === 'listening') {
+            startLiveListeningTurn();
+          }
+        }, 300);
+      }
+    };
+
+    try {
+      rec.start();
+    } catch {
+      setTimeout(() => {
+        if (VOICE_STATE.liveOpen && !VOICE_STATE.liveMuted && VOICE_STATE.livePhase === 'listening') {
+          startLiveListeningTurn();
+        }
+      }, 600);
+    }
+  }
+
+  async function sendLiveVoiceTurn(spokenText) {
+    if (!VOICE_STATE.liveOpen || !spokenText) return;
+    stopLiveRecognition();
+    setLivePhase('thinking', `${(MODEL_META[CHAT_STATE.model] || MODEL_META['rog-flash-1.1']).name} is thinking…`);
+
+    const youEl = document.getElementById('liveTranscriptYou');
+    const aiEl = document.getElementById('liveTranscriptAi');
+    if (youEl) youEl.textContent = `You: ${spokenText}`;
+
+    // Mirror user turn into main chat transcript
+    CHAT_STATE.messages.push({ role: 'user', content: spokenText, attachments: [] });
+    renderMessages();
+
+    const ctrl = new AbortController();
+    VOICE_STATE.liveAbort = ctrl;
+
+    try {
+      const history = CHAT_STATE.messages.slice(-10).map((m) => ({ role: m.role, content: m.content }));
+      const data = await apiFetch('/api/chat', {
+        method: 'POST',
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: CHAT_STATE.model,
+          thinkingMode: 'quick',
+          webSearch: CHAT_STATE.webSearch,
+          conversationId: CHAT_STATE.activeConversationId,
+          message: spokenText,
+          history,
+          voiceMode: true,
+          preferredLanguage: VOICE_STATE.liveLang
+        })
+      });
+
+      if (!VOICE_STATE.liveOpen) return;
+      if (data.conversationId) CHAT_STATE.activeConversationId = data.conversationId;
+
+      const replyText = String(data.answer || 'Sorry, I did not catch that.');
+      CHAT_STATE.messages.push({
+        role: 'assistant',
+        content: replyText,
+        modelName: data.modelName || (MODEL_META[CHAT_STATE.model] || {}).name || 'ROG Flash 1.1',
+        engineModel: data.engineModel,
+        fallbackUsed: data.fallbackUsed,
+        thinkingMode: data.thinkingModeUsed || 'quick',
+        sources: data.sources || [],
+        researchSteps: data.researchSteps || []
+      });
+      renderMessages();
+
+      if (aiEl) aiEl.textContent = `Assistant: ${replyText}`;
+      speakLiveReply(replyText, data.spokenLanguage || VOICE_STATE.liveLang);
+    } catch (err) {
+      if (!VOICE_STATE.liveOpen || (err && err.name === 'AbortError')) return;
+      if (aiEl) aiEl.textContent = `Assistant: ${(err && err.message) || 'Connection issue. Please try speaking again.'}`;
+      setTimeout(() => {
+        if (VOICE_STATE.liveOpen && !VOICE_STATE.liveMuted) startLiveListeningTurn();
+      }, 1200);
+    }
+  }
+
+  function speakLiveReply(rawText, langTag) {
+    if (!VOICE_STATE.liveOpen) return;
+    const spoken = cleanTextForSpeech(rawText);
+    if (!spoken || !window.speechSynthesis) {
+      setTimeout(() => { if (VOICE_STATE.liveOpen && !VOICE_STATE.liveMuted) startLiveListeningTurn(); }, 500);
+      return;
+    }
+
+    stopLiveSpeaking();
+    setLivePhase('speaking', 'Speaking… tap orb or Speak Now to interrupt');
+
+    const utter = new SpeechSynthesisUtterance(spoken);
+    const resolvedLang = langTag && langTag !== 'auto' ? langTag : 'en-US';
+    utter.lang = resolvedLang;
+    const voice = pickBestBrowserVoice(resolvedLang);
+    if (voice) utter.voice = voice;
+    utter.rate = 1.02;
+    utter.pitch = 1.0;
+
+    utter.onend = () => {
+      if (VOICE_STATE.liveOpen && VOICE_STATE.livePhase === 'speaking') {
+        startLiveListeningTurn();
+      }
+    };
+    utter.onerror = () => {
+      if (VOICE_STATE.liveOpen && VOICE_STATE.livePhase === 'speaking') {
+        startLiveListeningTurn();
+      }
+    };
+
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch {
+      startLiveListeningTurn();
+    }
+  }
+
+  function openLiveVoiceCall() {
+    if (VOICE_STATE.dictating) stopDictation(false);
+    VOICE_STATE.liveOpen = true;
+    VOICE_STATE.liveMuted = false;
+
+    const ov = document.getElementById('liveVoiceOverlay');
+    const modelLbl = document.getElementById('liveModelLabel');
+    const muteBtn = document.getElementById('liveMuteBtn');
+    const youEl = document.getElementById('liveTranscriptYou');
+    const aiEl = document.getElementById('liveTranscriptAi');
+
+    if (modelLbl) modelLbl.textContent = `${(MODEL_META[CHAT_STATE.model] || MODEL_META['rog-flash-1.1']).name} • Live`;
+    if (muteBtn) { muteBtn.classList.remove('active'); muteBtn.textContent = '🎙️ Mute'; }
+    if (youEl) youEl.textContent = 'You: —';
+    if (aiEl) aiEl.textContent = 'Assistant: Live voice connected. Go ahead and speak in any language!';
+    if (ov) ov.classList.add('open');
+
+    // Warm up browser voices list
+    if (window.speechSynthesis && window.speechSynthesis.getVoices) {
+      window.speechSynthesis.getVoices();
+    }
+
+    startLiveAudioVisualizer();
+    startLiveListeningTurn();
+  }
+
+  function closeLiveVoiceCall() {
+    VOICE_STATE.liveOpen = false;
+    VOICE_STATE.liveMuted = false;
+    if (VOICE_STATE.liveAbort) { try { VOICE_STATE.liveAbort.abort(); } catch {} VOICE_STATE.liveAbort = null; }
+    stopLiveRecognition();
+    stopLiveSpeaking();
+    stopLiveAudioVisualizer();
+    const ov = document.getElementById('liveVoiceOverlay');
+    if (ov) ov.classList.remove('open');
+  }
+
+
+  const GUEST_MEM_KEY = 'rogai_guest_memories_v1';
+
+  function loadGuestMemories() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GUEST_MEM_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
+
+  function persistGuestMemories(list) {
+    try { localStorage.setItem(GUEST_MEM_KEY, JSON.stringify(list.slice(0, 30))); } catch {}
+  }
+
+  function saveClientMemoryFact(fact) {
+    const clean = String(fact || '').trim().slice(0, 300);
+    if (!clean) return;
+    if (CHAT_STATE.memories.some((m) => m.fact.toLowerCase() === clean.toLowerCase())) return;
+    CHAT_STATE.memories.unshift({ id: 'm_' + Date.now(), category: 'auto', fact: clean });
+    if (!CHAT_STATE.authenticated) persistGuestMemories(CHAT_STATE.memories);
+    renderMemoryList();
+  }
+
+  async function refreshMemories() {
+    if (CHAT_STATE.authenticated) {
+      try {
+        const res = await apiFetch('/api/memory', { method: 'GET' });
+        if (res.ok && Array.isArray(res.memories)) {
+          CHAT_STATE.memories = res.memories;
+          renderMemoryList();
+          return;
+        }
+      } catch {}
+    }
+    CHAT_STATE.memories = loadGuestMemories();
+    renderMemoryList();
+  }
+
+  function renderMemoryList() {
+    const box = document.getElementById('memoryListBox');
+    const btn = document.getElementById('chatMemoryBtn');
+    if (btn) btn.textContent = CHAT_STATE.memories.length ? `🧠 Memory (${CHAT_STATE.memories.length})` : '🧠 Memory';
+    if (!box) return;
+    if (!CHAT_STATE.memories.length) {
+      box.innerHTML = '<div style="font-size:0.84rem;color:#9fb1ad;padding:12px 0;">No saved memories yet. Share preferences or say "remember that..." in any chat!</div>';
+      return;
+    }
+    box.innerHTML = CHAT_STATE.memories.map((m, idx) => `
+      <div class="mem-item">
+        <span>${esc(m.fact)}</span>
+        <button type="button" class="chat-act-btn mem-del-btn" data-id="${esc(m.id || '')}" data-idx="${idx}">✕</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('.mem-del-btn').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const id = b.dataset.id;
+        const idxNum = Number(b.dataset.idx);
+        if (CHAT_STATE.authenticated && id && !id.startsWith('m_')) {
+          try { await apiFetch('/api/memory?id=' + encodeURIComponent(id), { method: 'DELETE' }); } catch {}
+        }
+        CHAT_STATE.memories.splice(idxNum, 1);
+        if (!CHAT_STATE.authenticated) persistGuestMemories(CHAT_STATE.memories);
+        renderMemoryList();
+      });
+    });
   }
 
   function initChat() {
@@ -1061,7 +1724,31 @@
     if (pdfInput) {
       pdfInput.addEventListener('change', async (e) => {
         const f = e.target.files && e.target.files[0];
-        if (f) await processPdfIntoPages(f);
+        if (f) {
+          if (f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf') {
+            await processPdfIntoPages(f);
+          } else if (window.ROGTaskEngine && typeof window.ROGTaskEngine.extractUniversalFilePages === 'function') {
+            try {
+              setAttachmentProgress(`Reading "${f.name}"...`);
+              const pages = await window.ROGTaskEngine.extractUniversalFilePages(f);
+              for (const pg of pages) {
+                if (CHAT_STATE.pendingPages.length >= MAX_PAGES) break;
+                CHAT_STATE.pendingPages.push({
+                  id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+                  filename: pg.filename,
+                  dataUrl: '',
+                  extractedPdfText: pg.extractedText,
+                  mimeType: 'text/plain',
+                  status: pg.status || 'ready'
+                });
+              }
+              setAttachmentProgress(`Ready: ${CHAT_STATE.pendingPages.length} item(s) attached.`);
+              renderPendingPagesTray();
+            } catch (err) {
+              setAttachmentProgress(err.message || 'Could not read file.', true);
+            }
+          }
+        }
         e.target.value = '';
       });
     }
@@ -1120,6 +1807,124 @@
         } catch {}
       });
     }
+
+
+    // Voice Dictation (Mic) & Live Voice Call Controls
+    const micBtn = document.getElementById('chatMicBtn');
+    if (micBtn) micBtn.addEventListener('click', toggleDictation);
+
+    const liveBtn = document.getElementById('chatLiveVoiceBtn');
+    if (liveBtn) liveBtn.addEventListener('click', openLiveVoiceCall);
+
+    const liveEndBtn = document.getElementById('liveEndCallBtn');
+    if (liveEndBtn) liveEndBtn.addEventListener('click', closeLiveVoiceCall);
+
+    const liveLangSel = document.getElementById('liveLangSelect');
+    if (liveLangSel) {
+      liveLangSel.addEventListener('change', (e) => {
+        VOICE_STATE.liveLang = e.target.value || 'auto';
+        if (VOICE_STATE.liveOpen && VOICE_STATE.livePhase === 'listening' && !VOICE_STATE.liveMuted) {
+          startLiveListeningTurn();
+        }
+      });
+    }
+
+    const liveMuteBtn = document.getElementById('liveMuteBtn');
+    if (liveMuteBtn) {
+      liveMuteBtn.addEventListener('click', () => {
+        VOICE_STATE.liveMuted = !VOICE_STATE.liveMuted;
+        liveMuteBtn.classList.toggle('active', VOICE_STATE.liveMuted);
+        liveMuteBtn.textContent = VOICE_STATE.liveMuted ? '🔇 Unmute' : '🎙️ Mute';
+        if (VOICE_STATE.liveMuted) {
+          stopLiveRecognition();
+          setLivePhase('muted', 'Microphone muted — tap Unmute to talk');
+        } else {
+          startLiveListeningTurn();
+        }
+      });
+    }
+
+    const handleInterrupt = () => {
+      if (!VOICE_STATE.liveOpen) return;
+      if (VOICE_STATE.liveAbort) { try { VOICE_STATE.liveAbort.abort(); } catch {} }
+      stopLiveSpeaking();
+      if (VOICE_STATE.liveMuted) {
+        VOICE_STATE.liveMuted = false;
+        if (liveMuteBtn) { liveMuteBtn.classList.remove('active'); liveMuteBtn.textContent = '🎙️ Mute'; }
+      }
+      startLiveListeningTurn();
+    };
+    const liveInterruptBtn = document.getElementById('liveInterruptBtn');
+    const liveOrbWrap = document.getElementById('liveOrbWrap');
+    if (liveInterruptBtn) liveInterruptBtn.addEventListener('click', handleInterrupt);
+    if (liveOrbWrap) liveOrbWrap.addEventListener('click', handleInterrupt);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && VOICE_STATE.liveOpen) closeLiveVoiceCall();
+    });
+
+
+    // Chat Mode vs Task Mode switcher
+    const modeChatBtn = document.getElementById('modeChatBtn');
+    const modeTaskBtn = document.getElementById('modeTaskBtn');
+    const emptyModeChatCard = document.getElementById('emptyModeChatCard');
+    const emptyModeTaskCard = document.getElementById('emptyModeTaskCard');
+    const setAppMode = (mode) => {
+      CHAT_STATE.appMode = mode === 'task' ? 'task' : 'chat';
+      if (modeChatBtn) {
+        modeChatBtn.classList.toggle('active', CHAT_STATE.appMode === 'chat');
+        modeChatBtn.setAttribute('aria-selected', String(CHAT_STATE.appMode === 'chat'));
+      }
+      if (modeTaskBtn) {
+        modeTaskBtn.classList.toggle('active', CHAT_STATE.appMode === 'task');
+        modeTaskBtn.setAttribute('aria-selected', String(CHAT_STATE.appMode === 'task'));
+      }
+      if (emptyModeChatCard) emptyModeChatCard.classList.toggle('active', CHAT_STATE.appMode === 'chat');
+      if (emptyModeTaskCard) emptyModeTaskCard.classList.toggle('active', CHAT_STATE.appMode === 'task');
+      const inp = document.getElementById('chatInput');
+      if (inp) {
+        inp.placeholder = CHAT_STATE.appMode === 'task'
+          ? 'Task Mode: Build a website, code-generated HD video, SVG graphic, Word .docx, or ZIP project...'
+          : 'Ask anything, generate images, upload files, or tap Mic / Live...';
+      }
+    };
+    if (modeChatBtn) modeChatBtn.addEventListener('click', () => setAppMode('chat'));
+    if (modeTaskBtn) modeTaskBtn.addEventListener('click', () => setAppMode('task'));
+    if (emptyModeChatCard) emptyModeChatCard.addEventListener('click', () => setAppMode('chat'));
+    if (emptyModeTaskCard) emptyModeTaskCard.addEventListener('click', () => setAppMode('task'));
+
+    // Cross-Chat Memory Drawer
+    const memBtn = document.getElementById('chatMemoryBtn');
+    const memModal = document.getElementById('memoryModalBackdrop');
+    const memClose = document.getElementById('memoryCloseBtn');
+    const memAddBtn = document.getElementById('memoryAddBtn');
+    const memAddInp = document.getElementById('memoryAddInput');
+    if (memBtn && memModal) {
+      memBtn.addEventListener('click', () => { memModal.classList.add('open'); refreshMemories(); });
+    }
+    if (memClose && memModal) {
+      memClose.addEventListener('click', () => memModal.classList.remove('open'));
+    }
+    if (memAddBtn && memAddInp) {
+      memAddBtn.addEventListener('click', async () => {
+        const fact = memAddInp.value.trim();
+        if (fact.length < 3) return;
+        memAddInp.value = '';
+        if (CHAT_STATE.authenticated) {
+          try {
+            const res = await apiFetch('/api/memory', { method: 'POST', body: JSON.stringify({ fact, category: 'manual' }) });
+            if (res.ok && res.memory) {
+              CHAT_STATE.memories.unshift(res.memory);
+              renderMemoryList();
+              return;
+            }
+          } catch {}
+        }
+        saveClientMemoryFact(fact);
+      });
+    }
+    refreshMemories();
+    refreshConversations();
 
     syncAccountAndHealth();
   }

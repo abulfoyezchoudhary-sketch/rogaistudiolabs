@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <meta name="theme-color" content="#0b0f12" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>rivalogaistudio (Rogaistudio) — Calm Open-Source AI Video &amp; Image Studio</title>
@@ -1834,6 +1836,475 @@
     @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
     .chat-scroll-btn { animation: chatMsgSlideUp 0.24s ease both; }
 
+  
+    /* ===== Voice Dictation & Live Voice Call Overlay (ChatGPT / Gemini Live Style) ===== */
+    .chat-mic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--chat-border, rgba(255,255,255,0.14));
+      background: rgba(255,255,255,0.05);
+      color: var(--chat-text, #f4f7f6);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .chat-mic-btn:hover {
+      background: rgba(127,179,168,0.16);
+      border-color: rgba(127,179,168,0.5);
+      transform: translateY(-1px);
+    }
+    .chat-mic-btn.recording {
+      background: rgba(239,68,68,0.2);
+      border-color: #f87171;
+      color: #fecaca;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.55);
+      animation: micPulseRing 1.3s ease-out infinite;
+    }
+    @keyframes micPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+    .chat-live-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(127,179,168,0.55);
+      background: linear-gradient(135deg, rgba(127,179,168,0.24), rgba(56,189,248,0.2));
+      color: #e6fffa;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .chat-live-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(127,179,168,0.28);
+      filter: brightness(1.1);
+    }
+    .live-voice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 20px 32px;
+      background: radial-gradient(circle at 50% 35%, rgba(20,44,48,0.96), rgba(7,10,14,0.99) 70%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: #f4f7f6;
+      animation: liveFadeIn 0.28s cubic-bezier(0.22,1,0.36,1);
+    }
+    .live-voice-overlay.open {
+      display: flex;
+    }
+    @keyframes liveFadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .live-top-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .live-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+    .live-lang-select {
+      background: rgba(255,255,255,0.08);
+      color: #f4f7f6;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .live-lang-select option {
+      background: #10161c;
+      color: #f4f7f6;
+    }
+    .live-center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      width: 100%;
+      max-width: 660px;
+      text-align: center;
+    }
+    .live-orb-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .live-orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(127,179,168,0.35);
+      transform: scale(1);
+      transition: transform 0.12s ease-out, border-color 0.25s ease;
+    }
+    .live-orb-ring.ring-2 {
+      inset: -16px;
+      border-color: rgba(56,189,248,0.22);
+    }
+    .live-orb-core {
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a7f3d0 0%, #38bdf8 48%, #1e3a8a 100%);
+      box-shadow: 0 0 60px rgba(56,189,248,0.45), inset 0 0 28px rgba(255,255,255,0.45);
+      transition: transform 0.12s ease-out, filter 0.3s ease, box-shadow 0.3s ease;
+      animation: liveOrbFloat 3.6s ease-in-out infinite;
+    }
+    .live-voice-overlay[data-state="thinking"] .live-orb-core {
+      background: radial-gradient(circle at 35% 30%, #fde68a 0%, #a78bfa 52%, #312e81 100%);
+      box-shadow: 0 0 65px rgba(167,139,250,0.55), inset 0 0 28px rgba(255,255,255,0.45);
+      animation: liveOrbSpinPulse 1.4s ease-in-out infinite;
+    }
+    .live-voice-overlay[data-state="speaking"] .live-orb-core {
+      background: radial-gradient(circle at 35% 30%, #6ee7b7 0%, #14b8a6 48%, #0f766e 100%);
+      box-shadow: 0 0 75px rgba(20,184,166,0.6), inset 0 0 32px rgba(255,255,255,0.5);
+      animation: liveOrbSpeak 0.9s ease-in-out infinite alternate;
+    }
+    .live-voice-overlay[data-state="muted"] .live-orb-core {
+      background: radial-gradient(circle at 35% 30%, #94a3b8 0%, #475569 60%, #1e293b 100%);
+      box-shadow: 0 0 25px rgba(148,163,184,0.2);
+      animation: none;
+    }
+    @keyframes liveOrbFloat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes liveOrbSpinPulse {
+      0%, 100% { transform: scale(0.95); filter: hue-rotate(0deg); }
+      50% { transform: scale(1.08); filter: hue-rotate(30deg); }
+    }
+    @keyframes liveOrbSpeak {
+      from { transform: scale(1.01); }
+      to { transform: scale(1.12); }
+    }
+    .live-state-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #cfe6e0;
+    }
+    .live-captions {
+      width: 100%;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .live-cap-you {
+      font-size: 0.9rem;
+      color: #93c5fd;
+    }
+    .live-cap-ai {
+      font-size: 0.96rem;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+    .live-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .live-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 52px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.09);
+      color: #f8fafc;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .live-ctrl-btn:hover {
+      background: rgba(255,255,255,0.16);
+      transform: translateY(-2px);
+    }
+    .live-ctrl-btn.active {
+      background: rgba(250,204,21,0.22);
+      border-color: #facc15;
+      color: #fef08a;
+    }
+    .live-ctrl-btn.end-call {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: rgba(248,113,113,0.6);
+      color: #fff;
+      padding: 0 28px;
+      box-shadow: 0 8px 24px rgba(239,68,68,0.35);
+    }
+    .live-ctrl-btn.end-call:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+  
+    /* ===== Chat Mode vs Task Mode Switcher, Memory Modal & Task Artifacts ===== */
+    .mode-pill-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--chat-muted, #9fb1ad);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .mode-pill-btn.active {
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      color: #05130d;
+      box-shadow: 0 2px 10px rgba(34,197,94,0.35);
+    }
+    .chat-gen-img-wrap {
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(34,197,94,0.3);
+      background: rgba(0,0,0,0.28);
+      max-width: 520px;
+    }
+    .chat-gen-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .chat-gen-img-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #cfe6e0;
+      background: rgba(255,255,255,0.04);
+    }
+    .task-artifacts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .task-artifact-card {
+      border-radius: 16px;
+      border: 1px solid rgba(34,197,94,0.32);
+      background: rgba(9, 17, 15, 0.85);
+      overflow: hidden;
+    }
+    .task-art-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(34,197,94,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .task-art-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #86efac;
+    }
+    .task-art-name {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .task-art-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .task-art-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .task-art-btn.primary {
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      color: #04130c;
+      border-color: transparent;
+    }
+    .task-html-preview {
+      width: 100%;
+      height: 380px;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .task-video-canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05080b;
+      display: block;
+    }
+    .task-svg-stage {
+      padding: 14px;
+      background: #0b1114;
+      display: flex;
+      justify-content: center;
+    }
+    .task-svg-stage img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+    }
+    .task-art-meta {
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: #a7c4bc;
+    }
+    .mem-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 8, 10, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 16px;
+    }
+    .mem-modal-backdrop.open { display: flex; }
+    .mem-modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #0f171a;
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 20px;
+      padding: 20px;
+      color: #f1f5f9;
+    }
+    .mem-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+  
+    .empty-mode-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 620px;
+      margin: 14px auto 18px;
+    }
+    @media (max-width: 600px) {
+      .empty-mode-picker { grid-template-columns: 1fr; }
+    }
+    .empty-mode-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      color: var(--chat-text, #f4f7f6);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .empty-mode-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34,197,94,0.55);
+    }
+    .empty-mode-card.active {
+      border-color: #22c55e;
+      background: linear-gradient(135deg, rgba(34,197,94,0.16), rgba(20,184,166,0.1));
+      box-shadow: 0 6px 22px rgba(34,197,94,0.2);
+    }
+    .empty-mode-card strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+      color: #ecfdf5;
+    }
+    .empty-mode-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--chat-muted, #9fb1ad);
+      line-height: 1.45;
+    }
+
   </style>
 </head>
 <body>
@@ -2161,8 +2632,8 @@
               <div id="chatConvList" class="chat-conv-list"></div>
 
               <div class="chat-apk-card">
-                <strong style="color:var(--chat-text);">Android App (ROGai v2.0.1)</strong>
-                <span id="apkMetaLine" title="SHA-256: 1839936c47a41150bb001e30ec3e622873896c1ecd42a9e8757bb62fda7ca75c">v2.0.1 • 40.8 KB • SHA-256: 1839936c47a41150…</span>
+                <strong style="color:var(--chat-text);">Android App (ROGai v4.1.0)</strong>
+                <span id="apkMetaLine" title="SHA-256: 0ad8c95835a0337f849b534116509a0f604912956979368c39cd89ef06ba6667">v4.1.0 • 136.8 KB • SHA-256: 0ad8c95835a0337f…</span>
                 <a href="/ROGai.apk" download="ROGai.apk" class="chat-apk-link">📱 Download ROGai.apk</a>
               </div>
               <div id="chatSidebarProfile" class="chat-sb-profile"></div>
@@ -2173,6 +2644,10 @@
               <div class="chat-main-bar">
                 <div class="chat-bar-group">
                   <button id="chatSidebarToggle" type="button" class="chat-toggle-chip" title="Toggle sidebar">☰</button>
+                  <div class="mode-pill-switch" role="tablist" aria-label="Workspace mode">
+                    <button id="modeChatBtn" type="button" class="mode-pill-btn active" role="tab" aria-selected="true">💬 Chat</button>
+                    <button id="modeTaskBtn" type="button" class="mode-pill-btn" role="tab" aria-selected="false">⚡ Task</button>
+                  </div>
                   <select id="chatModelSelect" class="chat-select" aria-label="Select ROG AI model">
                     <option value="rog-flash-1.1">⚡ ROG Flash 1.1 (Fast)</option>
                     <option value="rog-hydrogen">🧪 ROG Hydrogen (Balanced Research)</option>
@@ -2190,6 +2665,7 @@
                   <button id="chatWebSearchToggle" type="button" class="chat-toggle-chip active">🌐 Web: ON</button>
                   <button id="chatExportBtn" type="button" class="chat-toggle-chip" title="Export Markdown">↓ Export</button>
                   <button id="chatThemeToggle" type="button" class="chat-toggle-chip">☀️ Light</button>
+                  <button id="chatMemoryBtn" type="button" class="chat-toggle-chip" title="Cross-chat memory">🧠 Memory</button>
                   <button id="chatFullscreenBtn" type="button" class="chat-toggle-chip">↗ Expand</button>
                 </div>
               </div>
@@ -2198,6 +2674,16 @@
                 <div id="chatEmptyState" class="chat-empty-state">
                   <h3>Rogaistudio AI — Research, Code &amp; Document Analysis</h3>
                   <p>Switch seamlessly between <strong>ROG Flash 1.1</strong>, <strong>ROG Hydrogen</strong>, and <strong>ROG Argon</strong> with selectable <strong>Thinking Modes</strong>, live multi-website citations, and seamless <strong>image and file</strong> analysis.</p>
+                  <div class="empty-mode-picker" aria-label="Choose Chat Mode or Task Mode">
+                    <button id="emptyModeChatCard" type="button" class="empty-mode-card active">
+                      <strong>💬 Chat Mode</strong>
+                      <span>Smart answers, live web research, automatic image generation, Mic dictation &amp; Live Voice Call.</span>
+                    </button>
+                    <button id="emptyModeTaskCard" type="button" class="empty-mode-card">
+                      <strong>⚡ Task Mode</strong>
+                      <span>Build live websites, code-generated HD videos, SVG graphics, Word (.docx) files &amp; ZIP projects.</span>
+                    </button>
+                  </div>
                   <div class="chat-starters-grid">
                     <button type="button" class="chat-starter-btn" data-prompt="Research the latest breakthroughs in solid-state EV batteries and compare the leading companies in a table with sources.">Research solid-state EV battery breakthroughs (table + sources)</button>
                     <button type="button" class="chat-starter-btn" data-prompt="Write a complete, clean HTML/CSS/JS Pomodoro timer with dark mode and audio alert.">Build a responsive Pomodoro timer in HTML/CSS/JS</button>
@@ -2219,13 +2705,21 @@
                       <label for="chatPhotoInput" class="chat-toggle-chip" style="cursor:pointer;">🖼️ Images</label>
                       <input id="chatPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" multiple style="display:none;" />
                       <label for="chatPdfInput" class="chat-toggle-chip" style="cursor:pointer;">📎 Files</label>
-                      <input id="chatPdfInput" type="file" accept="application/pdf" style="display:none;" />
+                      <input id="chatPdfInput" type="file" accept=".pdf,.zip,.docx,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.java,.xml,.sql,application/pdf,application/zip" style="display:none;" />
                       <button id="chatCameraBtn" type="button" class="chat-toggle-chip">📷 Camera</button>
                       <input id="chatCameraFallbackInput" type="file" accept="image/*" capture="environment" style="display:none;" />
                       <span id="chatPagesCount" style="font-size:0.74rem;color:var(--chat-muted);font-weight:600;"></span>
                       <button id="chatClearPagesBtn" type="button" class="chat-toggle-chip" style="display:none;">Clear All</button>
                     </div>
-                    <div style="display:flex;gap:6px;align-items:center;">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                      <button id="chatMicBtn" type="button" class="chat-mic-btn" title="Voice dictation (speak to type & send)" aria-label="Voice dictation">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        <span id="chatMicLabel">Mic</span>
+                      </button>
+                      <button id="chatLiveVoiceBtn" type="button" class="chat-live-btn" title="Start Live Voice Call (like Gemini Live / ChatGPT Voice)" aria-label="Start Live Voice Call">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+                        <span>Live</span>
+                      </button>
                       <button id="chatStopBtn" type="button" class="chat-toggle-chip" style="display:none;border-color:#f87171;color:#f8b4b4;">■ Stop</button>
                       <button id="chatSendBtn" type="button" class="btn-generate" style="padding:8px 18px;">
                         <span>Send</span>
@@ -2577,8 +3071,66 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="/chat.js" defer></script>
+  <script src="/task-engine.js?v=4.1" defer></script>
+  <script src="/chat.js?v=4.1" defer></script>
   <script src="/rog-video-engine.js" defer></script>
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=4.1" defer></script>
+
+  <!-- Live Voice Call Overlay (ChatGPT Voice / Gemini Live Experience) -->
+  <div id="liveVoiceOverlay" class="live-voice-overlay" data-state="listening" role="dialog" aria-modal="true" aria-label="Rogaistudio Live Voice Call">
+    <div class="live-top-bar">
+      <div class="live-badge">
+        <span class="live-status-dot" id="liveStatusDot"></span>
+        <span id="liveModelLabel">ROG Flash 1.1 • Live</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <select id="liveLangSelect" class="live-lang-select" aria-label="Voice language">
+          <option value="auto">🌐 Auto Language</option>
+          <option value="en-IN">🇮🇳 English (India)</option>
+          <option value="en-US">🇺🇸 English (US)</option>
+          <option value="hi-IN">🇮🇳 हिन्दी (Hindi)</option>
+          <option value="bn-IN">🇮🇳 বাংলা (Bengali)</option>
+          <option value="hinglish">🇮🇳 Hinglish</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="live-center-stage">
+      <div class="live-orb-wrap" id="liveOrbWrap" title="Tap to interrupt or speak now">
+        <div class="live-orb-ring ring-2" id="liveOrbRing2"></div>
+        <div class="live-orb-ring" id="liveOrbRing1"></div>
+        <div class="live-orb-core" id="liveOrbCore"></div>
+      </div>
+      <div class="live-state-label" id="liveStateLabel">Listening… speak naturally</div>
+      <div class="live-captions">
+        <div class="live-cap-you" id="liveTranscriptYou">You: —</div>
+        <div class="live-cap-ai" id="liveTranscriptAi">Assistant: Ready for your voice call. Ask anything in English, Hindi, Bengali, or Hinglish.</div>
+      </div>
+    </div>
+
+    <div class="live-controls">
+      <button id="liveMuteBtn" type="button" class="live-ctrl-btn">🎙️ Mute</button>
+      <button id="liveInterruptBtn" type="button" class="live-ctrl-btn">✋ Speak Now</button>
+      <button id="liveEndCallBtn" type="button" class="live-ctrl-btn end-call">📞 End Live</button>
+    </div>
+  </div>
+
+
+  <!-- Persistent Cross-Chat Memory Drawer -->
+  <div id="memoryModalBackdrop" class="mem-modal-backdrop" role="dialog" aria-modal="true" aria-label="Rogaistudio Cross-Chat Memory">
+    <div class="mem-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1.05rem;">🧠 Cross-Chat Memory</h3>
+        <button id="memoryCloseBtn" type="button" class="chat-toggle-chip">✕ Close</button>
+      </div>
+      <p style="font-size:0.82rem;color:#9fb1ad;margin:0 0 12px;">Rogaistudio automatically remembers key facts and preferences across all your chats (just like Gemini). You can also add or remove memories anytime.</p>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input id="memoryAddInput" type="text" placeholder="e.g. I prefer step-by-step code explanations in Hinglish..." style="flex:1;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#fff;font-size:0.84rem;" />
+        <button id="memoryAddBtn" type="button" class="task-art-btn primary">Save</button>
+      </div>
+      <div id="memoryListBox"></div>
+    </div>
+  </div>
+
 </body>
 </html>

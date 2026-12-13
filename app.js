@@ -903,87 +903,248 @@
     document.querySelectorAll('.faq-btn').forEach((btn) => btn.addEventListener('click', () => btn.parentElement.classList.toggle('open')));
   }
 
-  function initMotion() {
-    const header = document.getElementById('siteHeader');
-    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), { passive: true });
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function splitElementText(el, mode) {
+    const nodes = Array.from(el.childNodes);
+    el.innerHTML = '';
+    nodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parts = mode === 'chars' ? node.textContent.split('') : node.textContent.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            el.appendChild(document.createTextNode(part));
+          } else {
+            const wrap = document.createElement('span');
+            wrap.className = 'split-wrap';
+            const inner = document.createElement('span');
+            inner.className = 'split-inner';
+            inner.textContent = part;
+            wrap.appendChild(inner);
+            el.appendChild(wrap);
+          }
+        });
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR') {
+        el.appendChild(document.createElement('br'));
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const clone = node.cloneNode(false);
+        splitElementText(node, mode);
+        while (node.firstChild) clone.appendChild(node.firstChild);
+        el.appendChild(clone);
+      }
+    });
+  }
 
-    // Subtle tactile magnetic hover physics on desktop primary buttons
-    if (window.matchMedia('(pointer: fine)').matches) {
+  function initMotion() {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), { passive: true });
+    }
+
+    // Wrap storyParagraph words into .story-word spans for scroll light-up
+    const storyP = document.getElementById('storyParagraph');
+    if (storyP && !storyP.querySelector('.story-word')) {
+      const words = (storyP.textContent || '').trim().split(/\s+/);
+      storyP.innerHTML = words.map((w) => `<span class="story-word">${w}</span>`).join(' ');
+    }
+
+    if (reduced) {
+      document.querySelectorAll('.story-word').forEach((w) => w.classList.add('lit'));
+      return;
+    }
+
+    // Custom smooth desktop cursor + magnetic buttons + 3D card hover tilt
+    if (!isTouch && window.matchMedia('(pointer: fine)').matches) {
+      const dot = document.getElementById('cursorDot');
+      if (dot) {
+        let mx = -100, my = -100, cx = -100, cy = -100;
+        window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; dot.style.opacity = '1'; }, { passive: true });
+        window.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
+        const animateCursor = () => {
+          cx += (mx - cx) * 0.18;
+          cy += (my - cy) * 0.18;
+          dot.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+          requestAnimationFrame(animateCursor);
+        };
+        requestAnimationFrame(animateCursor);
+
+        document.addEventListener('mouseover', (e) => {
+          if (e.target && e.target.closest('a, button, .model-showcase-card, .chat-starter-btn, .stack-card')) {
+            dot.classList.add('hovering');
+          }
+        });
+        document.addEventListener('mouseout', (e) => {
+          if (e.target && e.target.closest('a, button, .model-showcase-card, .chat-starter-btn, .stack-card')) {
+            dot.classList.remove('hovering');
+          }
+        });
+      }
+
       document.querySelectorAll('.magnetic').forEach((btn) => {
         btn.addEventListener('mousemove', (e) => {
           const r = btn.getBoundingClientRect();
-          const dx = (e.clientX - r.left - r.width / 2) * 0.18;
-          const dy = (e.clientY - r.top - r.height / 2) * 0.18;
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
           btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
         });
-        btn.addEventListener('mouseleave', () => {
-          btn.style.transform = '';
-        });
+        btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+      });
+
+      // Delegated 3D hover tilt on model showcase cards
+      document.addEventListener('mousemove', (e) => {
+        const card = e.target && e.target.closest('.model-showcase-card');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
+      });
+      document.addEventListener('mouseout', (e) => {
+        const card = e.target && e.target.closest('.model-showcase-card');
+        if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+          card.style.transform = '';
+        }
       });
     }
 
+    // Lenis + GSAP ScrollTrigger (Full Original Signature Motion Suite)
     if (window.gsap && window.ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
 
       if (window.Lenis) {
-        const lenis = new Lenis({ duration: 1.1, smoothWheel: true, syncTouch: false });
+        const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
         state.lenis = lenis;
         lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((t) => lenis.raf(t * 1000));
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
         gsap.ticker.lagSmoothing(0);
       }
 
-      // Top scroll progress bar
-      const bar = document.getElementById('scrollProgress');
-      if (bar) {
-        gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.15 } });
+      // 1. Split-text character & word kinetic reveals
+      document.querySelectorAll('[data-split]').forEach((el) => {
+        const mode = el.dataset.split;
+        splitElementText(el, mode);
+        const inners = el.querySelectorAll('.split-inner');
+        if (mode === 'chars') {
+          gsap.from(inners, {
+            yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.018, ease: 'expo.out', clearProps: 'transform,opacity'
+          });
+        } else {
+          gsap.from(inners, {
+            yPercent: 105, opacity: 0, duration: 0.85, stagger: 0.04, ease: 'expo.out', clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+          });
+        }
+      });
+
+      // 2. Hero visual float & entrance
+      const heroVis = document.querySelector('.hero-visual');
+      if (heroVis) {
+        gsap.from(heroVis, { y: 34, opacity: 0, scale: 0.96, duration: 1.0, delay: 0.16, ease: 'expo.out', clearProps: 'transform,opacity' });
       }
 
-      // Hero smooth entrance
-      gsap.from('.hero-copy > *', {
-        y: 26, opacity: 0, duration: 0.85, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity'
-      });
-      gsap.from('.hero-visual', {
-        y: 32, opacity: 0, scale: 0.97, duration: 1.0, delay: 0.18, ease: 'power3.out', clearProps: 'transform,opacity'
-      });
-
-      // Scroll-triggered section headings & studio shell reveal
-      document.querySelectorAll('.section-head, .story-paragraph, .studio-shell, .faq-item').forEach((el) => {
-        gsap.from(el, {
-          y: 28, opacity: 0, duration: 0.75, ease: 'power3.out', clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+      // 3. Velocity-reactive infinite marquee with dynamic scroll skew
+      const track = document.getElementById('marqueeTrack');
+      if (track) {
+        let xPos = 0;
+        let vel = 0;
+        ScrollTrigger.create({
+          onUpdate: (self) => { vel = self.getVelocity() / 450; }
         });
-      });
+        gsap.ticker.add(() => {
+          xPos -= 0.75 + Math.min(Math.abs(vel), 8);
+          const half = track.scrollWidth / 2;
+          if (half > 0 && Math.abs(xPos) >= half) xPos = 0;
+          const skew = Math.max(-8, Math.min(8, vel * 0.8));
+          track.style.transform = `translate3d(${xPos.toFixed(1)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
+          vel *= 0.92;
+        });
+      }
 
-      // Animated counters
-      document.querySelectorAll('.counter-val[data-count]').forEach((el) => {
-        const target = Number(el.dataset.count) || 0;
+      // 4. Word-by-word story light-up on scroll
+      const storyWords = document.querySelectorAll('.story-word');
+      if (storyWords.length) {
+        ScrollTrigger.create({
+          trigger: '#storyParagraph',
+          start: 'top 80%',
+          end: 'bottom 45%',
+          scrub: true,
+          onUpdate: (self) => {
+            const litCount = Math.round(self.progress * storyWords.length);
+            storyWords.forEach((w, idx) => w.classList.toggle('lit', idx <= litCount));
+          }
+        });
+      }
+
+      // 5. Animated count-up metrics
+      document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = parseInt(el.dataset.count, 10) || 0;
         const obj = { val: 0 };
         gsap.to(obj, {
-          val: target, duration: 1.4, ease: 'power2.out',
+          val: target, duration: 1.4, ease: 'power3.out',
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
           onUpdate: () => { el.textContent = String(Math.round(obj.val)); }
         });
       });
 
-      // Subtle scroll parallax frames
+      // 6. Scroll parallax frames
       document.querySelectorAll('[data-parallax-scroll]').forEach((el) => {
-        const dist = Number(el.dataset.parallaxScroll) || 30;
-        gsap.fromTo(el, { y: dist }, {
+        const dist = parseFloat(el.dataset.parallaxScroll) || 30;
+        gsap.to(el, {
           y: -dist, ease: 'none',
-          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true }
         });
       });
 
-      // Workflow cards stagger
-      const wfCards = document.querySelectorAll('.workflow-card');
-      if (wfCards.length) {
-        gsap.from(wfCards, {
-          y: 34, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out', clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: wfCards[0], start: 'top 86%', once: true }
+      // 7. Sticky stacked cards subtle scale & darken
+      const stackCards = window.innerWidth > 768 ? document.querySelectorAll('.stack-card') : [];
+      stackCards.forEach((card, i) => {
+        if (i < stackCards.length - 1) {
+          gsap.to(card, {
+            scale: 0.94, filter: 'brightness(0.92)', ease: 'none',
+            scrollTrigger: { trigger: stackCards[i + 1], start: 'top 85%', end: 'top 25%', scrub: true }
+          });
+        }
+      });
+
+      // 8. Top scroll progress bar
+      const progressBar = document.getElementById('scrollProgress');
+      if (progressBar) {
+        gsap.to(progressBar, {
+          scaleX: 1, ease: 'none',
+          scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.15 }
         });
       }
+
+      // 9. Smooth Clip-Path Reveal on Studio Shell
+      const studioShell = document.querySelector('.studio-shell');
+      if (studioShell) {
+        gsap.from(studioShell, {
+          clipPath: 'inset(6% 3% 6% 3% round 36px)', opacity: 0.72, duration: 1.0, ease: 'expo.out', clearProps: 'clipPath,opacity',
+          scrollTrigger: { trigger: studioShell, start: 'top 86%', once: true }
+        });
+      }
+
+      // 10. Staggered Scroll-Reveal on Testimonial Cards
+      const quoteCards = document.querySelectorAll('.quote-card');
+      if (quoteCards.length) {
+        gsap.from(quoteCards, {
+          y: 36, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.testimonials-grid', start: 'top 84%', once: true }
+        });
+      }
+
+      // 11. Rising Footer Watermark
+      const fw = document.getElementById('footerWatermark');
+      if (fw) {
+        gsap.from(fw, {
+          yPercent: 95, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.site-footer', start: 'top 85%', once: true }
+        });
+      }
+    } else {
+      document.querySelectorAll('.story-word').forEach((w) => w.classList.add('lit'));
     }
   }
 
@@ -992,11 +1153,15 @@
     window.__rogaiInit = true;
     const yearEl = document.getElementById('yearSpan');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+    // Start all GSAP/Lenis/Marquee/SplitText/Cursor animations IMMEDIATELY before network fetches
+    try { initMotion(); } catch {}
     bindEvents();
     await Promise.all([refreshSession(), refreshModels()]);
+    if (window.ScrollTrigger) {
+      try { ScrollTrigger.refresh(); } catch {}
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get('auth_error')) showToast('Sign-in failed (' + params.get('auth_error') + '). Please try again.');
-    try { initMotion(); } catch {}
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
