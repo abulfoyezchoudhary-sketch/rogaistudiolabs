@@ -525,6 +525,10 @@
       <div id="welcomeView" class="welcome">
         <div class="welcome-hi">Hello, welcome to<br/>rivalogaichat</div>
         <div class="welcome-sub">Free unlimited AI with live internet research, code generation, and camera book-page scanning.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:12px;">
+          <button id="mobEmptyChatCard" type="button" class="mob-mode-btn active" style="padding:10px;border-radius:14px;border:1px solid #22c55e;text-align:left;">💬 Chat Mode<br/><span style="font-weight:400;font-size:0.68rem;opacity:0.85;">Answers, Images &amp; Live</span></button>
+          <button id="mobEmptyTaskCard" type="button" class="mob-mode-btn" style="padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);text-align:left;">⚡ Task Mode<br/><span style="font-weight:400;font-size:0.68rem;opacity:0.85;">Websites, Videos &amp; Docs</span></button>
+        </div>
         <div class="starter-grid">
           <button type="button" class="starter-card" data-p="Research the latest space exploration missions happening right now with sources.">🚀 Latest space missions with live sources</button>
           <button type="button" class="starter-card" data-p="Write a clean, responsive calculator app in HTML, CSS, and JavaScript.">💻 Build a responsive calculator in HTML/JS</button>
@@ -1254,8 +1258,16 @@
         const inp = document.getElementById('promptInput');
         if (inp) inp.placeholder = STATE.appMode === 'task' ? 'Task Mode: build website, video, SVG, or doc...' : 'Ask ROGai anything...';
       };
-      if (mobChatBtn) mobChatBtn.addEventListener('click', () => setMobMode('chat'));
-      if (mobTaskBtn) mobTaskBtn.addEventListener('click', () => setMobMode('task'));
+      const mobEmptyChat = document.getElementById('mobEmptyChatCard');
+      const mobEmptyTask = document.getElementById('mobEmptyTaskCard');
+      const syncMobEmpty = () => {
+        if (mobEmptyChat) mobEmptyChat.classList.toggle('active', STATE.appMode === 'chat');
+        if (mobEmptyTask) mobEmptyTask.classList.toggle('active', STATE.appMode === 'task');
+      };
+      if (mobChatBtn) mobChatBtn.addEventListener('click', () => { setMobMode('chat'); syncMobEmpty(); });
+      if (mobTaskBtn) mobTaskBtn.addEventListener('click', () => { setMobMode('task'); syncMobEmpty(); });
+      if (mobEmptyChat) mobEmptyChat.addEventListener('click', () => { setMobMode('chat'); syncMobEmpty(); });
+      if (mobEmptyTask) mobEmptyTask.addEventListener('click', () => { setMobMode('task'); syncMobEmpty(); });
 
       // ---- Native Android Mic Dictation & Live Voice Call ----
       const MOB_VOICE = {

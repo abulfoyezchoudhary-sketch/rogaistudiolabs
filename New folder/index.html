@@ -2261,6 +2261,50 @@
       font-size: 0.85rem;
     }
 
+  
+    .empty-mode-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 620px;
+      margin: 14px auto 18px;
+    }
+    @media (max-width: 600px) {
+      .empty-mode-picker { grid-template-columns: 1fr; }
+    }
+    .empty-mode-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      color: var(--chat-text, #f4f7f6);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .empty-mode-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34,197,94,0.55);
+    }
+    .empty-mode-card.active {
+      border-color: #22c55e;
+      background: linear-gradient(135deg, rgba(34,197,94,0.16), rgba(20,184,166,0.1));
+      box-shadow: 0 6px 22px rgba(34,197,94,0.2);
+    }
+    .empty-mode-card strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+      color: #ecfdf5;
+    }
+    .empty-mode-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--chat-muted, #9fb1ad);
+      line-height: 1.45;
+    }
+
   </style>
 </head>
 <body>
@@ -2588,8 +2632,8 @@
               <div id="chatConvList" class="chat-conv-list"></div>
 
               <div class="chat-apk-card">
-                <strong style="color:var(--chat-text);">Android App (ROGai v4.0.0)</strong>
-                <span id="apkMetaLine" title="SHA-256: fcec71d4e82a5844f38516295e92c703537ef14bcc3bc42237e774a1fe01e7de">v4.0.0 • 136.8 KB • SHA-256: fcec71d4e82a5844…</span>
+                <strong style="color:var(--chat-text);">Android App (ROGai v4.1.0)</strong>
+                <span id="apkMetaLine" title="SHA-256: 0ad8c95835a0337f849b534116509a0f604912956979368c39cd89ef06ba6667">v4.1.0 • 136.8 KB • SHA-256: 0ad8c95835a0337f…</span>
                 <a href="/ROGai.apk" download="ROGai.apk" class="chat-apk-link">📱 Download ROGai.apk</a>
               </div>
               <div id="chatSidebarProfile" class="chat-sb-profile"></div>
@@ -2630,6 +2674,16 @@
                 <div id="chatEmptyState" class="chat-empty-state">
                   <h3>Rogaistudio AI — Research, Code &amp; Document Analysis</h3>
                   <p>Switch seamlessly between <strong>ROG Flash 1.1</strong>, <strong>ROG Hydrogen</strong>, and <strong>ROG Argon</strong> with selectable <strong>Thinking Modes</strong>, live multi-website citations, and seamless <strong>image and file</strong> analysis.</p>
+                  <div class="empty-mode-picker" aria-label="Choose Chat Mode or Task Mode">
+                    <button id="emptyModeChatCard" type="button" class="empty-mode-card active">
+                      <strong>💬 Chat Mode</strong>
+                      <span>Smart answers, live web research, automatic image generation, Mic dictation &amp; Live Voice Call.</span>
+                    </button>
+                    <button id="emptyModeTaskCard" type="button" class="empty-mode-card">
+                      <strong>⚡ Task Mode</strong>
+                      <span>Build live websites, code-generated HD videos, SVG graphics, Word (.docx) files &amp; ZIP projects.</span>
+                    </button>
+                  </div>
                   <div class="chat-starters-grid">
                     <button type="button" class="chat-starter-btn" data-prompt="Research the latest breakthroughs in solid-state EV batteries and compare the leading companies in a table with sources.">Research solid-state EV battery breakthroughs (table + sources)</button>
                     <button type="button" class="chat-starter-btn" data-prompt="Write a complete, clean HTML/CSS/JS Pomodoro timer with dark mode and audio alert.">Build a responsive Pomodoro timer in HTML/CSS/JS</button>
@@ -3017,10 +3071,10 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="/task-engine.js" defer></script>
-  <script src="/chat.js" defer></script>
+  <script src="/task-engine.js?v=4.1" defer></script>
+  <script src="/chat.js?v=4.1" defer></script>
   <script src="/rog-video-engine.js" defer></script>
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=4.1" defer></script>
 
   <!-- Live Voice Call Overlay (ChatGPT Voice / Gemini Live Experience) -->
   <div id="liveVoiceOverlay" class="live-voice-overlay" data-state="listening" role="dialog" aria-modal="true" aria-label="Rogaistudio Live Voice Call">

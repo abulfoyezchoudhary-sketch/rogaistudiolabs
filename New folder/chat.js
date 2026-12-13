@@ -488,13 +488,54 @@
     scrollChatBottom(false);
   }
 
+
+  const LOCAL_CONVS_KEY = 'rogai_local_convs_v1';
+
+  function loadLocalConversations() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LOCAL_CONVS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function saveLocalConversations(list) {
+    try { localStorage.setItem(LOCAL_CONVS_KEY, JSON.stringify((list || []).slice(0, 60))); } catch {}
+  }
+
+  function upsertCurrentLocalConversation(titleHint) {
+    const list = loadLocalConversations();
+    const now = new Date().toISOString();
+    let id = CHAT_STATE.activeConversationId;
+    if (!id) {
+      id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      CHAT_STATE.activeConversationId = id;
+    }
+    const existingIdx = list.findIndex((c) => c.id === id);
+    const title = (existingIdx >= 0 && list[existingIdx].title)
+      ? list[existingIdx].title
+      : String(titleHint || 'New Chat').trim().slice(0, 60) || 'New Chat';
+    const record = {
+      id,
+      title,
+      model_id: CHAT_STATE.model,
+      folder_name: existingIdx >= 0 ? (list[existingIdx].folder_name || '') : '',
+      is_pinned: existingIdx >= 0 ? (list[existingIdx].is_pinned || 0) : 0,
+      updated_at: now,
+      messages: CHAT_STATE.messages.slice(-50)
+    };
+    if (existingIdx >= 0) list.splice(existingIdx, 1);
+    list.unshift(record);
+    saveLocalConversations(list);
+    const memIdx = CHAT_STATE.conversations.findIndex((c) => c.id === id);
+    if (memIdx >= 0) CHAT_STATE.conversations.splice(memIdx, 1);
+    CHAT_STATE.conversations.unshift(record);
+    renderConversationsSidebar();
+  }
+
   function renderConversationsSidebar() {
     const listEl = document.getElementById('chatConvList');
     if (!listEl) return;
-    if (!CHAT_STATE.authenticated) {
-      listEl.innerHTML = '<div style="padding:12px 10px;font-size:0.78rem;color:var(--chat-muted);line-height:1.5;">Sign in with Google to save, pin, search, and sync conversations across PC &amp; Android.</div>';
-      return;
-    }
+
     const filtered = CHAT_STATE.conversations.filter((c) => {
       if (CHAT_STATE.activeFolder && (c.folder_name || '') !== CHAT_STATE.activeFolder) return false;
       if (CHAT_STATE.searchQuery && !(c.title || '').toLowerCase().includes(CHAT_STATE.searchQuery)) return false;
@@ -547,7 +588,8 @@
         await refreshConversations();
       });
       el.querySelector('.del-btn').addEventListener('click', async () => {
-        await apiFetch(`/api/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (CHAT_STATE.authenticated && !String(id).startsWith('local_')) { try { await apiFetch(`/api/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch {} }
+        saveLocalConversations(loadLocalConversations().filter((c) => c.id !== id));
         if (CHAT_STATE.activeConversationId === id) {
           CHAT_STATE.activeConversationId = null;
           CHAT_STATE.messages = [];
@@ -574,6 +616,15 @@
   }
 
   async function loadConversation(convId) {
+    const localMatch = loadLocalConversations().find((c) => c.id === convId);
+    if (localMatch && (!CHAT_STATE.authenticated || String(convId).startsWith('local_'))) {
+      CHAT_STATE.activeConversationId = localMatch.id;
+      CHAT_STATE.messages = Array.isArray(localMatch.messages) ? localMatch.messages : [];
+      if (localMatch.model_id) setActiveModel(localMatch.model_id);
+      renderConversationsSidebar();
+      renderMessages();
+      return;
+    }
     try {
       const data = await apiFetch(`/api/conversations/${encodeURIComponent(convId)}`);
       CHAT_STATE.activeConversationId = convId;
@@ -779,6 +830,7 @@
       CHAT_STATE.messages.push(finalMsg);
       loadRow.remove();
       renderMessages();
+      upsertCurrentLocalConversation(text || 'New Chat');
       if (CHAT_STATE.authenticated) refreshConversations();
     } catch (err) {
       if (err && err.name === 'AbortError') {
@@ -1815,6 +1867,8 @@
     // Chat Mode vs Task Mode switcher
     const modeChatBtn = document.getElementById('modeChatBtn');
     const modeTaskBtn = document.getElementById('modeTaskBtn');
+    const emptyModeChatCard = document.getElementById('emptyModeChatCard');
+    const emptyModeTaskCard = document.getElementById('emptyModeTaskCard');
     const setAppMode = (mode) => {
       CHAT_STATE.appMode = mode === 'task' ? 'task' : 'chat';
       if (modeChatBtn) {
@@ -1825,6 +1879,8 @@
         modeTaskBtn.classList.toggle('active', CHAT_STATE.appMode === 'task');
         modeTaskBtn.setAttribute('aria-selected', String(CHAT_STATE.appMode === 'task'));
       }
+      if (emptyModeChatCard) emptyModeChatCard.classList.toggle('active', CHAT_STATE.appMode === 'chat');
+      if (emptyModeTaskCard) emptyModeTaskCard.classList.toggle('active', CHAT_STATE.appMode === 'task');
       const inp = document.getElementById('chatInput');
       if (inp) {
         inp.placeholder = CHAT_STATE.appMode === 'task'
@@ -1834,6 +1890,8 @@
     };
     if (modeChatBtn) modeChatBtn.addEventListener('click', () => setAppMode('chat'));
     if (modeTaskBtn) modeTaskBtn.addEventListener('click', () => setAppMode('task'));
+    if (emptyModeChatCard) emptyModeChatCard.addEventListener('click', () => setAppMode('chat'));
+    if (emptyModeTaskCard) emptyModeTaskCard.addEventListener('click', () => setAppMode('task'));
 
     // Cross-Chat Memory Drawer
     const memBtn = document.getElementById('chatMemoryBtn');
@@ -1866,6 +1924,7 @@
       });
     }
     refreshMemories();
+    refreshConversations();
 
     syncAccountAndHealth();
   }
