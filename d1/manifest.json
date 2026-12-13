@@ -1,0 +1,13 @@
+{
+  "name": "Rogaistudio AI",
+  "short_name": "ROGai",
+  "description": "Multi-model AI assistant with ROG Flash 1.1, ROG Hydrogen, and ROG Argon, live web research, and 20-page document analysis.",
+  "start_url": "/#studio",
+  "display": "standalone",
+  "background_color": "#0b0f12",
+  "theme_color": "#0b0f12",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
