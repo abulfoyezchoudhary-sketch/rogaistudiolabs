@@ -1,9 +1,13 @@
 /* ==========================================================================
-   Rogaistudio AI — Interactive 3D WebGL Engine (v5.0)
-   Built on the 6-part Three.js + GSAP ScrollTrigger architecture:
-   Fixed <canvas id="webgl"> behind HTML • Studio PMREM Lighting •
-   Frame-rate-independent Cursor Parallax • Scrubbed Scroll Choreography •
-   Mobile & Low-RAM Safety Nets (pixelRatio cap, visibility pause, reduced motion)
+   Rogaistudio AI — Interactive 3D WebGL Engine (v6.0 · Designed by Russ Edition)
+   Implements every pillar of Build 3D Websites (2026 Edition):
+   - Fixed <canvas id="webgl"> behind real HTML sections (zero scroll-trap)
+   - Sky-Studio PMREMGenerator environment + ACESFilmicToneMapping + 1 Key Light
+   - Signature Glossy Tangerine TorusKnot + 4 Chapter-01 Material Sculptures
+     (Glass Prism Cube, Chrome Mirror Sphere, Tangerine Wireframe Icosahedron, Pastel Torus)
+   - Frame-rate-independent Cursor Parallax via THREE.MathUtils.damp(val, target, 4, dt)
+   - Hover Raycaster subtle glow + GSAP ScrollTrigger scrubbed 3D choreography
+   - Mobile & 4GB RAM safety nets (pixelRatio cap, visibility pause, reduced-motion, WebGL fallback)
    ========================================================================== */
 (function () {
   'use strict';
@@ -17,27 +21,36 @@
     }
   }
 
-  function buildStudioEnvTexture(THREE, renderer) {
+  function buildSkyStudioEnvTexture(THREE, renderer) {
     try {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x0b1517);
+      envScene.background = new THREE.Color(0x1d70d8);
 
-      const panelGeo = new THREE.PlaneGeometry(10, 6);
-      const softbox1 = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0x7fe3cb, side: THREE.DoubleSide }));
-      softbox1.position.set(6, 5, 4);
-      softbox1.lookAt(0, 0, 0);
-      envScene.add(softbox1);
+      const panelGeo = new THREE.PlaneGeometry(14, 10);
+      // Bright sun softbox (top-right)
+      const sunBox = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0xfff7ed, side: THREE.DoubleSide }));
+      sunBox.position.set(7, 6, 5);
+      sunBox.lookAt(0, 0, 0);
+      envScene.add(sunBox);
 
-      const softbox2 = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0xe6c39c, side: THREE.DoubleSide }));
-      softbox2.position.set(-7, 2, -3);
-      softbox2.lookAt(0, 0, 0);
-      envScene.add(softbox2);
+      // Cloud white overhead fill
+      const cloudBox = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide }));
+      cloudBox.position.set(-6, 7, 3);
+      cloudBox.lookAt(0, 0, 0);
+      envScene.add(cloudBox);
 
-      const softbox3 = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
-      softbox3.position.set(0, -6, 3);
-      softbox3.lookAt(0, 0, 0);
-      envScene.add(softbox3);
+      // Warm tangerine rim bounce (left)
+      const warmBox = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0xff8a4c, side: THREE.DoubleSide }));
+      warmBox.position.set(-7, -2, -4);
+      warmBox.lookAt(0, 0, 0);
+      envScene.add(warmBox);
+
+      // Meadow/azure ground bounce (bottom)
+      const groundBox = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: 0x60a5fa, side: THREE.DoubleSide }));
+      groundBox.position.set(0, -7, 2);
+      groundBox.lookAt(0, 0, 0);
+      envScene.add(groundBox);
 
       const rt = pmrem.fromScene(envScene, 0.04);
       pmrem.dispose();
@@ -80,142 +93,176 @@
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     if ('toneMapping' in renderer && THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.12;
     }
 
     const scene = new THREE.Scene();
-    const envTex = buildStudioEnvTexture(THREE, renderer);
+    const envTex = buildSkyStudioEnvTexture(THREE, renderer);
     if (envTex) scene.environment = envTex;
 
-    // Narrow 35° product-photography camera FOV (avoids fish-eye distortion)
+    // Narrow 35° product-photography camera FOV (Ch. 7 & Cheat Sheet)
     const camera = new THREE.PerspectiveCamera(35, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
-    camera.position.set(0, 0.1, isMobile ? 7.6 : 6.4);
+    camera.position.set(0, 0.15, isMobile ? 8.0 : 6.6);
 
-    // Lightweight 3-point studio lighting (zero shadow-map overhead for 60fps on 4GB RAM)
-    const keyLight = new THREE.DirectionalLight(0xdffbf2, 2.2);
-    keyLight.position.set(4, 5, 5);
+    // One Key Directional Light + subtle sky/warm fill (Ch. 7: zero expensive shadow maps for 60fps)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
+    keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x22c55e, 3.2, 18);
-    rimLight.position.set(-4, 2.5, 2.5);
+    const rimLight = new THREE.PointLight(0xff7b39, 2.8, 18);
+    rimLight.position.set(-4, -1.5, 3);
     scene.add(rimLight);
 
-    const warmFill = new THREE.PointLight(0xd9b38c, 2.4, 18);
-    warmFill.position.set(4, -2.5, 2);
-    scene.add(warmFill);
+    const skyFill = new THREE.HemisphereLight(0xdbeafe, 0x1d4ed8, 0.75);
+    scene.add(skyFill);
 
-    // Rig Group for cursor parallax (separate from ScrollTrigger choreography so they never fight)
+    // Rig Group for cursor parallax (separate from ScrollTrigger choreography)
     const rig = new THREE.Group();
     scene.add(rig);
 
     const heroGroup = new THREE.Group();
-    heroGroup.position.set(isMobile ? 0 : 1.75, isMobile ? 0.35 : 0.05, 0);
+    heroGroup.position.set(isMobile ? 0 : 1.85, isMobile ? 0.35 : 0.05, 0);
     rig.add(heroGroup);
 
-    // 1. Centerpiece Sculptural TorusKnot (Emerald-Chrome Metallic)
+    // 1. Centerpiece Glossy Tangerine-Orange TorusKnot (Iconic Cover Sculpture!)
     const knotGeo = new THREE.TorusKnotGeometry(
-      isMobile ? 0.85 : 1.05,
-      isMobile ? 0.25 : 0.30,
-      isMobile ? 84 : 150,
+      isMobile ? 0.82 : 1.04,
+      isMobile ? 0.27 : 0.33,
+      isMobile ? 84 : 156,
       isMobile ? 18 : 28
     );
-    const knotMat = new THREE.MeshStandardMaterial({
-      color: 0x2dd4bf,
-      metalness: 0.84,
-      roughness: 0.18,
-      emissive: 0x062b22,
-      emissiveIntensity: 0.45
-    });
+    const knotMat = typeof THREE.MeshPhysicalMaterial === 'function'
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xff6b2b,
+          metalness: 0.18,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08,
+          emissive: 0x3b1200,
+          emissiveIntensity: 0.35
+        })
+      : new THREE.MeshStandardMaterial({
+          color: 0xff6b2b,
+          metalness: 0.35,
+          roughness: 0.15,
+          emissive: 0x3b1200,
+          emissiveIntensity: 0.35
+        });
     const knot = new THREE.Mesh(knotGeo, knotMat);
     heroGroup.add(knot);
 
-    // 2. Translucent Wireframe Crystal Halo
-    const haloGeo = new THREE.IcosahedronGeometry(isMobile ? 1.55 : 1.92, 1);
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0x7fb3a8,
-      wireframe: true,
+    // 2. Chapter-01 Companion 3D Material Sculptures (Glass Cube, Chrome Sphere, Orange Wireframe Icosahedron, Pastel Torus)
+    const companions = new THREE.Group();
+    heroGroup.add(companions);
+
+    // A: Crystal Glass Prism Cube
+    const cubeGeo = new THREE.BoxGeometry(0.46, 0.46, 0.46);
+    const cubeMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      metalness: 0.25,
+      roughness: 0.06,
       transparent: true,
-      opacity: 0.16
+      opacity: 0.72
     });
-    const halo = new THREE.Mesh(haloGeo, haloMat);
-    heroGroup.add(halo);
+    const glassCube = new THREE.Mesh(cubeGeo, cubeMat);
+    glassCube.position.set(-1.75, 1.05, 0.45);
+    companions.add(glassCube);
 
-    // 3. Orbiting Metallic Accent Spheres
-    const orbitGroup = new THREE.Group();
-    heroGroup.add(orbitGroup);
-    const orbGeo = new THREE.SphereGeometry(0.14, 24, 24);
-    const orbSpecs = [
-      { pos: [1.85, 0.55, 0.4], color: 0x22c55e, scale: 1.0 },
-      { pos: [-1.75, -0.65, 0.7], color: 0xd9b38c, scale: 0.85 },
-      { pos: [0.35, 1.7, -0.6], color: 0x99f6e4, scale: 0.65 }
-    ];
-    orbSpecs.forEach((spec) => {
-      const mat = new THREE.MeshStandardMaterial({
-        color: spec.color,
-        metalness: 0.9,
-        roughness: 0.14,
-        emissive: spec.color,
-        emissiveIntensity: 0.22
-      });
-      const sphere = new THREE.Mesh(orbGeo, mat);
-      sphere.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
-      sphere.scale.setScalar(spec.scale);
-      orbitGroup.add(sphere);
+    // B: Mirror Chrome Sphere
+    const sphereGeo = new THREE.SphereGeometry(0.28, 28, 28);
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      metalness: 1.0,
+      roughness: 0.04
     });
+    const chromeSphere = new THREE.Mesh(sphereGeo, chromeMat);
+    chromeSphere.position.set(1.65, 1.15, -0.35);
+    companions.add(chromeSphere);
 
-    // 4. Floating Ambient Depth Particles
-    const starCount = isMobile ? 75 : 140;
+    // C: Tangerine Wireframe Icosahedron
+    const icoGeo = new THREE.IcosahedronGeometry(0.36, 0);
+    const icoMat = new THREE.MeshBasicMaterial({
+      color: 0xff5a1f,
+      wireframe: true
+    });
+    const wireIco = new THREE.Mesh(icoGeo, icoMat);
+    wireIco.position.set(-1.55, -1.15, 0.55);
+    companions.add(wireIco);
+
+    // D: Pastel Iridescent Torus
+    const torusGeo = new THREE.TorusGeometry(0.27, 0.11, 16, 36);
+    const pastelMat = new THREE.MeshStandardMaterial({
+      color: 0xe9d5ff,
+      metalness: 0.35,
+      roughness: 0.22,
+      emissive: 0x3b2a54,
+      emissiveIntensity: 0.18
+    });
+    const pastelTorus = new THREE.Mesh(torusGeo, pastelMat);
+    pastelTorus.position.set(1.55, -1.05, 0.4);
+    companions.add(pastelTorus);
+
+    // 3. Subtle Floating Sky-Light Particles
+    const starCount = isMobile ? 60 : 120;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       starPos[i * 3] = (Math.random() - 0.5) * 14;
       starPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      starPos[i * 3 + 2] = (Math.random() - 0.5) * 7 - 1.5;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1.5;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
     const starMat = new THREE.PointsMaterial({
-      color: 0x86efac,
-      size: isMobile ? 0.035 : 0.042,
+      color: 0xffffff,
+      size: isMobile ? 0.035 : 0.045,
       transparent: true,
-      opacity: 0.48
+      opacity: 0.55
     });
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Cursor Parallax (normalized -1..1)
+    // Cursor Parallax & Hover Raycaster (Ch. 5, Pages 17–18)
     const pointer = { x: 0, y: 0 };
+    const mouseVec = new THREE.Vector2(10, 10);
+    const raycaster = new THREE.Raycaster();
+    const hoverables = [knot, glassCube, chromeSphere, pastelTorus];
+    let hoveredObj = null;
+
     if (!isMobile) {
       window.addEventListener('pointermove', (e) => {
         pointer.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
         pointer.y = -(e.clientY / Math.max(1, window.innerHeight)) * 2 + 1;
+        mouseVec.x = pointer.x;
+        mouseVec.y = pointer.y;
       }, { passive: true });
     }
 
-    // GSAP ScrollTrigger Scrubbed 3D Choreography across Page Sections
+    // GSAP ScrollTrigger Scrubbed 3D Choreography across Page Sections (Ch. 5, Pages 19–20)
     if (!reducedMotion && window.gsap && window.ScrollTrigger) {
       try {
         window.gsap.registerPlugin(window.ScrollTrigger);
         const tl = window.gsap.timeline({
+          defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: document.body,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 1.1
+            scrub: 1.05
           }
         });
-        tl.to(heroGroup.position, { x: isMobile ? 0 : -1.7, y: -0.25, z: -0.8, ease: 'none' }, 0)
-          .to(heroGroup.rotation, { x: Math.PI * 0.55, y: Math.PI * 1.1, ease: 'none' }, 0)
-          .to(heroGroup.position, { x: isMobile ? 0 : 1.55, y: 0.2, z: -1.4, ease: 'none' }, 0.45)
-          .to(heroGroup.rotation, { x: Math.PI * 1.15, y: Math.PI * 2.1, ease: 'none' }, 0.45)
-          .to(camera.position, { z: isMobile ? 8.4 : 7.3, ease: 'none' }, 0.35);
+        tl.to(heroGroup.position, { x: isMobile ? 0 : -1.85, y: -0.15, z: -0.7 }, 0)
+          .to(heroGroup.rotation, { x: Math.PI * 0.45, y: Math.PI * 1.05 }, 0)
+          .to(heroGroup.position, { x: isMobile ? 0 : 1.75, y: 0.25, z: -1.35 }, 0.45)
+          .to(heroGroup.rotation, { x: Math.PI * 1.1, y: Math.PI * 2.15 }, 0.45)
+          .to(camera.position, { z: isMobile ? 8.7 : 7.4 }, 0.35);
 
-        // Gently dim 3D canvas behind the dense Chat workspace so text stays razor sharp
+        // Gently recede 3D canvas behind the dense Chat Studio so text & tools stay crystal clear
         const studioEl = document.getElementById('studio');
         if (studioEl) {
           window.ScrollTrigger.create({
             trigger: studioEl,
-            start: 'top 65%',
-            end: 'bottom 35%',
+            start: 'top 68%',
+            end: 'bottom 32%',
             onEnter: () => canvas.classList.add('in-studio'),
             onLeave: () => canvas.classList.remove('in-studio'),
             onEnterBack: () => canvas.classList.add('in-studio'),
@@ -225,7 +272,6 @@
       } catch {}
     }
 
-    // Resize handler
     window.addEventListener('resize', () => {
       const w = window.innerWidth;
       const h = Math.max(1, window.innerHeight);
@@ -235,34 +281,54 @@
       renderer.setSize(w, h, false);
     });
 
-    // Reduced motion: render one crisp static frame and stop
     if (reducedMotion) {
       renderer.render(scene, camera);
       return;
     }
 
-    // Frame-rate-independent Render Loop with automatic background-tab pause
     let rafId = 0;
     let lastTime = performance.now();
+    let elapsed = 0;
 
     function animate(now) {
       rafId = requestAnimationFrame(animate);
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
+      elapsed += dt;
 
-      // Idle organic rotation on child meshes (does not conflict with ScrollTrigger on heroGroup)
+      // Smooth organic motion on individual meshes (never fighting ScrollTrigger on heroGroup)
       knot.rotation.z += dt * 0.22;
-      knot.rotation.x += dt * 0.08;
-      halo.rotation.y -= dt * 0.14;
-      halo.rotation.x += dt * 0.06;
-      orbitGroup.rotation.y += dt * 0.35;
-      orbitGroup.rotation.z += dt * 0.12;
-      stars.rotation.y += dt * 0.025;
+      knot.position.y = Math.sin(elapsed * 1.1) * 0.08;
+      glassCube.rotation.x += dt * 0.45;
+      glassCube.rotation.y += dt * 0.35;
+      wireIco.rotation.y -= dt * 0.55;
+      wireIco.rotation.x += dt * 0.25;
+      pastelTorus.rotation.x += dt * 0.5;
+      pastelTorus.rotation.z += dt * 0.3;
+      companions.rotation.y += dt * 0.18;
+      stars.rotation.y += dt * 0.02;
 
-      // Damped cursor parallax on rig
+      // Damped cursor parallax on rig + subtle camera x nudge for true parallax depth
       if (THREE.MathUtils && THREE.MathUtils.damp) {
-        rig.rotation.y = THREE.MathUtils.damp(rig.rotation.y, pointer.x * 0.38, 4, dt);
-        rig.rotation.x = THREE.MathUtils.damp(rig.rotation.x, -pointer.y * 0.22, 4, dt);
+        rig.rotation.y = THREE.MathUtils.damp(rig.rotation.y, pointer.x * 0.42, 4, dt);
+        rig.rotation.x = THREE.MathUtils.damp(rig.rotation.x, -pointer.y * 0.25, 4, dt);
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.25, 3, dt);
+      }
+
+      // Lightweight hover raycaster glow on desktop
+      if (!isMobile) {
+        raycaster.setFromCamera(mouseVec, camera);
+        const hit = raycaster.intersectObjects(hoverables, false)[0];
+        const obj = hit ? hit.object : null;
+        if (obj !== hoveredObj) {
+          if (hoveredObj && hoveredObj.material && hoveredObj.material.emissive) {
+            hoveredObj.material.emissiveIntensity = hoveredObj === knot ? 0.35 : 0.15;
+          }
+          if (obj && obj.material && obj.material.emissive) {
+            obj.material.emissiveIntensity = 0.75;
+          }
+          hoveredObj = obj;
+        }
       }
 
       renderer.render(scene, camera);

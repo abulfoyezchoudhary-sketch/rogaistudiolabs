@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
@@ -2409,6 +2409,401 @@
       box-shadow: 0 0 10px #22c55e;
     }
 
+
+    /* ==========================================================================
+       ROGAISTUDIO AI v6.0 — DESIGNED BY RUSS 2026 INTERACTIVE 3D EDITORIAL THEME
+       Cobalt-Azure Sky Hero • Glossy Tangerine 3D Accents • Ice-White Editorial
+       Chapters (01–05) • Midnight-Navy Studio Workspace • Frosted Spec Pill Bar
+       ========================================================================== */
+    :root {
+      --bg-alabaster: #f2f7ff;
+      --bg-mist: #e7f1ff;
+      --bg-deep: #0f172a;
+      --bg-card-dark: #111c2e;
+      --ink-dark: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #f8fafc;
+      --ink-light-muted: #94a3b8;
+      --sage: #1d70d8;
+      --sage-soft: rgba(29, 112, 216, 0.12);
+      --accent: #ff6b2b;
+      --accent-soft: rgba(255, 107, 43, 0.14);
+      --border-light: rgba(15, 23, 42, 0.09);
+      --border-dark: rgba(148, 163, 184, 0.18);
+      --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html, body {
+      background-color: #f2f7ff !important;
+      color: #0f172a !important;
+      background-image: none !important;
+    }
+
+    /* Top Gradient Progress Bar (Cobalt -> Sky -> Tangerine) */
+    .scroll-progress {
+      background: linear-gradient(90deg, #0b52b8 0%, #38bdf8 55%, #ff6b2b 100%) !important;
+      height: 4px !important;
+    }
+
+    /* Fixed 3D WebGL Canvas behind real HTML sections */
+    #webgl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.96;
+      transition: opacity 0.6s ease;
+    }
+    #webgl.in-studio {
+      opacity: 0.12;
+    }
+
+    /* Frosted Sky-Glass Header */
+    .site-header {
+      background: rgba(11, 82, 184, 0.28) !important;
+      backdrop-filter: blur(18px) saturate(1.4) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .site-header.scrolled {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 10px 30px rgba(15, 58, 128, 0.08);
+    }
+    .site-header .brand-lockup,
+    .site-header .nav-links a {
+      color: #ffffff !important;
+    }
+    .site-header.scrolled .brand-lockup,
+    .site-header.scrolled .nav-links a {
+      color: #0f172a !important;
+    }
+    .site-header .brand-tag {
+      font-family: var(--font-mono) !important;
+      background: rgba(255, 255, 255, 0.18) !important;
+      border: 1px solid rgba(255, 255, 255, 0.35) !important;
+      color: #ffffff !important;
+      letter-spacing: 0.12em;
+    }
+    .site-header.scrolled .brand-tag {
+      background: rgba(29, 112, 216, 0.1) !important;
+      border-color: rgba(29, 112, 216, 0.26) !important;
+      color: #1d70d8 !important;
+    }
+    .nav-links a.nav-chat-link {
+      color: #ffedd5 !important;
+      font-weight: 700 !important;
+    }
+    .site-header.scrolled .nav-links a.nav-chat-link {
+      color: #ff5a1f !important;
+    }
+    .nav-links a::after {
+      background: linear-gradient(90deg, #ff6b2b, #38bdf8) !important;
+    }
+    .site-header .credit-pill {
+      background: rgba(255, 255, 255, 0.16) !important;
+      border: 1px solid rgba(255, 255, 255, 0.35) !important;
+      color: #ffffff !important;
+    }
+    .site-header.scrolled .credit-pill {
+      background: rgba(15, 23, 42, 0.05) !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      color: #0f172a !important;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b2b 0%, #ff4d00 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      font-weight: 700 !important;
+      box-shadow: 0 10px 26px rgba(255, 90, 31, 0.32) !important;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 14px 34px rgba(255, 90, 31, 0.44) !important;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      color: #ffffff !important;
+      backdrop-filter: blur(10px);
+    }
+    .story-section .btn-secondary,
+    .models-section .btn-secondary,
+    .workflow-section .btn-secondary,
+    .faq-section .btn-secondary {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.15) !important;
+      color: #0f172a !important;
+    }
+
+    /* ===== HERO: Radiant Cobalt-Azure Sky + Orbital Ring + Frosted Spec Pill Bar ===== */
+    .hero {
+      min-height: 100vh !important;
+      background:
+        radial-gradient(ellipse 72% 48% at 75% 78%, rgba(255, 255, 255, 0.45), transparent 65%),
+        radial-gradient(ellipse 65% 42% at 22% 84%, rgba(186, 230, 253, 0.55), transparent 65%),
+        linear-gradient(180deg, #0a4eb5 0%, #196cd6 44%, #4f9ef2 78%, #eaf4ff 100%) !important;
+      color: #ffffff !important;
+      padding-top: 112px !important;
+      padding-bottom: 52px !important;
+      position: relative;
+      overflow: hidden;
+    }
+    #heroCanvas {
+      display: none !important; /* Replaced by full-viewport Three.js #webgl */
+    }
+    .hero-orb-1 {
+      background: radial-gradient(circle, rgba(255, 107, 43, 0.34), rgba(255, 107, 43, 0.04) 65%, transparent) !important;
+    }
+    .hero-orb-2 {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.38), rgba(186, 230, 253, 0.06) 65%, transparent) !important;
+    }
+    /* Signature Thin White Orbital Ring + Cursor Pointer from PDF Cover */
+    .hero-orbital-ring {
+      position: absolute;
+      top: 11%;
+      right: -6%;
+      width: min(560px, 68vw);
+      height: min(560px, 68vw);
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
+      pointer-events: none;
+      z-index: 1;
+      animation: orbitSlowSpin 48s linear infinite;
+    }
+    .hero-orbital-cursor {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-12deg);
+      filter: drop-shadow(0 6px 12px rgba(10, 40, 100, 0.35));
+    }
+    @keyframes orbitSlowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hero .eyebrow {
+      font-family: var(--font-mono) !important;
+      font-size: 0.76rem !important;
+      letter-spacing: 0.2em !important;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92) !important;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.04em !important;
+      line-height: 0.98 !important;
+      text-shadow: 0 12px 34px rgba(10, 48, 120, 0.24);
+    }
+    .hero-title .serif-italic {
+      font-family: var(--font-serif) !important;
+      font-style: italic !important;
+      font-weight: 400 !important;
+      letter-spacing: -0.01em !important;
+      color: #ffffff !important;
+    }
+    .hero-sub {
+      color: rgba(255, 255, 255, 0.92) !important;
+      font-size: 1.04rem !important;
+      max-width: 520px;
+      text-shadow: 0 2px 12px rgba(10, 48, 120, 0.22);
+    }
+    .hero-visual-card {
+      background: rgba(255, 255, 255, 0.16) !important;
+      backdrop-filter: blur(18px) saturate(1.35) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+      box-shadow: 0 24px 60px rgba(11, 56, 134, 0.24) !important;
+      color: #ffffff !important;
+    }
+    .hero-visual-meta {
+      color: rgba(255, 255, 255, 0.94) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+    }
+    .badge-3d-live {
+      font-family: var(--font-mono) !important;
+      background: rgba(15, 23, 42, 0.65) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      color: #ffedd5 !important;
+    }
+    .badge-3d-dot {
+      background: #ff6b2b !important;
+      box-shadow: 0 0 10px #ff6b2b !important;
+    }
+    /* Bottom Frosted White Specification Pill Bar (directly from PDF Cover!) */
+    .hero-spec-bar {
+      margin-top: 46px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 999px;
+      padding: 13px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #0f172a;
+      box-shadow: 0 14px 36px rgba(11, 64, 150, 0.16);
+      position: relative;
+      z-index: 2;
+    }
+    .hero-spec-bar span.spec-accent {
+      color: #ff5a1f;
+    }
+
+    /* ===== MARQUEE: Crisp Midnight Navy Strip ===== */
+    .marquee-wrap {
+      background: #0f172a !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    .marquee-item {
+      font-family: var(--font-mono) !important;
+      color: #f8fafc !important;
+      letter-spacing: 0.14em !important;
+    }
+    .marquee-dot {
+      color: #ff6b2b !important;
+    }
+
+    /* ===== EDITORIAL CHAPTER SECTIONS (01 Story, 02 Models, 03 Workflow, 05 FAQ) ===== */
+    .story-section,
+    .models-section,
+    .workflow-section,
+    .testimonials-section,
+    .faq-section {
+      background: linear-gradient(180deg, rgba(242, 247, 255, 0.92), rgba(235, 244, 255, 0.94)) !important;
+      color: #0f172a !important;
+      border-top: 1px solid rgba(29, 112, 216, 0.08);
+    }
+    .story-section .eyebrow,
+    .models-section .eyebrow,
+    .workflow-section .eyebrow,
+    .testimonials-section .eyebrow,
+    .faq-section .eyebrow {
+      font-family: var(--font-mono) !important;
+      color: #ff5a1f !important;
+      letter-spacing: 0.18em !important;
+      font-weight: 600 !important;
+    }
+    .chapter-num-outline {
+      font-family: var(--font-sans);
+      font-size: clamp(3.4rem, 7vw, 5.4rem);
+      font-weight: 800;
+      line-height: 0.9;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(29, 112, 216, 0.35);
+      margin-bottom: 8px;
+      user-select: none;
+    }
+    .story-paragraph,
+    .section-title,
+    .models-section h2,
+    .workflow-section h2,
+    .testimonials-section h2,
+    .faq-section h2 {
+      color: #0f172a !important;
+    }
+    .section-sub,
+    .counter-label,
+    .faq-answer,
+    .model-showcase-card p,
+    .stack-card p,
+    .quote-card p {
+      color: #475569 !important;
+    }
+    .counter-val {
+      color: #1d70d8 !important;
+      font-weight: 800 !important;
+    }
+    /* Crisp Pure-White Elevated Cards with Signature Left Callout Stripe (Page 19 style!) */
+    .model-showcase-card,
+    .stack-card,
+    .quote-card,
+    .faq-item {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      color: #0f172a !important;
+      box-shadow: 0 12px 32px rgba(15, 58, 128, 0.07) !important;
+    }
+    .stack-card {
+      border-left: 4px solid #1d70d8 !important;
+    }
+    .quote-card {
+      border-left: 4px solid #16a34a !important;
+    }
+    .model-showcase-card:hover,
+    .quote-card:hover,
+    .stack-card:hover {
+      border-color: rgba(255, 107, 43, 0.5) !important;
+      box-shadow: 0 18px 42px rgba(15, 58, 128, 0.13) !important;
+      transform: translateY(-3px);
+    }
+    .model-showcase-card h3,
+    .stack-card h3,
+    .quote-author,
+    .faq-question {
+      color: #0f172a !important;
+    }
+    .story-card-panel,
+    .story-stat-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      border-left: 4px solid #ff6b2b !important;
+      color: #0f172a !important;
+      box-shadow: 0 14px 36px rgba(15, 58, 128, 0.08) !important;
+    }
+
+    /* ===== STUDIO WORKSPACE (#studio): Midnight Navy Panel (Page 19 Code-Card Aesthetic!) ===== */
+    .studio-section {
+      background: linear-gradient(180deg, #0b1324 0%, #0f172a 50%, #0b1324 100%) !important;
+      color: #f8fafc !important;
+      border-top: 4px solid #ff6b2b;
+      border-bottom: 4px solid #1d70d8;
+    }
+    .studio-section .eyebrow {
+      font-family: var(--font-mono) !important;
+      color: #38bdf8 !important;
+    }
+    .studio-section h2,
+    .studio-section .section-title {
+      color: #ffffff !important;
+    }
+    .studio-section .section-sub {
+      color: #94a3b8 !important;
+    }
+    .studio-shell,
+    .chat-workspace-shell {
+      background: #111c2e !important;
+      border: 1px solid rgba(148, 163, 184, 0.2) !important;
+      box-shadow: 0 28px 70px rgba(2, 6, 23, 0.55) !important;
+    }
+
+    /* ===== FOOTER: Crisp Midnight Navy Editorial Back-Cover ===== */
+    footer, .site-footer {
+      background: #0f172a !important;
+      color: #cbd5e1 !important;
+      border-top: 1px solid rgba(148, 163, 184, 0.18) !important;
+    }
+    footer a, .site-footer a {
+      color: #93c5fd !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2469,10 +2864,10 @@
 
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow">Open-Source AI Studio</div>
+        <div class="eyebrow">ROGAISTUDIO · 3D AI EDITION · 2026</div>
         <h1 class="hero-title" data-split="chars">
-          Quiet craft.<br />
-          <span class="serif-italic">Living</span> motion.
+          Build AI worlds<br />
+          <span class="serif-italic">that actually feel alive.</span>
         </h1>
         <p class="hero-sub">
           Rogaistudio brings the strongest open-source video and image models into one calm workspace. Pick a model, write your prompt, and create with 200 free starter credits.
@@ -2528,7 +2923,8 @@
   <section id="story" class="story-section" data-bg="#f5f3ee">
     <div class="container story-grid">
       <div>
-        <div class="eyebrow">Why Rogaistudio</div>
+        <div class="chapter-num-outline" aria-hidden="true">01</div>
+        <div class="eyebrow">CHAPTER 01 · WHY ROGAISTUDIO</div>
         <p id="storyParagraph" class="story-paragraph">
           Open-source AI moves fast, yet most tools feel cluttered and loud. rivalogaistudio gathers the best video and image models into one serene space. Sign in with Gmail, start with 200 free credits, and switch models in a single click.
         </p>
@@ -3179,11 +3575,11 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="/task-engine.js?v=5.0" defer></script>
-  <script src="/chat.js?v=5.0" defer></script>
+  <script src="/task-engine.js?v=6.0" defer></script>
+  <script src="/chat.js?v=6.0" defer></script>
   <script src="/rog-video-engine.js" defer></script>
-  <script src="/scene3d.js?v=5.0" defer></script>
-  <script src="/app.js?v=5.0" defer></script>
+  <script src="/scene3d.js?v=6.0" defer></script>
+  <script src="/app.js?v=6.0" defer></script>
 
   <!-- Live Voice Call Overlay (ChatGPT Voice / Gemini Live Experience) -->
   <div id="liveVoiceOverlay" class="live-voice-overlay" data-state="listening" role="dialog" aria-modal="true" aria-label="Rogaistudio Live Voice Call">

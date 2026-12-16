@@ -623,8 +623,18 @@ test('v5.0 Interactive 3D WebGL scene & loudspeaker-safe Live Voice are properly
   const chatJs = fs.readFileSync('chat.js', 'utf8');
   assert.ok(html.includes('<canvas id="webgl"'), 'Fixed 3D WebGL canvas present');
   assert.ok(html.includes('three@0.169.0/build/three.min.js'), 'Three.js loaded from CSP-allowed jsDelivr');
-  assert.ok(html.includes('/scene3d.js?v=5.0'), 'scene3d.js loaded');
+  assert.ok(html.includes('/scene3d.js?v=6.0'), 'scene3d.js loaded');
   assert.ok(s3d.includes('ACESFilmicToneMapping') && s3d.includes('PMREMGenerator') && s3d.includes('MathUtils.damp'));
   assert.ok(chatJs.includes('autoBargeIn: false'), 'Loudspeaker-safe default prevents self-interruption');
   assert.ok(chatJs.includes('400); // 400ms echo-tail cooldown'), 'Post-TTS echo cooldown active');
+});
+
+test('v6.0 Designed-by-Russ 2026 3D Editorial Website theme, orbital hero, spec bar, and 4 Chapter-01 3D sculptures are wired', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const s3d = fs.readFileSync('scene3d.js', 'utf8');
+  assert.ok(html.includes('hero-orbital-ring'), 'Signature orbital ring present in hero');
+  assert.ok(html.includes('hero-spec-bar'), 'Bottom frosted white spec pill bar present');
+  assert.ok(html.includes('Instrument+Serif') && html.includes('JetBrains+Mono'), 'Editorial serif + mono fonts loaded');
+  assert.ok(s3d.includes('0xff6b2b') && s3d.includes('IcosahedronGeometry') && s3d.includes('Raycaster'), 'Glossy tangerine knot, Chapter-01 sculptures, and hover raycaster active');
 });
