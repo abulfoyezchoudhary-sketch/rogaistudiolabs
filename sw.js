@@ -1,5 +1,5 @@
-const CACHE_NAME = 'rogaistudio-ai-shell-v6.0';
-const SHELL_ASSETS = ['/', '/index.html', '/app.js?v=6.0', '/chat.js?v=6.0', '/task-engine.js?v=6.0', '/scene3d.js?v=6.0', '/rog-video-engine.js', '/manifest.json', '/logo.png', '/icon-192.png'];
+const CACHE_NAME = 'rogaistudio-ai-shell-v7.1';
+const SHELL_ASSETS = ['/', '/index.html', '/app.js?v=7.0', '/chat.js?v=7.0', '/task-engine.js?v=7.0', '/scene3d.js?v=7.0', '/rog-video-engine.js', '/manifest.json', '/logo.png', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_ASSETS)).catch(() => {}));

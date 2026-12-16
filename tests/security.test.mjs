@@ -623,7 +623,7 @@ test('v5.0 Interactive 3D WebGL scene & loudspeaker-safe Live Voice are properly
   const chatJs = fs.readFileSync('chat.js', 'utf8');
   assert.ok(html.includes('<canvas id="webgl"'), 'Fixed 3D WebGL canvas present');
   assert.ok(html.includes('three@0.169.0/build/three.min.js'), 'Three.js loaded from CSP-allowed jsDelivr');
-  assert.ok(html.includes('/scene3d.js?v=6.0'), 'scene3d.js loaded');
+  assert.ok(html.includes('/scene3d.js?v=7.1'), 'scene3d.js loaded');
   assert.ok(s3d.includes('ACESFilmicToneMapping') && s3d.includes('PMREMGenerator') && s3d.includes('MathUtils.damp'));
   assert.ok(chatJs.includes('autoBargeIn: false'), 'Loudspeaker-safe default prevents self-interruption');
   assert.ok(chatJs.includes('400); // 400ms echo-tail cooldown'), 'Post-TTS echo cooldown active');
@@ -637,4 +637,20 @@ test('v6.0 Designed-by-Russ 2026 3D Editorial Website theme, orbital hero, spec 
   assert.ok(html.includes('hero-spec-bar'), 'Bottom frosted white spec pill bar present');
   assert.ok(html.includes('Instrument+Serif') && html.includes('JetBrains+Mono'), 'Editorial serif + mono fonts loaded');
   assert.ok(s3d.includes('0xff6b2b') && s3d.includes('IcosahedronGeometry') && s3d.includes('Raycaster'), 'Glossy tangerine knot, Chapter-01 sculptures, and hover raycaster active');
+});
+
+test('v7.0 From-Scratch Designed-by-Russ website includes 3D Loader, Live Material/Shape Configurator, and Fake Blob Shadow', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const s3d = fs.readFileSync('scene3d.js', 'utf8');
+  assert.ok(html.includes('id="rogLoader"') && html.includes('data-3d-mat="chrome"') && html.includes('data-3d-shape="cube"'));
+  assert.ok(s3d.includes('createFakeBlobShadow') && s3d.includes('window.ROG3D'));
+});
+
+test('v7.1 Full 45-Page PDF coverage: Drag-to-Spin stage, Lighting switcher, GLB Box3 auto-fit, Perf HUD, IntersectionObserver, and .no-webgl poster', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const s3d = fs.readFileSync('scene3d.js', 'utf8');
+  assert.ok(html.includes('id="hero3dDragZone"') && html.includes('id="heroGlbInput"') && html.includes('webgl-poster-fallback'));
+  assert.ok(s3d.includes('IntersectionObserver') && s3d.includes('Box3') && s3d.includes('renderer.info.render.calls'));
 });
