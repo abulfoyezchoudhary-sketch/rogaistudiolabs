@@ -622,7 +622,7 @@ test('v5.0 Interactive 3D WebGL scene & loudspeaker-safe Live Voice are properly
   const s3d = fs.readFileSync('scene3d.js', 'utf8');
   const chatJs = fs.readFileSync('chat.js', 'utf8');
   assert.ok(html.includes('<canvas id="webgl"'), 'Fixed 3D WebGL canvas present');
-  assert.ok(html.includes('<script type="module" src="/scene3d.js?v=8.0"></script>'), 'ES-module scene3d.js v8.0 loaded');
+  assert.ok(html.includes('<script type="module" src="/scene3d.js?v=8.1"></script>'), 'ES-module scene3d.js v8.0 loaded');
   assert.ok(!html.includes('three@0.169.0/build/three.min.js'), 'Broken 404 three.min.js CDN URL removed');
   assert.ok(fs.existsSync('vendor/three.module.min.js') && fs.existsSync('vendor/RoomEnvironment.js'), 'Self-hosted Three.js r169 ES modules exist');
   assert.ok(s3d.includes('ACESFilmicToneMapping') && s3d.includes('PMREMGenerator') && s3d.includes('THREE.MathUtils'));

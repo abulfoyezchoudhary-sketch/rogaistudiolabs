@@ -17,10 +17,23 @@
      prefers-reduced-motion, hasWebGL() fallback, portrait mobile reframing.
    ========================================================================== */
 
-import * as THREE from './vendor/three.module.min.js';
-import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { DRACOLoader } from './vendor/DRACOLoader.js';
+let THREE = null;
+let RoomEnvironmentCls = null;
+
+async function loadThreeCore() {
+  try {
+    THREE = await import('./vendor/three.module.min.js');
+  } catch {
+    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js');
+  }
+  try {
+    const mod = await import('./vendor/RoomEnvironment.js');
+    RoomEnvironmentCls = mod.RoomEnvironment;
+  } catch {
+    RoomEnvironmentCls = null;
+  }
+  return THREE;
+}
 
 function hasWebGL() {
   try {
@@ -64,8 +77,8 @@ function createFakeBlobShadow() {
 
 function buildSkyStudioEnvironment(renderer, mood) {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  if (mood === 'studio') {
-    const rt = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  if (mood === 'studio' && RoomEnvironmentCls) {
+    const rt = pmrem.fromScene(new RoomEnvironmentCls(), 0.04);
     pmrem.dispose();
     return rt.texture;
   }
@@ -154,9 +167,18 @@ function createGeometryPreset(name, isMobile) {
   }
 }
 
-function init3DScene() {
+async function init3DScene() {
   const bar = document.getElementById('rogLoaderBar');
-  if (bar) bar.style.width = '40%';
+  if (bar) bar.style.width = '35%';
+  try {
+    await loadThreeCore();
+  } catch {
+    document.documentElement.classList.add('no-webgl');
+    document.body.classList.add('no-webgl');
+    finishLoader();
+    return;
+  }
+  if (bar) bar.style.width = '55%';
 
   const canvas = document.getElementById('webgl');
   if (!canvas || !hasWebGL()) {
@@ -447,14 +469,24 @@ function init3DScene() {
   // Real .glb Loader with DRACOLoader + Box3 Auto-Center & Auto-Scale (Ch. 06 p. 24 verbatim!)
   const glbInput = document.getElementById('heroGlbInput');
   if (glbInput) {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.setDRACOLoader(draco);
-
-    glbInput.addEventListener('change', (e) => {
+    let gltfLoader = null;
+    glbInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (!gltfLoader) {
+        try {
+          const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
+            import('./vendor/GLTFLoader.js'),
+            import('./vendor/DRACOLoader.js'),
+          ]);
+          const draco = new DRACOLoader();
+          draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+          gltfLoader = new GLTFLoader();
+          gltfLoader.setDRACOLoader(draco);
+        } catch {
+          return;
+        }
+      }
       const url = URL.createObjectURL(file);
       gltfLoader.load(
         url,

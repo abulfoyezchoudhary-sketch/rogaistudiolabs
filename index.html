@@ -86,7 +86,9 @@ body {
 }
 
 /* Smooth 3D Loading Curtain (PDF Ch. 06 p. 24 & Ch. 12 p. 37) */
+@keyframes loaderFailsafe { 0%, 92% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; pointer-events: none; } }
 .loader {
+  animation: loaderFailsafe 3.5s ease forwards;
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -3186,10 +3188,10 @@ body {
 
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="/task-engine.js?v=8.0" defer></script>
-  <script src="/chat.js?v=8.0" defer></script>
+  <script src="/task-engine.js?v=8.1" defer></script>
+  <script src="/chat.js?v=8.1" defer></script>
   <script src="/rog-video-engine.js" defer></script>
-  <script type="module" src="/scene3d.js?v=8.0"></script>
-  <script src="/app.js?v=8.0" defer></script>
+  <script type="module" src="/scene3d.js?v=8.1"></script>
+  <script src="/app.js?v=8.1" defer></script>
 </body>
 </html>
