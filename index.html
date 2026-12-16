@@ -18,6 +18,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js" defer></script>
   <style>
     :root {
       --bg-alabaster: #0f1a1c;
@@ -2359,9 +2360,59 @@
       box-shadow: 0 14px 36px rgba(16, 185, 129, 0.14);
     }
 
+
+    /* ===== Interactive 3D WebGL Layer (v5.0 — Designed by Russ 6-Part Architecture) ===== */
+    #webgl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.92;
+      transition: opacity 0.65s ease;
+    }
+    #webgl.in-studio {
+      opacity: 0.22;
+    }
+    .no-webgl #webgl {
+      display: none !important;
+    }
+    section, .marquee-wrap, footer {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-visual-card {
+      background: linear-gradient(150deg, rgba(16, 30, 32, 0.72), rgba(10, 20, 22, 0.56)) !important;
+      backdrop-filter: blur(18px) saturate(1.25);
+      border: 1px solid rgba(127, 179, 168, 0.28) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .badge-3d-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      margin-bottom: 10px;
+    }
+    .badge-3d-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
   </style>
 </head>
 <body>
+  <canvas id="webgl" aria-hidden="true"></canvas>
   <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
   <div class="grain-overlay" aria-hidden="true"></div>
   <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
@@ -2689,8 +2740,8 @@
               <div id="chatConvList" class="chat-conv-list"></div>
 
               <div class="chat-apk-card">
-                <strong style="color:var(--chat-text);">Android App (ROGai v4.2.0)</strong>
-                <span id="apkMetaLine" title="SHA-256: ea5169c4c5657f22fffcc9c2f1ef7407edb1631fb0550767acab8aaf4d48b624">v4.2.0 • 136.8 KB • SHA-256: ea5169c4c5657f22…</span>
+                <strong style="color:var(--chat-text);">Android App (ROGai v5.0.0)</strong>
+                <span id="apkMetaLine" title="SHA-256: 601b25324a606943">v5.0.0 • 141 KB • SHA-256: 601b25324a606943…</span>
                 <a href="/ROGai.apk" download="ROGai.apk" class="chat-apk-link">📱 Download ROGai.apk</a>
               </div>
               <div id="chatSidebarProfile" class="chat-sb-profile"></div>
@@ -3128,10 +3179,11 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="/task-engine.js?v=4.2" defer></script>
-  <script src="/chat.js?v=4.2" defer></script>
+  <script src="/task-engine.js?v=5.0" defer></script>
+  <script src="/chat.js?v=5.0" defer></script>
   <script src="/rog-video-engine.js" defer></script>
-  <script src="/app.js?v=4.2" defer></script>
+  <script src="/scene3d.js?v=5.0" defer></script>
+  <script src="/app.js?v=5.0" defer></script>
 
   <!-- Live Voice Call Overlay (ChatGPT Voice / Gemini Live Experience) -->
   <div id="liveVoiceOverlay" class="live-voice-overlay" data-state="listening" role="dialog" aria-modal="true" aria-label="Rogaistudio Live Voice Call">
@@ -3153,7 +3205,7 @@
     </div>
 
     <div class="live-center-stage">
-      <div class="live-orb-wrap" id="liveOrbWrap" title="Just speak anytime to interrupt automatically">
+      <div class="live-orb-wrap" id="liveOrbWrap" title="Tap orb (or press Space) anytime to interrupt the assistant">
         <div class="live-orb-ring ring-2" id="liveOrbRing2"></div>
         <div class="live-orb-ring" id="liveOrbRing1"></div>
         <div class="live-orb-core" id="liveOrbCore"></div>
@@ -3167,6 +3219,7 @@
 
     <div class="live-controls">
       <button id="liveMuteBtn" type="button" class="live-ctrl-btn">🎙️ Mute</button>
+      <button id="liveAutoBargeBtn" type="button" class="live-ctrl-btn" title="Enable only when wearing headphones so speaker audio does not interrupt the assistant">🎧 Auto-Interrupt: OFF</button>
       <button id="liveEndCallBtn" type="button" class="live-ctrl-btn end-call">📞 End Live</button>
     </div>
   </div>

@@ -574,3 +574,57 @@ test('30. Cross-Chat Memory API, Migration 0004, and chat auto-memory extraction
   assert.ok(seenPrompt.includes('User is Shaan from Assam'));
   assert.ok(data.savedMemories.length >= 1);
 });
+
+test('v5.0 Task Engine auto-detects standard ```html and split HTML+CSS+JS playable games', async () => {
+  const fs = await import('node:fs');
+  const vm = await import('node:vm');
+  const sandbox = { window: {}, globalThis: {}, TextEncoder, TextDecoder };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(fs.readFileSync('task-engine.js', 'utf8'), sandbox);
+  const eng = sandbox.ROGTaskEngine;
+
+  const singleHtml = 'Here is your Snake game:\n```html\n<!DOCTYPE html><html><body><canvas id="g"></canvas><script>requestAnimationFrame(()=>{});</script></body></html>\n```';
+  const a1 = eng.parseTaskArtifacts(singleHtml);
+  assert.equal(a1.length, 1);
+  assert.equal(a1[0].kind, 'html');
+  assert.ok(a1[0].content.includes('<canvas'));
+
+  const splitGame = '```html\n<canvas id="c"></canvas>\n```\n```css\nbody{background:#000}\n```\n```js\nconsole.log("score");\n```';
+  const a2 = eng.parseTaskArtifacts(splitGame);
+  assert.equal(a2.length, 1);
+  assert.equal(a2[0].kind, 'html');
+  assert.ok(a2[0].content.includes('background:#000'));
+  assert.ok(a2[0].content.includes('console.log("score")'));
+});
+
+test('v5.0 Image generation intent supports English + Hinglish + Hindi and skips game/code prompts', async () => {
+  const { detectImageGenerationIntent } = await import('../functions/api/chat.js');
+  assert.equal(detectImageGenerationIntent('generate a cyberpunk neon tiger wallpaper'), true);
+  assert.equal(detectImageGenerationIntent('ek cyberpunk lion ki photo banao'), true);
+  assert.equal(detectImageGenerationIntent('एक सुंदर पहाड़ की तस्वीर बनाओ'), true);
+  assert.equal(detectImageGenerationIntent('make a playable snake game in html'), false);
+  assert.equal(detectImageGenerationIntent('write svg code for a circle'), false);
+});
+
+test('v5.0 Vision OCR prioritizes Gemma-4-26B with high detail & 1800 tokens', async () => {
+  const fs = await import('node:fs');
+  const routerSrc = fs.readFileSync('functions/_lib/ai-router.js', 'utf8');
+  const gemmaIdx = routerSrc.indexOf("'@cf/google/gemma-4-26b-a4b-it'");
+  const llamaIdx = routerSrc.indexOf("'@cf/meta/llama-3.2-11b-vision-instruct'");
+  assert.ok(gemmaIdx > 0 && llamaIdx > 0 && gemmaIdx < llamaIdx, 'Gemma 4 Vision should be primary before Llama Vision');
+  assert.ok(routerSrc.includes('max_tokens: 1800'));
+});
+
+test('v5.0 Interactive 3D WebGL scene & loudspeaker-safe Live Voice are properly wired', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const s3d = fs.readFileSync('scene3d.js', 'utf8');
+  const chatJs = fs.readFileSync('chat.js', 'utf8');
+  assert.ok(html.includes('<canvas id="webgl"'), 'Fixed 3D WebGL canvas present');
+  assert.ok(html.includes('three@0.169.0/build/three.min.js'), 'Three.js loaded from CSP-allowed jsDelivr');
+  assert.ok(html.includes('/scene3d.js?v=5.0'), 'scene3d.js loaded');
+  assert.ok(s3d.includes('ACESFilmicToneMapping') && s3d.includes('PMREMGenerator') && s3d.includes('MathUtils.damp'));
+  assert.ok(chatJs.includes('autoBargeIn: false'), 'Loudspeaker-safe default prevents self-interruption');
+  assert.ok(chatJs.includes('400); // 400ms echo-tail cooldown'), 'Post-TTS echo cooldown active');
+});

@@ -286,12 +286,32 @@
     return [{ filename: fname, extractedText: txt.slice(0, 12000), status: txt ? 'ready' : 'unreadable' }];
   }
 
-  // ---- Parse Task Artifacts from AI Markdown ----
+  // ---- Parse Task Artifacts from AI Markdown (including auto-playable HTML & split HTML+CSS+JS games!) ----
+  function bundleSplitHtmlCssJs(htmlPart, cssParts, jsParts) {
+    let doc = String(htmlPart || '').trim();
+    const css = (cssParts || []).filter(Boolean).join('\n');
+    const js = (jsParts || []).filter(Boolean).join('\n');
+    if (!/<html[\s>]|<!doctype/i.test(doc)) {
+      doc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ROGai Playable App</title><style>body{margin:0;background:#0b1215;color:#eef5f2;font-family:system-ui,sans-serif;}${css}</style></head><body>${doc}<script>${js}<\/script></body></html>`;
+      return doc;
+    }
+    if (css && !doc.includes(css.slice(0, 40))) {
+      if (/<\/head>/i.test(doc)) doc = doc.replace(/<\/head>/i, `<style>${css}</style></head>`);
+      else doc = `<style>${css}</style>` + doc;
+    }
+    if (js && !doc.includes(js.slice(0, 40))) {
+      if (/<\/body>/i.test(doc)) doc = doc.replace(/<\/body>/i, `<script>${js}<\/script></body>`);
+      else doc = doc + `<script>${js}<\/script>`;
+    }
+    return doc;
+  }
+
   function parseTaskArtifacts(mdText) {
+    const raw = String(mdText || '');
     const artifacts = [];
     const re = /```task-(html|video|svg|docx|csv|md|zip)(?::([^\n`]+))?\n([\s\S]*?)```/gi;
     let m;
-    while ((m = re.exec(String(mdText || ''))) !== null) {
+    while ((m = re.exec(raw)) !== null) {
       const kind = m[1].toLowerCase();
       const defaultNames = {
         html: 'rogai-app.html', video: 'rogai-video.webm', svg: 'rogai-graphic.svg',
@@ -300,10 +320,81 @@
       const filename = (m[2] || defaultNames[kind] || 'deliverable.txt').trim().replace(/[^a-zA-Z0-9._-]/g, '_');
       artifacts.push({ kind, filename, content: m[3].trim() });
     }
+
+    // Fallback: if AI wrote standard ```html (or split ```html + ```css + ```js) for a game or app, make it PLAYABLE automatically!
+    const hasHtmlArt = artifacts.some((a) => a.kind === 'html');
+    if (!hasHtmlArt) {
+      const genericRe = /```(html|htm|css|js|javascript)(?:[: \t]+([^\n`]+))?\n([\s\S]*?)```/gi;
+      const htmlBlocks = [];
+      const cssBlocks = [];
+      const jsBlocks = [];
+      let gm;
+      while ((gm = genericRe.exec(raw)) !== null) {
+        const lang = gm[1].toLowerCase();
+        const code = gm[3].trim();
+        if (!code) continue;
+        if (lang === 'html' || lang === 'htm') htmlBlocks.push({ name: gm[2] || '', code });
+        else if (lang === 'css') cssBlocks.push(code);
+        else if (lang === 'js' || lang === 'javascript') jsBlocks.push(code);
+      }
+
+      if (htmlBlocks.length) {
+        const primary = htmlBlocks[0];
+        const looksRunnable = /<!doctype|<html|<canvas|<script|<body|<button|<input/i.test(primary.code) || jsBlocks.length > 0;
+        if (looksRunnable) {
+          const combined = (cssBlocks.length || jsBlocks.length)
+            ? bundleSplitHtmlCssJs(primary.code, cssBlocks, jsBlocks)
+            : primary.code;
+          const isGame = /canvas|requestAnimationFrame|keydown|score|gameover|game over|snake|pong|flappy|racing|player/i.test(combined);
+          artifacts.push({
+            kind: 'html',
+            filename: (primary.name || (isGame ? 'rogai-game.html' : 'rogai-app.html')).trim().replace(/[^a-zA-Z0-9._-]/g, '_'),
+            content: combined
+          });
+        }
+      }
+    }
+
     return artifacts;
   }
 
-  // ---- Render Interactive Task Cards (Live HTML Preview, Code-Generated Video Studio, SVG/PNG, DOCX, ZIP) ----
+  function openFullscreenHtmlRunner(htmlContent, title) {
+    let modal = document.getElementById('rogTaskFullscreenModal');
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'rogTaskFullscreenModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(4,9,10,0.94);backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:12px;gap:10px;';
+    modal.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:12px;background:rgba(16,28,26,0.92);border:1px solid rgba(34,197,94,0.35);">
+        <span style="font-weight:700;font-size:0.9rem;color:#86efac;">🎮 Playing Live: ${String(title || 'rogai-game.html').replace(/</g, '&lt;')}</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="rogFsRestartBtn" class="task-art-btn">↻ Restart</button>
+          <button type="button" id="rogFsCloseBtn" class="task-art-btn primary">✕ Close Fullscreen</button>
+        </div>
+      </div>
+      <iframe id="rogFsIframe" sandbox="allow-scripts allow-forms allow-pointer-lock" style="flex:1;width:100%;border:1px solid rgba(34,197,94,0.28);border-radius:14px;background:#0b1215;"></iframe>
+    `;
+    document.body.appendChild(modal);
+    const fsFrame = document.getElementById('rogFsIframe');
+    if (fsFrame) {
+      fsFrame.srcdoc = htmlContent;
+      setTimeout(() => { try { fsFrame.contentWindow && fsFrame.contentWindow.focus(); } catch {} }, 120);
+    }
+    const closeBtn = document.getElementById('rogFsCloseBtn');
+    const restartBtn = document.getElementById('rogFsRestartBtn');
+    if (closeBtn) closeBtn.addEventListener('click', () => modal.remove());
+    if (restartBtn && fsFrame) {
+      restartBtn.addEventListener('click', () => {
+        fsFrame.srcdoc = '';
+        setTimeout(() => {
+          fsFrame.srcdoc = htmlContent;
+          try { fsFrame.contentWindow && fsFrame.contentWindow.focus(); } catch {}
+        }, 40);
+      });
+    }
+  }
+
+  // ---- Render Interactive Task Cards (Live Playable Games/Apps, Code-Generated Video Studio, SVG/PNG, DOCX, ZIP) ----
   function renderTaskArtifactsInto(containerEl, mdText) {
     const artifacts = parseTaskArtifacts(mdText);
     if (!artifacts.length || !containerEl) return;
@@ -311,12 +402,13 @@
     const wrap = document.createElement('div');
     wrap.className = 'task-artifacts-stack';
 
-    artifacts.forEach((art, idx) => {
+    artifacts.forEach((art) => {
       const card = document.createElement('div');
       card.className = 'task-artifact-card';
 
+      const isGameHtml = art.kind === 'html' && /canvas|requestAnimationFrame|keydown|score|snake|pong|flappy|racing|game/i.test(art.content);
       const labels = {
-        html: '🌐 Live Web App',
+        html: isGameHtml ? '🎮 Playable Game / App' : '🌐 Live Web App',
         video: '🎬 Code-Generated Video',
         svg: '🎨 Code-Generated Graphic',
         docx: '📄 Word Document (.docx)',
@@ -336,18 +428,38 @@
       if (art.kind === 'html') {
         const iframe = document.createElement('iframe');
         iframe.className = 'task-html-preview';
-        iframe.setAttribute('sandbox', 'allow-scripts allow-forms');
+        iframe.style.height = isGameHtml ? '460px' : '380px';
+        iframe.style.background = '#0b1215';
+        iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock');
         iframe.srcdoc = art.content;
+        iframe.addEventListener('click', () => {
+          try { iframe.contentWindow && iframe.contentWindow.focus(); } catch {}
+        });
         card.appendChild(iframe);
+
+        const restartBtn = document.createElement('button');
+        restartBtn.type = 'button';
+        restartBtn.className = 'task-art-btn';
+        restartBtn.textContent = '↻ Restart';
+        restartBtn.addEventListener('click', () => {
+          iframe.srcdoc = '';
+          setTimeout(() => { iframe.srcdoc = art.content; }, 35);
+        });
+
+        const fsBtn = document.createElement('button');
+        fsBtn.type = 'button';
+        fsBtn.className = 'task-art-btn primary';
+        fsBtn.textContent = isGameHtml ? '⛶ Play Fullscreen' : '⛶ Fullscreen';
+        fsBtn.addEventListener('click', () => openFullscreenHtmlRunner(art.content, art.filename));
 
         const dlBtn = document.createElement('button');
         dlBtn.type = 'button';
-        dlBtn.className = 'task-art-btn primary';
+        dlBtn.className = 'task-art-btn';
         dlBtn.textContent = '⬇ Download HTML';
         dlBtn.addEventListener('click', () => {
           downloadBlob(new Blob([art.content], { type: 'text/html;charset=utf-8' }), art.filename.endsWith('.html') ? art.filename : art.filename + '.html');
         });
-        actions.appendChild(dlBtn);
+        actions.append(restartBtn, fsBtn, dlBtn);
       } else if (art.kind === 'video') {
         const canvas = document.createElement('canvas');
         canvas.width = 1280;
@@ -513,6 +625,7 @@
     buildZipBytes,
     buildDocxBytes,
     extractUniversalFilePages,
+    bundleSplitHtmlCssJs,
     parseTaskArtifacts,
     renderTaskArtifactsInto
   };

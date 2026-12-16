@@ -29,13 +29,19 @@ function decodeBase64ToBytes(dataUrl) {
 
 
 
-function detectImageGenerationIntent(message) {
+export function detectImageGenerationIntent(message) {
   const m = String(message || '').trim();
-  if (!m || m.length < 6) return false;
-  // Do not trigger FLUX if user explicitly asks for SVG/HTML/Canvas code-only diagram or video
-  if (/\b(svg code|canvas code|html code|make a video|create a video|generate a video)\b/i.test(m)) return false;
-  return /\b(generate|create|make|draw|paint|render|design|illustrate|produce)\s+(me\s+)?(a|an|the|some)?\s*([a-z0-9\s-]{0,36})?\b(image|images|picture|pictures|photo|photos|artwork|illustration|portrait|wallpaper|poster|logo|emblem|icon|drawing|sketch|scene)\b/i.test(m)
-    || /^(draw|paint|sketch|imagine)\s+/i.test(m);
+  if (!m || m.length < 5) return false;
+  // Do not trigger FLUX if user explicitly asks for code, games, websites, or videos
+  if (/\b(svg code|canvas code|html code|css code|javascript|react|website|web app|playable|game|make a video|create a video|generate a video|video banao)\b/i.test(m)) return false;
+  // English image creation patterns
+  if (/\b(generate|create|make|draw|paint|render|design|illustrate|produce|give me|show me)\s+(me\s+)?(a|an|the|some)?\s*([a-z0-9,\s'-]{0,60})?\b(image|images|pic|pics|picture|pictures|photo|photos|artwork|illustration|portrait|wallpaper|poster|thumbnail|banner|logo|emblem|icon|drawing|sketch|scene|art)\b/i.test(m)) return true;
+  if (/^(draw|paint|sketch|imagine|generate an? image|create an? image|make an? image|wallpaper of|logo for|poster of)\b/i.test(m)) return true;
+  // Hinglish & Hindi image creation patterns
+  if (/\b(image|photo|pic|picture|wallpaper|poster|logo|tasveer|chitra|drawing|art|thumbnail)\b.{0,40}\b(banao|bana do|banado|bna do|bnado|dikhao|create karo|generate karo|chahiye)\b/i.test(m)) return true;
+  if (/\b(banao|bana do|banado)\b.{0,30}\b(image|photo|pic|picture|wallpaper|poster|logo|tasveer|chitra)\b/i.test(m)) return true;
+  if (/(तस्वीर|फोटो|इमेज|चित्र|वॉलपेपर|लोगो).{0,25}(बनाओ|बना दो|दिखाओ)/.test(m)) return true;
+  return false;
 }
 
 function extractAutoMemories(message) {
@@ -62,10 +68,14 @@ function extractAutoMemories(message) {
 async function generateInlineChatImage(env, promptText) {
   if (!env || !env.AI) return null;
   try {
-    const cleanPrompt = String(promptText || '').replace(/^(please\s+)?(generate|create|make|draw|paint|render|design)\s+(me\s+)?(a|an)?\s*(image|picture|photo|illustration|artwork)\s*(of|about|showing)?\s*/i, '').trim() || promptText;
+    let cleanPrompt = String(promptText || '')
+      .replace(/^(please\s+|plz\s+|mujhe\s+|mere liye\s+|ek\s+)?(generate|create|make|draw|paint|render|design|give me|show me)\s+(me\s+)?(a|an|the)?\s*(high quality\s+|realistic\s+|hd\s+)?(image|pic|picture|photo|illustration|artwork|wallpaper|poster|logo|drawing|sketch)\s*(of|about|showing|for)?\s*/i, '')
+      .replace(/\s*(ki\s+|ka\s+)?(image|photo|pic|picture|tasveer|chitra|wallpaper|poster|logo)\s*(banao|bana do|banado|bna do|bnado|create karo|generate karo)\.?$/i, '')
+      .trim() || String(promptText || '').trim();
+    const fluxPrompt = `${cleanPrompt.slice(0, 520)}, highly detailed, sharp focus, balanced composition, accurate to description`;
     const out = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
-      prompt: cleanPrompt.slice(0, 600),
-      steps: 4
+      prompt: fluxPrompt,
+      steps: 6
     });
     if (out && out.image) {
       return {
@@ -301,7 +311,7 @@ Core Rules:
 - TASK MODE ACTIVE (Autonomous Code-Driven Builder — like Claude Code / Gemini Code):
   You are an autonomous builder capable of creating complete, runnable deliverables directly through code.
   When the user asks to build a website, web app, game, calculator, video/animation, graphic/diagram, Word document, CSV spreadsheet, Markdown report, or multi-file project, ALWAYS output a complete, working, zero-placeholder fenced task block using these exact tags so the app renders live previews and instant download buttons:
-  1) Website / Web App: \`\`\`task-html:index.html\n<!DOCTYPE html>...complete self-contained HTML+CSS+JS...\n\`\`\`
+  1) Playable Game / Website / Interactive Web App (RUNS LIVE inside the chat!): \`\`\`task-html:game.html\n<!DOCTYPE html>...complete single-file self-contained HTML+CSS+JS with <canvas> or interactive UI, live score, Restart button, AND both Keyboard (Arrow/WASD/Space) and on-screen Mobile Touch buttons so the user can immediately PLAY it! Never just show partial code snippets when asked to make a game.\n\`\`\`
   2) Code-Generated Animated Video (exports as real .webm video!): \`\`\`task-video:animation.webm\n// Provide a self-contained JS function renderFrame(ctx, width, height, t, duration) { ... } where width=1280, height=720, duration=8 (seconds), t goes 0..duration. Draw rich kinetic typography, gradients, vector shapes, charts, particles, and smooth easing!\n\`\`\`
   3) Code-Generated Image / Diagram / Infographic (exports as .svg & .png): \`\`\`task-svg:graphic.svg\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 640">...</svg>\n\`\`\`
   4) Microsoft Word Document (.docx): \`\`\`task-docx:document.docx\n# Document Title\n## Section 1\nComplete well-structured content...\n\`\`\`

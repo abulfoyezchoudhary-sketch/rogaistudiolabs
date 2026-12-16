@@ -990,6 +990,7 @@
     dictFinalText: '',
     liveOpen: false,
     liveMuted: false,
+    autoBargeIn: false,
     livePhase: 'idle', // listening | thinking | speaking | muted
     liveLang: 'auto',
     liveRec: null,
@@ -1265,7 +1266,7 @@
           if (r1) r1.style.transform = `scale(${(1 + avg * 1.1).toFixed(3)})`;
           if (r2) r2.style.transform = `scale(${(1 + avg * 1.45).toFixed(3)})`;
           VOICE_STATE.bargeFrames = 0;
-        } else if (VOICE_STATE.livePhase === 'speaking' && !VOICE_STATE.liveMuted) {
+        } else if (VOICE_STATE.livePhase === 'speaking' && !VOICE_STATE.liveMuted && VOICE_STATE.autoBargeIn) {
           const nowMs = performance.now();
           const gracePassed = (nowMs - (VOICE_STATE.speakStartedAt || 0)) > 650;
           let speechSum = 0;
@@ -1457,7 +1458,7 @@
     stopLiveSpeaking();
     VOICE_STATE.speakStartedAt = performance.now();
     VOICE_STATE.bargeFrames = 0;
-    setLivePhase('speaking', 'Speaking… just talk anytime to interrupt');
+    setLivePhase('speaking', VOICE_STATE.autoBargeIn ? 'Speaking… talk or tap orb to interrupt' : 'Speaking… tap orb to interrupt');
 
     const utter = new SpeechSynthesisUtterance(spoken);
     const resolvedLang = langTag && langTag !== 'auto' ? langTag : 'en-US';
@@ -1469,7 +1470,11 @@
 
     utter.onend = () => {
       if (VOICE_STATE.liveOpen && VOICE_STATE.livePhase === 'speaking') {
-        startLiveListeningTurn();
+        setTimeout(() => {
+          if (VOICE_STATE.liveOpen && VOICE_STATE.livePhase === 'speaking') {
+            startLiveListeningTurn();
+          }
+        }, 400); // 400ms echo-tail cooldown so speaker audio never leaks into mic
       }
     };
     utter.onerror = () => {
@@ -1853,6 +1858,14 @@
       });
     }
 
+    const liveAutoBargeBtn = document.getElementById('liveAutoBargeBtn');
+    if (liveAutoBargeBtn) {
+      liveAutoBargeBtn.addEventListener('click', () => {
+        VOICE_STATE.autoBargeIn = !VOICE_STATE.autoBargeIn;
+        liveAutoBargeBtn.classList.toggle('active', VOICE_STATE.autoBargeIn);
+        liveAutoBargeBtn.textContent = VOICE_STATE.autoBargeIn ? '🎧 Auto-Interrupt: ON' : '🎧 Auto-Interrupt: OFF';
+      });
+    }
     const liveMuteBtn = document.getElementById('liveMuteBtn');
     if (liveMuteBtn) {
       liveMuteBtn.addEventListener('click', () => {
