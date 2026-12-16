@@ -4,7 +4,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), payment=(), camera=(self), microphone=(self), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.hf.space https://*.googleusercontent.com https://*.r2.cloudflarestorage.com https://*.r2.dev; media-src 'self' blob: https://*.hf.space; connect-src 'self' https://*.hf.space https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com blob: data:; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.hf.space https://*.googleusercontent.com https://*.r2.cloudflarestorage.com https://*.r2.dev; media-src 'self' blob: https://*.hf.space; connect-src 'self' blob: https://*.hf.space https://challenges.cloudflare.com https://www.gstatic.com; frame-src https://challenges.cloudflare.com blob: data:; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com
 
 /api/*
   Cache-Control: no-store, no-cache, must-revalidate, private

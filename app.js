@@ -198,6 +198,7 @@
 
   function renderShowcaseCards() {
     const grid = document.getElementById('showcaseGrid');
+    if (!grid) return;
     const q = state.showcaseQuery.trim().toLowerCase();
     const items = MODELS.filter((m) => {
       if (!isModelVisible(m)) return false;
@@ -706,23 +707,23 @@
 
   function bindEvents() {
     document.querySelectorAll('[data-scroll-studio]').forEach((b) => b.addEventListener('click', scrollToStudio));
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileDrawer').classList.toggle('open'));
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => document.getElementById('mobileDrawer').classList.toggle('open'));
     document.querySelectorAll('.mobile-nav-link').forEach((a) => a.addEventListener('click', () => document.getElementById('mobileDrawer').classList.remove('open')));
 
     const openAccountOrAuth = () => openModal(state.authenticated ? 'creditsModal' : 'authModal');
-    document.getElementById('headerCreditsBtn').addEventListener('click', openAccountOrAuth);
-    document.getElementById('studioCreditsBtn').addEventListener('click', openAccountOrAuth);
-    document.getElementById('studioAuthBtn').addEventListener('click', openAccountOrAuth);
-    document.getElementById('mobileCreditsBtn').addEventListener('click', () => { document.getElementById('mobileDrawer').classList.remove('open'); openAccountOrAuth(); });
-    document.getElementById('footerPromoBtn').addEventListener('click', openAccountOrAuth);
-    document.getElementById('headerAdminBtn').addEventListener('click', () => openModal('adminModal'));
+    document.getElementById('headerCreditsBtn')?.addEventListener('click', openAccountOrAuth);
+    document.getElementById('studioCreditsBtn')?.addEventListener('click', openAccountOrAuth);
+    document.getElementById('studioAuthBtn')?.addEventListener('click', openAccountOrAuth);
+    document.getElementById('mobileCreditsBtn')?.addEventListener('click', () => { document.getElementById('mobileDrawer').classList.remove('open'); openAccountOrAuth(); });
+    document.getElementById('footerPromoBtn')?.addEventListener('click', openAccountOrAuth);
+    document.getElementById('headerAdminBtn')?.addEventListener('click', () => openModal('adminModal'));
     document.querySelectorAll('.open-auth-trigger').forEach((b) => b.addEventListener('click', () => openModal('authModal')));
 
     document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
     document.querySelectorAll('.modal-backdrop').forEach((bg) => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); }));
 
     // Official Google OAuth Start (requires Terms checkbox)
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
+    document.getElementById('authForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('authFormMsg');
       const checked = document.getElementById('acceptTermsCheckbox').checked;
@@ -741,7 +742,7 @@
     });
 
     // Promo Redemption (server-side D1 atomic)
-    document.getElementById('promoForm').addEventListener('submit', async (e) => {
+    document.getElementById('promoForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('promoFormMsg');
       const input = document.getElementById('promoInput');
@@ -760,20 +761,20 @@
     });
 
     // Sign out & Sign out all sessions
-    document.getElementById('signOutBtn').addEventListener('click', async () => {
+    document.getElementById('signOutBtn')?.addEventListener('click', async () => {
       await apiJson('/api/auth/logout', { method: 'POST' }).catch(() => {});
       await refreshSession();
       closeModal('creditsModal');
       showToast('Signed out');
     });
-    document.getElementById('signOutAllBtn').addEventListener('click', async () => {
+    document.getElementById('signOutAllBtn')?.addEventListener('click', async () => {
       await apiJson('/api/auth/logout-all', { method: 'POST' }).catch(() => {});
       await refreshSession();
       closeModal('creditsModal');
       showToast('All sessions revoked');
     });
     // Owner Admin Promo Creation
-    document.getElementById('adminCreatePromoForm').addEventListener('submit', async (e) => {
+    document.getElementById('adminCreatePromoForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('adminPromoMsg');
       try {
@@ -796,17 +797,17 @@
         msg.textContent = err.message;
       }
     });
-    document.getElementById('copyNewPromoBtn').addEventListener('click', () => {
+    document.getElementById('copyNewPromoBtn')?.addEventListener('click', () => {
       copyToClipboard(document.getElementById('newPromoCodeText').textContent);
       showToast('Promo code copied!');
     });
 
     // Custom Hugging Face Space (Server-validated & Private to User)
-    document.getElementById('openCustomSpaceBtn').addEventListener('click', () => {
+    document.getElementById('openCustomSpaceBtn')?.addEventListener('click', () => {
       if (!state.authenticated) { openModal('authModal'); return; }
       openModal('customSpaceModal');
     });
-    document.getElementById('customSpaceForm').addEventListener('submit', async (e) => {
+    document.getElementById('customSpaceForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('csFormMsg');
       try {
@@ -829,7 +830,7 @@
     });
 
     // Showcase filters & search
-    document.getElementById('showcaseSearchInput').addEventListener('input', (e) => { state.showcaseQuery = e.target.value; renderShowcaseCards(); });
+    document.getElementById('showcaseSearchInput')?.addEventListener('input', (e) => { state.showcaseQuery = e.target.value; renderShowcaseCards(); });
     document.querySelectorAll('.showcase-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.showcaseFilter = btn.dataset.scFilter;
@@ -899,7 +900,7 @@
       clearRefBtn.style.display = 'none';
     });
 
-    document.getElementById('generateBtn').addEventListener('click', executeGeneration);
+    document.getElementById('generateBtn')?.addEventListener('click', executeGeneration);
     document.querySelectorAll('.faq-btn').forEach((btn) => btn.addEventListener('click', () => btn.parentElement.classList.toggle('open')));
   }
 
@@ -1014,7 +1015,7 @@
       gsap.registerPlugin(ScrollTrigger);
 
       if (window.Lenis) {
-        const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
+        const lenis = window.__ROG_LENIS__ || (window.__ROG_LENIS__ = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false }));
         state.lenis = lenis;
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add((time) => lenis.raf(time * 1000));

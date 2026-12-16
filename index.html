@@ -2,803 +2,759 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="apple-touch-icon" href="/icon-192.png" />
-  <meta name="theme-color" content="#0a4eb5" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rivalogaistudio (Rogaistudio) — Interactive 3D Open-Source AI Studio</title>
-  <meta name="description" content="rivalogaistudio (Rogaistudio) brings 44 open-source AI video & image models plus free unlimited ROG Flash 1.1, Hydrogen, and Argon chat into an interactive 3D web studio." />
-  <meta property="og:title" content="rivalogaistudio — Interactive 3D AI Studio" />
-  <meta property="og:description" content="Create AI videos, images, playable games, and live voice conversations with 200 free starter credits." />
-  <meta property="og:type" content="website" />
+  <title>Rogaistudio AI — Interactive 3D Creative &amp; AI Studio</title>
+  <meta name="description" content="Rogaistudio AI: 3 unlimited free AI chat models (ROG Flash 1.1, ROG Hydrogen, ROG Argon), 44 video &amp; image studio models, Task Mode playable games, Live Voice, and signed Android APK." />
+  <meta name="theme-color" content="#0a4eb5" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/lenis.min.js" defer></script>
   <style>
-    /* ==========================================================================
-       ROGAISTUDIO AI v7.0 — BUILT FROM SCRATCH AFTER DESIGNED BY RUSS (2026)
-       Cobalt-Azure Sky • Glossy Tangerine 3D • Swiss Outlined Chapters (01–05)
-       Crisp Ice-White Editorial Cards • Midnight-Navy Live Studio Workspace
-       ========================================================================== */
-    :root {
-      --sky-top: #0a4eb5;
-      --sky-mid: #196cd6;
-      --sky-low: #5eaaf5;
-      --ice-bg: #f3f8ff;
-      --ice-alt: #eaf2ff;
-      --navy-deep: #0b1324;
-      --navy-panel: #0f172a;
-      --navy-card: #111c2e;
-      --ink-dark: #0f172a;
-      --ink-muted: #475569;
-      --ink-light: #f8fafc;
-      --ink-light-muted: #94a3b8;
-      --cobalt: #1d70d8;
-      --tangerine: #ff6b2b;
-      --tangerine-deep: #ff4d00;
-      --emerald: #16a34a;
-      --sage: #7fb3a8;
-      --accent: #ff6b2b;
-      --border-light: rgba(15, 23, 42, 0.09);
-      --border-dark: rgba(148, 163, 184, 0.2);
-      --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-      --font-serif: 'Instrument Serif', Georgia, serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      --radius-xl: 28px;
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    }
+/* ==========================================================================
+   ROGAISTUDIO AI · v8.0 · DESIGNED BY RUSS 3D SCROLL-STORY EDITION
+   Full-viewport fixed #webgl behind transparent 100vh editorial chapters
+   ========================================================================== */
+:root {
+  --sky-deep: #073d9c;
+  --sky-mid: #1463d1;
+  --sky-bright: #499bf4;
+  --tangerine: #ff5a36;
+  --tangerine-dark: #e64622;
+  --navy-ink: #0b1224;
+  --navy-panel: #0f172a;
+  --slate-body: #334155;
+  --glass-white: rgba(255, 255, 255, 0.90);
+  --glass-soft: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.34);
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: auto; overflow-x: hidden; }
+body {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--navy-ink);
+  background:
+    radial-gradient(circle at 78% 12%, rgba(125, 200, 255, 0.42), transparent 38%),
+    radial-gradient(circle at 18% 36%, rgba(96, 175, 255, 0.30), transparent 40%),
+    radial-gradient(circle at 82% 64%, rgba(56, 148, 248, 0.28), transparent 42%),
+    radial-gradient(circle at 50% 94%, rgba(147, 210, 255, 0.38), transparent 45%),
+    linear-gradient(180deg, #0844ab 0%, #1464d4 22%, #1d73e2 44%, #104cb5 68%, #0a42a3 86%, #1361cf 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
 
-    html {
-      font-size: 16px;
-      scroll-behavior: smooth;
-      background-color: var(--ice-bg);
-      color: var(--ink-dark);
-      overflow-x: hidden;
-    }
+/* Fixed Full-Viewport 3D Canvas (PDF Ch. 03 p. 11 & Ch. 05 p. 19 verbatim) */
+#webgl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
 
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--ice-bg);
-      color: var(--ink-dark);
-      line-height: 1.6;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+/* No-WebGL Fallback Poster (PDF Ch. 11 p. 35) */
+.webgl-poster-fallback {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10vw;
+}
+.no-webgl #webgl { display: none !important; }
+.no-webgl .webgl-poster-fallback { display: flex; }
+.poster-orb {
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ff9966, #ff5a36 52%, #9a2410 100%);
+  box-shadow: 0 36px 90px rgba(8, 35, 92, 0.45), inset 0 10px 26px rgba(255,255,255,0.45);
+}
 
-    a { color: inherit; text-decoration: none; }
-    button, input, textarea, select { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
-    :focus-visible { outline: 2px solid var(--tangerine); outline-offset: 3px; }
+/* Smooth 3D Loading Curtain (PDF Ch. 06 p. 24 & Ch. 12 p. 37) */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(145deg, #073d9c, #1463d1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #fff;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.loader.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loader-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.loader-track {
+  width: min(260px, 70vw);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.22);
+  overflow: hidden;
+}
+.loader .bar {
+  height: 100%;
+  width: 18%;
+  background: linear-gradient(90deg, #fff, #ff8566);
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
 
-    /* Chapter 06 & 12: Smooth 3D Loading Curtain */
-    .rog-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: linear-gradient(160deg, #0a4eb5 0%, #196cd6 55%, #0f172a 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      color: #ffffff;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
-    }
-    .rog-loader.done {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .rog-loader-label {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      opacity: 0.9;
-    }
-    .rog-loader-track {
-      width: min(240px, 68vw);
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      overflow: hidden;
-    }
-    .rog-loader-bar {
-      height: 100%;
-      width: 22%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ffffff, #ff6b2b);
-      transition: width 0.35s var(--ease-out-expo);
-    }
+/* Top Fixed Scroll Progress Bar & Chapter Telemetry Pill */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 950;
+  background: rgba(255, 255, 255, 0.14);
+}
+.scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff5a36, #ffd166, #38bdf8);
+}
 
-    /* Fixed 3D WebGL Canvas behind real HTML content (Ch. 05 p.19) */
-    #webgl {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.97;
-      transition: opacity 0.6s ease;
-    }
-    #webgl.in-studio { opacity: 0.1; }
-    .no-webgl #webgl { display: none !important; }
+/* Floating Swiss Glass Header */
+.site-header {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1240px, calc(100% - 28px));
+  z-index: 900;
+  background: rgba(8, 36, 94, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 8px 14px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 14px 40px rgba(4, 21, 56, 0.25);
+}
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.98rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.brand-link img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-links a {
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.nav-links a:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chapter-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #dbeafe;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.nav-cta-btn {
+  background: var(--tangerine);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s, background 0.2s;
+}
+.nav-cta-btn:hover { background: var(--tangerine-dark); transform: translateY(-1px); }
+.nav-ghost-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
 
-    /* Top Gradient Progress Bar (Cobalt -> Sky -> Tangerine) */
-    .scroll-progress {
-      position: fixed;
-      top: 0; left: 0;
-      height: 4px; width: 100%;
-      background: linear-gradient(90deg, #0a4eb5 0%, #38bdf8 55%, #ff6b2b 100%);
-      transform-origin: left center;
-      transform: scaleX(0);
-      z-index: 120;
-      pointer-events: none;
-      will-change: transform;
-    }
+/* Main Scroll Story Container sitting ABOVE fixed #webgl (PDF Ch. 05 p. 19 verbatim!) */
+.scroll-story.content {
+  position: relative;
+  z-index: 2;
+}
 
-    /* Custom Desktop Cursor */
-    .cursor-dot {
-      position: fixed; top: 0; left: 0;
-      width: 12px; height: 12px; border-radius: 50%;
-      background: var(--tangerine);
-      pointer-events: none; z-index: 115;
-      transform: translate(-50%, -50%);
-      opacity: 0;
-      transition: opacity 0.2s ease, width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo);
-    }
-    .cursor-dot.visible { opacity: 0.85; }
-    .cursor-dot.hovering { width: 38px; height: 38px; background: rgba(255, 107, 43, 0.24); border: 1.5px solid #ff6b2b; }
-    @media (hover: none), (pointer: coarse) { .cursor-dot { display: none !important; } }
+/* Transparent 100vh Story Sections so 3D canvas shines through */
+.story-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 112px 6vw 72px;
+  background: transparent;
+}
+.story-inner {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 40px;
+  align-items: center;
+}
+.story-inner.align-right .story-copy { order: 2; }
+.story-inner.align-right .story-stage-gap { order: 1; }
+.story-stage-gap {
+  min-height: 440px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    .container {
-      width: 100%;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    main, section, .marquee-wrap, footer { position: relative; z-index: 1; }
+/* HERO — PDF Cover Page 1 Aesthetic */
+.hero-section {
+  min-height: 100vh;
+  padding-top: 108px;
+  padding-bottom: 84px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-title {
+  margin: 0 0 18px;
+  color: #fff;
+  font-size: clamp(2.85rem, 5.6vw, 4.9rem);
+  font-weight: 800;
+  line-height: 0.97;
+  letter-spacing: -0.04em;
+  text-shadow: 0 12px 36px rgba(5, 27, 74, 0.28);
+}
+.hero-title .serif-italic {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.hero-sub {
+  margin: 0 0 24px;
+  max-width: 520px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.btn-hero-primary {
+  background: var(--tangerine);
+  color: #fff;
+  text-decoration: none;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 24px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(255, 90, 54, 0.36);
+  transition: transform 0.2s, background 0.2s;
+}
+.btn-hero-primary:hover { background: var(--tangerine-dark); transform: translateY(-2px); }
+.btn-hero-glass {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.btn-hero-glass:hover { background: rgba(255, 255, 255, 0.26); transform: translateY(-2px); }
 
-    /* ===== Floating Swiss Header ===== */
-    .site-header {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 80;
-      background: rgba(10, 78, 181, 0.25);
-      backdrop-filter: blur(18px) saturate(1.4);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-    .site-header.scrolled {
-      background: rgba(255, 255, 255, 0.92);
-      border-bottom: 1px solid rgba(15, 23, 42, 0.09);
-      box-shadow: 0 10px 30px rgba(15, 58, 128, 0.08);
-    }
-    .header-inner {
-      height: 70px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand-lockup {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.02rem;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-    .site-header.scrolled .brand-lockup { color: var(--ink-dark); }
-    .brand-tag {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-    }
-    .site-header.scrolled .brand-tag {
-      background: rgba(29, 112, 216, 0.1);
-      border-color: rgba(29, 112, 216, 0.25);
-      color: var(--cobalt);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.92);
-    }
-    .site-header.scrolled .nav-links { color: #334155; }
-    .nav-links a { position: relative; padding: 4px 0; }
-    .nav-links a::after {
-      content: '';
-      position: absolute; left: 0; bottom: -2px;
-      width: 100%; height: 2px; border-radius: 2px;
-      background: linear-gradient(90deg, #ff6b2b, #38bdf8);
-      transform: scaleX(0); transform-origin: right;
-      transition: transform 0.28s var(--ease-out-expo);
-    }
-    .nav-links a:hover::after, .nav-links a.nav-chat-link::after { transform: scaleX(1); transform-origin: left; }
-    .nav-links a.nav-chat-link { color: #ffedd5; font-weight: 700; }
-    .site-header.scrolled .nav-links a.nav-chat-link { color: var(--tangerine-deep); }
+/* Interactive 3D Configurator Dock (PDF Ch. 06 & 07 + Project 03) */
+.config-dock {
+  background: rgba(8, 30, 82, 0.56);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+}
+.config-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.config-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #bfdbfe;
+  min-width: 68px;
+}
+.cfg-chip {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.cfg-chip:hover { background: rgba(255, 255, 255, 0.24); }
+.cfg-chip.is-active {
+  background: #fff;
+  color: var(--navy-ink);
+  border-color: #fff;
+}
+.cfg-upload-label {
+  background: rgba(255, 90, 54, 0.24);
+  border: 1px solid rgba(255, 130, 100, 0.55);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cfg-upload-label input { display: none; }
 
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .credit-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 13px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 600;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      color: #ffffff;
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-    .site-header.scrolled .credit-pill {
-      background: rgba(15, 23, 42, 0.05);
-      border-color: rgba(15, 23, 42, 0.14);
-      color: var(--ink-dark);
-    }
-    .credit-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+/* Contained Drag-to-Spin Stage + PDF Orbital Ring & Cursor (Ch. 05 p. 16 & Cover p. 1) */
+.hero-drag-zone {
+  position: relative;
+  width: min(440px, 86vw);
+  height: min(440px, 86vw);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+.hero-drag-zone.dragging { cursor: grabbing; }
+.orbital-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.58);
+  animation: orbitSpin 28s linear infinite;
+  pointer-events: none;
+}
+.orbital-cursor {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.drag-hint-pill {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 30, 82, 0.68);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.perf-hud-pill {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #7dd3fc;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  pointer-events: none;
+}
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 22px; border-radius: 999px;
-      font-weight: 700; font-size: 0.9rem;
-      transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s ease, background 0.22s ease;
-    }
-    .btn-sm { padding: 8px 16px; font-size: 0.82rem; }
-    .btn-primary {
-      background: linear-gradient(135deg, #ff6b2b 0%, #ff4d00 100%);
-      color: #ffffff;
-      box-shadow: 0 10px 26px rgba(255, 90, 31, 0.34);
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(255, 90, 31, 0.48); }
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.46);
-      color: #ffffff;
-      backdrop-filter: blur(10px);
-    }
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-2px); }
-    .btn-outline-dark {
-      background: #ffffff;
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      color: var(--ink-dark);
-    }
-    .btn-outline-dark:hover { border-color: var(--cobalt); color: var(--cobalt); transform: translateY(-2px); }
+/* Bottom Frosted White Specification Pill Bar (PDF Cover p. 1) */
+.hero-spec-bar {
+  width: min(1240px, 100%);
+  margin: 26px auto 0;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(16px);
+  border-radius: 999px;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--navy-ink);
+  box-shadow: 0 18px 44px rgba(4, 20, 56, 0.22);
+}
 
-    .mobile-menu-btn {
-      display: none; width: 40px; height: 40px; border-radius: 10px;
-      align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, 0.16); color: #ffffff;
-    }
-    .site-header.scrolled .mobile-menu-btn { background: rgba(15, 23, 42, 0.06); color: var(--ink-dark); }
-    .mobile-drawer {
-      position: fixed; top: 70px; left: 0; right: 0; z-index: 79;
-      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border-light);
-      padding: 18px 24px 24px;
-      display: none; flex-direction: column; gap: 12px;
-      color: var(--ink-dark);
-      box-shadow: 0 20px 50px rgba(15, 58, 128, 0.15);
-    }
-    .mobile-drawer.open { display: flex; }
-    .mobile-nav-link { font-weight: 700; font-size: 1rem; padding: 8px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.06); }
+/* Hollow Chapter Numerals (PDF Ch. 01 p. 4) & Editorial Typography */
+.chapter-num {
+  font-size: clamp(3.4rem, 6vw, 5.4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.6px rgba(255, 255, 255, 0.85);
+  margin-bottom: 10px;
+  display: block;
+}
+.chapter-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #dbeafe;
+  margin-bottom: 8px;
+}
+.chapter-heading {
+  margin: 0 0 16px;
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.chapter-heading .serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+.chapter-lead {
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
 
-    @media (max-width: 980px) {
-      .nav-links, .header-desktop-only { display: none !important; }
-      .mobile-menu-btn { display: inline-flex; }
-    }
+/* Frosted White Swiss Editorial Cards & Page-19 Left-Border Callout */
+.editorial-card {
+  background: var(--glass-white);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 22px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(4, 21, 58, 0.22);
+  color: var(--navy-ink);
+}
+.editorial-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.editorial-mini {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 32px rgba(4, 21, 58, 0.16);
+}
+.editorial-mini h3 {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--navy-ink);
+}
+.editorial-mini p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--slate-body);
+}
+.p19-callout {
+  background: #ffffff;
+  border-left: 4px solid #16a34a;
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 14px 36px rgba(4, 21, 58, 0.18);
+  margin-top: 14px;
+}
+.p19-callout-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #15803d;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.p19-callout p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--navy-ink);
+}
 
-    /* ===== HERO: Radiant Cobalt-Azure Sky + Open 3D Stage + Interactive Configurator ===== */
-    .hero {
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse 75% 46% at 78% 76%, rgba(255, 255, 255, 0.52), transparent 65%),
-        radial-gradient(ellipse 68% 40% at 18% 85%, rgba(186, 230, 253, 0.62), transparent 64%),
-        linear-gradient(180deg, #0a4eb5 0%, #196cd6 46%, #56a4f4 80%, #f3f8ff 100%);
-      color: #ffffff;
-      padding: 112px 0 46px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-orbital-ring {
-      position: absolute;
-      top: 9%; right: -5%;
-      width: min(580px, 68vw);
-      height: min(580px, 68vw);
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.52);
-      pointer-events: none;
-      z-index: 1;
-      animation: orbitSpin 54s linear infinite;
-    }
-    .hero-orbital-cursor {
-      position: absolute;
-      top: -13px; left: 50%;
-      transform: translateX(-50%) rotate(-12deg);
-      filter: drop-shadow(0 6px 14px rgba(10, 40, 100, 0.35));
-    }
-    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+/* Model Showcase Cards (Chapter 02) */
+.model-tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.model-tier-card {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 12px 30px rgba(4, 21, 58, 0.16);
+}
+.model-tier-card h3 { margin: 0 0 4px; font-size: 1rem; color: var(--navy-ink); }
+.model-tier-card p { margin: 0; font-size: 0.84rem; color: var(--slate-body); }
+.model-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  white-space: nowrap;
+}
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 36px;
-      align-items: center;
-      position: relative;
-      z-index: 2;
-    }
-    .hero-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-    .hero-title {
-      font-size: clamp(3rem, 6.2vw, 5.1rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 0.97;
-      margin-bottom: 20px;
-      text-shadow: 0 14px 36px rgba(10, 48, 120, 0.22);
-    }
-    .hero-title .serif-italic {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      letter-spacing: -0.01em;
-      font-size: 1.08em;
-    }
-    .hero-sub {
-      font-size: 1.04rem;
-      line-height: 1.65;
-      color: rgba(255, 255, 255, 0.94);
-      max-width: 530px;
-      margin-bottom: 26px;
-      text-shadow: 0 2px 12px rgba(10, 48, 120, 0.2);
-    }
-    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+/* Step Cards (Chapter 03) */
+.step-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step-card {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: 0 12px 30px rgba(4, 21, 58, 0.16);
+}
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--tangerine);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.step-card h3 { margin: 0 0 4px; font-size: 0.98rem; color: var(--navy-ink); }
+.step-card p { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--slate-body); }
 
-    /* Live Interactive 3D Material & Shape Configurator (PDF Ch. 04, Ch. 07, Project 03 p.44) */
-    .hero-3d-configurator {
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 20px;
-      padding: 14px 16px;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .cfg-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .cfg-label {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.78);
-    }
-    .cfg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .cfg-swatch {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 600;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      transition: all 0.2s ease;
-    }
-    .cfg-swatch:hover { background: rgba(255, 255, 255, 0.22); }
-    .cfg-swatch.active {
-      background: #ffffff;
-      color: #0f172a;
-      border-color: #ffffff;
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.3);
-    }
-    .swatch-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+/* Chapter 04 Wrapper around Unchanged #studio */
+.studio-chapter-wrap {
+  padding: 96px 4vw 72px;
+  background: transparent;
+}
+.studio-chapter-header {
+  width: min(1240px, 100%);
+  margin: 0 auto 22px;
+}
 
-        .hero-drag-zone {
-      width: 100%;
-      min-height: 360px;
-      cursor: grab;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-end;
-      gap: 10px;
-      touch-action: pan-y;
-    }
-    .hero-drag-zone.dragging { cursor: grabbing; }
-    .webgl-poster-fallback {
-      display: none;
-      width: 100%;
-      padding: 28px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      text-align: center;
-      color: #ffffff;
-    }
-    .no-webgl .webgl-poster-fallback { display: block; }
-    .hero-stage-spacer {
-      min-height: 360px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-end;
-      pointer-events: none;
-    }
-    .hero-3d-hint {
-      pointer-events: auto;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffedd5;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .hint-pulse { width: 8px; height: 8px; border-radius: 50%; background: #ff6b2b; box-shadow: 0 0 12px #ff6b2b; }
+/* Chapter 05 FAQ & Reviews */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.faq-item {
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: 0 10px 26px rgba(4, 21, 58, 0.14);
+}
+.faq-item summary {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--navy-ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq-item p {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--slate-body);
+}
 
-    /* Bottom Frosted White Specification Pill Bar (PDF Cover!) */
-    .hero-spec-bar {
-      margin-top: 38px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      border: 1px solid #ffffff;
-      border-radius: 999px;
-      padding: 13px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: #0f172a;
-      box-shadow: 0 14px 36px rgba(11, 64, 150, 0.14);
-      position: relative;
-      z-index: 2;
-    }
-    .hero-spec-bar .spec-accent { color: #ff5a1f; }
+/* Back Cover Finale (PDF Page 45 verbatim aesthetic) */
+.backcover-section {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 112px 6vw 160px;
+  color: #fff;
+}
+.backcover-cards {
+  width: min(920px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.backcover-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 20px;
+  text-align: left;
+  color: var(--navy-ink);
+  text-decoration: none;
+  box-shadow: 0 18px 42px rgba(4, 20, 56, 0.24);
+  transition: transform 0.2s;
+}
+.backcover-card:hover { transform: translateY(-4px); }
+.backcover-card .bc-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sky-mid);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.backcover-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.backcover-card p { margin: 0; font-size: 0.84rem; color: var(--slate-body); }
 
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .hero-stage-spacer { min-height: 220px; align-items: flex-start; }
-      .hero-spec-bar { border-radius: 20px; }
-    }
-
-    /* ===== Marquee ===== */
-    .marquee-wrap {
-      background: var(--navy-panel);
-      overflow: hidden;
-      padding: 15px 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .marquee-track { display: flex; width: max-content; }
-    .marquee-item {
-      display: flex; align-items: center; gap: 22px; padding-right: 22px;
-      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
-      letter-spacing: 0.16em; color: #f8fafc; white-space: nowrap;
-    }
-    .marquee-dot { color: var(--tangerine); }
-
-    /* ===== Swiss Editorial Chapters (01, 02, 03, 05) ===== */
-    .chapter-section {
-      padding: 96px 0;
-      background: linear-gradient(180deg, rgba(243, 248, 255, 0.92), rgba(234, 242, 255, 0.95));
-      border-top: 1px solid rgba(29, 112, 216, 0.08);
-    }
-    .chapter-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-      margin-bottom: 42px;
-    }
-    .chapter-num-outline {
-      font-family: var(--font-sans);
-      font-size: clamp(3.6rem, 7vw, 5.8rem);
-      font-weight: 800;
-      line-height: 0.85;
-      color: transparent;
-      -webkit-text-stroke: 1.6px rgba(29, 112, 216, 0.38);
-      margin-bottom: 10px;
-      user-select: none;
-    }
-    .chapter-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--tangerine-deep);
-      margin-bottom: 10px;
-    }
-    .chapter-title {
-      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      color: var(--ink-dark);
-    }
-    .chapter-title .serif-italic {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      color: var(--cobalt);
-    }
-    .chapter-sub {
-      font-size: 1rem;
-      color: var(--ink-muted);
-      max-width: 560px;
-      margin-top: 12px;
-    }
-    .topic-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .topic-pill {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 1px solid rgba(29, 112, 216, 0.22);
-      color: var(--cobalt);
-    }
-
-    /* Chapter 01 Grid & Page-19 Left-Accent Callouts */
-    .ch01-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 28px;
-      align-items: start;
-    }
-    .counters-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin: 26px 0;
-    }
-    .counter-box {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 10px 28px rgba(15, 58, 128, 0.06);
-    }
-    .counter-val {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--cobalt);
-      line-height: 1.05;
-    }
-    .counter-label { font-size: 0.8rem; color: var(--ink-muted); margin-top: 4px; font-weight: 600; }
-    .russ-callout {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-left: 4px solid var(--emerald);
-      border-radius: 16px;
-      padding: 20px 22px;
-      box-shadow: 0 12px 32px rgba(15, 58, 128, 0.07);
-      margin-bottom: 16px;
-    }
-    .russ-callout.tangerine { border-left-color: var(--tangerine); }
-    .russ-callout.cobalt { border-left-color: var(--cobalt); }
-    .russ-callout-tag {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--emerald);
-      margin-bottom: 6px;
-    }
-    .russ-callout.tangerine .russ-callout-tag { color: var(--tangerine-deep); }
-    .russ-callout.cobalt .russ-callout-tag { color: var(--cobalt); }
-    .russ-callout p { font-size: 0.92rem; color: #334155; }
-
-    /* Chapter 02: Free Chat Models + 44 Video/Image Models Grid */
-    .free-models-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 34px;
-    }
-    .free-model-card {
-      background: var(--navy-panel);
-      color: #f8fafc;
-      border-radius: 20px;
-      padding: 22px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .free-model-tag {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #ff9f73;
-    }
-    .free-model-card h3 { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
-    .free-model-card p { font-size: 0.86rem; color: #cbd5e1; line-height: 1.55; }
-
-    .models-showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
-    }
-    .model-showcase-card {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 10px 28px rgba(15, 58, 128, 0.06);
-      transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.28s ease;
-    }
-    .model-showcase-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(255, 107, 43, 0.5);
-      box-shadow: 0 18px 40px rgba(15, 58, 128, 0.12);
-    }
-    .model-showcase-card h3 { font-size: 1.02rem; font-weight: 800; color: var(--ink-dark); margin: 8px 0 6px; }
-    .model-showcase-card p { font-size: 0.86rem; color: var(--ink-muted); }
-    .model-card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .model-badge {
-      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(29, 112, 216, 0.1); color: var(--cobalt);
-    }
-    .model-cost { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--tangerine-deep); }
-
-    /* Chapter 03: 3-Step Workflow Cards */
-    .workflow-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-    }
-    .stack-card {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-top: 4px solid var(--cobalt);
-      border-radius: 20px;
-      padding: 26px;
-      box-shadow: 0 12px 32px rgba(15, 58, 128, 0.07);
-      transition: transform 0.28s var(--ease-out-expo);
-    }
-    .stack-card:nth-child(2) { border-top-color: var(--tangerine); }
-    .stack-card:nth-child(3) { border-top-color: var(--emerald); }
-    .stack-card:hover { transform: translateY(-4px); }
-    .stack-step {
-      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
-      letter-spacing: 0.16em; color: var(--cobalt); margin-bottom: 10px;
-    }
-    .stack-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; color: var(--ink-dark); }
-    .stack-card p { font-size: 0.9rem; color: var(--ink-muted); }
-
-    /* Chapter 05: Testimonials & Swiss FAQ Accordion */
-    .quotes-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 54px;
-    }
-    .quote-card {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-left: 4px solid var(--cobalt);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 10px 28px rgba(15, 58, 128, 0.06);
-    }
-    .quote-card p { font-size: 0.92rem; color: #334155; margin-bottom: 14px; }
-    .quote-author { font-size: 0.82rem; color: var(--ink-muted); }
-    .quote-author strong { display: block; color: var(--ink-dark); font-size: 0.9rem; }
-
-    .faq-list { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
-    .faq-item {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 8px 24px rgba(15, 58, 128, 0.05);
-    }
-    .faq-question {
-      width: 100%; text-align: left; padding: 18px 22px;
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      font-weight: 700; font-size: 0.98rem; color: var(--ink-dark);
-    }
-    .faq-answer {
-      max-height: 0; overflow: hidden;
-      transition: max-height 0.35s var(--ease-out-expo), padding 0.35s ease;
-      padding: 0 22px; font-size: 0.9rem; color: var(--ink-muted);
-    }
-    .faq-item.open .faq-answer { max-height: 360px; padding: 0 22px 18px; }
-
-    /* Page-45 Editorial Back-Cover CTA & Footer */
-    .backcover-footer {
-      background: linear-gradient(160deg, #0a4eb5 0%, #0f172a 62%, #070d19 100%);
-      color: #ffffff;
-      padding: 84px 0 42px;
-      border-top: 4px solid var(--tangerine);
-    }
-    .backcover-title {
-      font-size: clamp(2.2rem, 4.8vw, 3.8rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.04;
-      margin-bottom: 18px;
-    }
-    .backcover-title .serif-italic { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: #ffedd5; }
-    .footer-bottom {
-      margin-top: 48px;
-      padding-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-    }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
-    .footer-links a { color: #93c5fd; font-weight: 600; }
-    .footer-links a:hover { color: #ffffff; }
-
-    @media (max-width: 900px) {
-      .ch01-grid, .free-models-strip, .workflow-grid, .quotes-grid { grid-template-columns: 1fr; }
-      .counters-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
+/* Mobile Responsive (PDF Ch. 11 p. 35 — zero horizontal overflow, clean portrait stack) */
+@media (max-width: 900px) {
+  .nav-links, .chapter-pill { display: none; }
+  .story-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .story-inner.align-right .story-copy { order: 1; }
+  .story-inner.align-right .story-stage-gap { order: 2; min-height: 220px; }
+  .story-stage-gap { min-height: 240px; }
+  .editorial-grid-2, .backcover-cards { grid-template-columns: 1fr; }
+  .hero-drag-zone { width: 250px; height: 250px; }
+  .site-header { padding: 8px 12px; }
+  .hero-spec-bar { border-radius: 18px; padding: 12px 16px; font-size: 0.66rem; }
+}
 
     /* ===== PRESERVED STUDIO, CHAT, MODAL, LIVE VOICE & TASK ARTIFACT STYLES (100% INTACT) ===== */
     .studio-section {
@@ -2399,282 +2355,292 @@
       border: 1px solid rgba(148, 163, 184, 0.22);
       box-shadow: 0 28px 70px rgba(2, 6, 23, 0.55);
     }
+
+  
+.mobile-drawer {
+  position: fixed;
+  top: 72px;
+  left: 14px;
+  right: 14px;
+  z-index: 899;
+  background: rgba(8, 30, 82, 0.94);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 20px;
+  padding: 16px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.mobile-drawer.open { display: flex; }
+.mobile-nav-link {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+.mobile-nav-link:hover { background: rgba(255,255,255,0.14); }
+@media (max-width: 900px) {
+  #mobileMenuBtn { display: inline-flex !important; }
+}
+
   </style>
 </head>
 <body>
-  <!-- Smooth 3D Loading Curtain (PDF Ch. 06 & Ch. 12) -->
-  <div id="rogLoader" class="rog-loader" aria-hidden="true">
-    <img src="/logo.png" alt="ROGai" width="52" height="52" style="border-radius:14px;box-shadow:0 0 24px rgba(255,107,43,0.45);" />
-    <div class="rog-loader-label">ROGAISTUDIO · LOADING 3D STUDIO</div>
-    <div class="rog-loader-track"><div id="rogLoaderBar" class="rog-loader-bar"></div></div>
+  <!-- Smooth 3D Loading Curtain (Ch. 06 & 12) -->
+  <div id="rogLoader" class="loader" aria-live="polite">
+    <div class="loader-kicker">ROGAISTUDIO AI · INITIALIZING 3D WEBGL</div>
+    <div class="loader-track"><div id="rogLoaderBar" class="bar"></div></div>
   </div>
 
-  <!-- Fixed Interactive 3D WebGL Canvas behind real HTML sections -->
-  <canvas id="webgl" role="img" aria-label="Interactive 3D sculpture for Rogaistudio AI"></canvas>
-  <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
-  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+  <!-- Fixed Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+  </div>
 
-  <!-- Floating Swiss Editorial Header -->
+  <!-- Fixed Full-Viewport WebGL2 Canvas (Ch. 03, 04, 05 p. 19) -->
+  <canvas id="webgl" role="img" aria-label="Interactive 3D Rogaistudio sculpture responding to scroll, cursor, and drag"></canvas>
+
+  <!-- Static Poster Fallback when WebGL is unavailable (Ch. 11 p. 35) -->
+  <div class="webgl-poster-fallback" aria-hidden="true">
+    <div class="poster-orb"></div>
+  </div>
+
+  <!-- Floating Swiss Glass Navbar (Exact Nav Items Preserved) -->
   <header id="siteHeader" class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand-lockup" aria-label="rivalogaistudio Home">
-        <img src="/logo.png" alt="ROGai Logo" width="32" height="32" style="border-radius:9px;box-shadow:0 0 14px rgba(34,197,94,0.45);object-fit:cover;" />
-        <span>rivalogaistudio</span>
-        <span class="brand-tag">Rogaistudio</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#top">Home</a>
-        <a href="#studio" class="nav-chat-link" data-scroll-studio>Chat</a>
-        <a href="#story">About</a>
-        <a href="#models">Models</a>
-        <a href="#workflow">How it works</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-
-      <div class="header-actions">
-        <a href="/ROGai.apk" download="ROGai.apk" class="credit-pill header-desktop-only">Get App (APK)</a>
-        <button id="headerAdminBtn" type="button" class="credit-pill header-desktop-only" style="display:none;">Admin</button>
-        <button id="headerCreditsBtn" type="button" class="credit-pill header-desktop-only" aria-label="View credits and promo codes">
-          <span class="credit-dot"></span>
-          <span id="headerCreditsText">Sign in • 200 Free</span>
-        </button>
-        <button id="headerGenerateBtn" type="button" class="btn btn-primary btn-sm magnetic" data-scroll-studio>
-          Let's Generate
-        </button>
-        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
-      </div>
+    <a href="#home" class="brand-link">
+      <img src="/logo.png" alt="Rogaistudio AI Logo" width="30" height="30" />
+      <span>Rogaistudio AI</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#home">Home</a>
+      <a href="#studio" id="navChatLink">Chat</a>
+      <a href="#about">About</a>
+      <a href="#models">Models</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <span id="scrollChapterLabel" class="chapter-pill">00 · HERO</span>
+      <button id="headerAdminBtn" type="button" class="nav-ghost-btn" style="display:none;">Admin</button>
+      <button id="headerCreditsBtn" type="button" class="nav-ghost-btn"><span id="headerCreditsText">Sign in</span></button>
+      <a href="#studio" class="nav-cta-btn" style="text-decoration:none;" data-scroll-studio>Open Studio</a>
+      <button id="mobileMenuBtn" type="button" class="nav-ghost-btn" aria-label="Open menu" style="display:none;">☰</button>
     </div>
   </header>
 
-  <!-- Mobile Drawer -->
+  <!-- Mobile Navigation Drawer -->
   <div id="mobileDrawer" class="mobile-drawer" aria-label="Mobile menu">
-    <a href="#top" class="mobile-nav-link">Home</a>
-    <a href="#studio" class="mobile-nav-link" data-scroll-studio>Chat &amp; AI Studio</a>
-    <a href="#story" class="mobile-nav-link">01 · About</a>
-    <a href="#models" class="mobile-nav-link">02 · Models</a>
-    <a href="#workflow" class="mobile-nav-link">03 · How it works</a>
-    <a href="#faq" class="mobile-nav-link">05 · FAQ</a>
-    <a href="/ROGai.apk" download="ROGai.apk" class="btn btn-outline-dark btn-sm">Download ROGai.apk</a>
-    <button id="mobileCreditsBtn" type="button" class="btn btn-primary btn-sm">Credits &amp; Promo Code</button>
+    <a href="#home" class="mobile-nav-link">Home</a>
+    <a href="#studio" class="mobile-nav-link">Chat &amp; Studio</a>
+    <a href="#about" class="mobile-nav-link">About</a>
+    <a href="#models" class="mobile-nav-link">Models</a>
+    <a href="#how" class="mobile-nav-link">How it works</a>
+    <a href="#faq" class="mobile-nav-link">FAQ</a>
+    <button id="mobileCreditsBtn" type="button" class="nav-cta-btn" style="width:100%;margin-top:8px;">Sign in / Credits</button>
   </div>
 
-  <!-- HERO: Full-Viewport Cobalt-Azure Sky + Interactive 3D Stage + Live Configurator -->
-  <section id="top" class="hero">
-    <div class="hero-orbital-ring" aria-hidden="true">
-      <svg class="hero-orbital-cursor" width="28" height="28" viewBox="0 0 24 24" fill="#ffffff" stroke="#0f172a" stroke-width="1.6">
-        <path d="M4 3l7.2 17.5 2.6-6.2 6.2-2.6L4 3z"/>
-      </svg>
-    </div>
+  <!-- SCROLL-DRIVEN 3D STORY CONTENT (Transparent 100vh chapters over fixed #webgl) -->
+  <main class="scroll-story content">
 
-    <div class="container hero-grid">
-      <div>
-        <div class="hero-kicker">ROGAISTUDIO · 3D AI EDITION · 2026</div>
-        <h1 class="hero-title" data-split="chars">
-          Build AI worlds<br />
-          <span class="serif-italic">that actually feel alive.</span>
-        </h1>
-        <p class="hero-sub">
-          Free unlimited AI Chat (ROG Flash 1.1, Hydrogen &amp; Argon), playable Task Mode games, Live Voice calls, and 44 open-source Video &amp; Image models—starting with 200 free credits.
-        </p>
-        <div class="hero-cta-row">
-          <button type="button" class="btn btn-primary magnetic" data-scroll-studio>
-            Open Live Studio
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-          </button>
-          <a href="#models" class="btn btn-secondary magnetic">Explore 44 Models</a>
-          <a href="/ROGai.apk" download="ROGai.apk" class="btn btn-secondary magnetic">Get Android APK</a>
-        </div>
-
-        <!-- Live Interactive 3D Material & Shape Configurator (PDF Ch. 04, Ch. 07, Project 03 p.44) -->
-        <div class="hero-3d-configurator" aria-label="Interactive 3D Sculpture Configurator">
-          <div class="cfg-row">
-            <span class="cfg-label">3D Material</span>
-            <div class="cfg-pills">
-              <button type="button" class="cfg-swatch active" data-3d-mat="tangerine"><span class="swatch-dot" style="background:#ff6b2b;"></span>Tangerine</button>
-              <button type="button" class="cfg-swatch" data-3d-mat="chrome"><span class="swatch-dot" style="background:#e2e8f0;"></span>Chrome</button>
-              <button type="button" class="cfg-swatch" data-3d-mat="glass"><span class="swatch-dot" style="background:#7dd3fc;"></span>Glass</button>
-              <button type="button" class="cfg-swatch" data-3d-mat="holo"><span class="swatch-dot" style="background:#c4b5fd;"></span>Holo</button>
-              <button type="button" class="cfg-swatch" data-3d-mat="clay"><span class="swatch-dot" style="background:#fde68a;"></span>Clay</button>
-            </div>
-          </div>
-          <div class="cfg-row">
-            <span class="cfg-label">3D Shape</span>
-            <div class="cfg-pills">
-              <button type="button" class="cfg-swatch active" data-3d-shape="knot">Torus Knot</button>
-              <button type="button" class="cfg-swatch" data-3d-shape="sphere">Sphere</button>
-              <button type="button" class="cfg-swatch" data-3d-shape="cube">Prism Cube</button>
-              <button type="button" class="cfg-swatch" data-3d-shape="ico">Icosahedron</button>
-            </div>
-          </div>
-          <div class="cfg-row">
-            <span class="cfg-label">Lighting &amp; GLB</span>
-            <div class="cfg-pills">
-              <button type="button" class="cfg-swatch active" data-3d-light="sky">Sky</button>
-              <button type="button" class="cfg-swatch" data-3d-light="sunset">Sunset</button>
-              <button type="button" class="cfg-swatch" data-3d-light="studio">Studio</button>
-              <label class="cfg-swatch" style="cursor:pointer;">📦 Load .glb<input id="heroGlbInput" type="file" accept=".glb,.gltf" style="display:none;" /></label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Contained Interactive Drag-to-Spin 3D Stage (Ch. 05 p.16 — never traps mobile scroll!) -->
-      <div id="hero3dDragZone" class="hero-drag-zone" title="Drag to rotate 3D sculpture">
-        <div class="webgl-poster-fallback">
-          <strong style="display:block;font-size:1.1rem;margin-bottom:6px;">Rogaistudio 3D Studio</strong>
-          <span style="font-size:0.84rem;opacity:0.9;">WebGL hardware acceleration is off on this device — all AI Chat, Task Mode &amp; 44 Models remain 100% ready below.</span>
-        </div>
-        <div class="hero-3d-hint">
-          <span class="hint-pulse"></span>
-          <span>Drag to spin · Tilt cursor · <strong id="hero3dPerfHud">60 FPS · WebGL</strong></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Frosted White Specification Pill Bar (PDF Cover) -->
-    <div class="container">
-      <div class="hero-spec-bar">
-        <span>THREE.JS · GSAP · LENIS · <span class="spec-accent">ROG FLASH 1.1 · HYDROGEN · ARGON</span></span>
-        <span>44 VIDEO &amp; IMAGE MODELS · LIVE VOICE · TASK MODE · ANDROID APK</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Midnight-Navy Velocity Marquee -->
-  <div class="marquee-wrap" aria-hidden="true">
-    <div id="marqueeTrack" class="marquee-track">
-      <div class="marquee-item"><span>ROG FLASH 1.1</span><span class="marquee-dot">&#9670;</span><span>ROG HYDROGEN</span><span class="marquee-dot">&#9670;</span><span>ROG ARGON</span><span class="marquee-dot">&#9670;</span><span>WAN 2.2 14B VIDEO</span><span class="marquee-dot">&#9670;</span><span>FLUX.1 SCHNELL</span><span class="marquee-dot">&#9670;</span><span>PLAYABLE TASK GAMES</span><span class="marquee-dot">&#9670;</span><span>200 FREE CREDITS</span><span class="marquee-dot">&#9670;</span></div>
-      <div class="marquee-item"><span>ROG FLASH 1.1</span><span class="marquee-dot">&#9670;</span><span>ROG HYDROGEN</span><span class="marquee-dot">&#9670;</span><span>ROG ARGON</span><span class="marquee-dot">&#9670;</span><span>WAN 2.2 14B VIDEO</span><span class="marquee-dot">&#9670;</span><span>FLUX.1 SCHNELL</span><span class="marquee-dot">&#9670;</span><span>PLAYABLE TASK GAMES</span><span class="marquee-dot">&#9670;</span><span>200 FREE CREDITS</span><span class="marquee-dot">&#9670;</span></div>
-    </div>
-  </div>
-
-  <!-- CHAPTER 01: WHY ROGAISTUDIO -->
-  <section id="story" class="chapter-section">
-    <div class="container">
-      <div class="chapter-head">
-        <div>
-          <div class="chapter-num-outline" aria-hidden="true">01</div>
-          <div class="chapter-eyebrow">CHAPTER 01 / 05 · WHY ROGAISTUDIO</div>
-          <h2 class="chapter-title">One creative engine. <span class="serif-italic">Zero clutter.</span></h2>
-          <div class="topic-pills">
-            <span class="topic-pill">Free Unlimited Chat</span>
-            <span class="topic-pill">Playable Task Mode</span>
-            <span class="topic-pill">20-Page Vision OCR</span>
-            <span class="topic-pill">44 Video &amp; Image Models</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="ch01-grid">
-        <div>
-          <p id="storyParagraph" style="font-size:1.12rem;line-height:1.72;color:#1e293b;font-weight:500;">
-            Open-source AI moves fast, yet most tools scatter chat, coding, vision scanning, video generation, and image synthesis across five different apps. rivalogaistudio unites every workflow into one calm, 60fps interactive 3D studio—on desktop and Android.
+    <!-- 00 · HERO (PDF Cover Page 1 Aesthetic) -->
+    <section id="home" class="story-section hero-section">
+      <div class="story-inner">
+        <div class="story-copy">
+          <div class="hero-kicker">ROGAISTUDIO AI · INTERACTIVE 3D EDITION · 2026</div>
+          <h1 class="hero-title">
+            Build with AI
+            <span class="serif-italic">that actually feels alive.</span>
+          </h1>
+          <p class="hero-sub">
+            Three unlimited free AI chat minds, 44 video &amp; image studio engines, playable HTML5 game generation in Task Mode, Gemma-4 Vision OCR, and Live Voice — paired with a real 60fps interactive 3D web experience.
           </p>
-          <div class="counters-row">
-            <div class="counter-box">
-              <div class="counter-val" data-count="44">44</div>
-              <div class="counter-label">Video &amp; Image Models</div>
+          <div class="hero-cta-row">
+            <a href="#studio" class="btn-hero-primary">Launch AI Studio →</a>
+            <a href="#studio" id="heroOpenChatBtn" class="btn-hero-glass">Open Free Chat</a>
+            <a href="/ROGai.apk" download="ROGai.apk" data-apk-sha256="601b25324a606943" class="btn-hero-glass">⬇ ROGai.apk v5.0</a>
+          </div>
+
+          <!-- Live 3D Material, Shape, Lighting & .glb Configurator (Ch. 06 & 07) -->
+          <div class="config-dock" aria-label="Interactive 3D Scene Configurator">
+            <div class="config-row">
+              <span class="config-label">Material</span>
+              <button type="button" class="cfg-chip is-active" data-3d-mat="tangerine">Tangerine</button>
+              <button type="button" class="cfg-chip" data-3d-mat="chrome">Chrome</button>
+              <button type="button" class="cfg-chip" data-3d-mat="glass">Glass</button>
+              <button type="button" class="cfg-chip" data-3d-mat="holo">Holo</button>
+              <button type="button" class="cfg-chip" data-3d-mat="clay">Clay</button>
             </div>
-            <div class="counter-box">
-              <div class="counter-val" data-count="3">3</div>
-              <div class="counter-label">Free Unlimited Chat AI</div>
+            <div class="config-row">
+              <span class="config-label">Shape</span>
+              <button type="button" class="cfg-chip is-active" data-3d-shape="knot">Torus Knot</button>
+              <button type="button" class="cfg-chip" data-3d-shape="sphere">Sphere</button>
+              <button type="button" class="cfg-chip" data-3d-shape="cube">Prism Cube</button>
+              <button type="button" class="cfg-chip" data-3d-shape="ico">Icosahedron</button>
+              <label class="cfg-upload-label" title="Load any .glb 3D model with Box3 auto-fit">
+                📦 Load .glb
+                <input id="heroGlbInput" type="file" accept=".glb,.gltf" />
+              </label>
             </div>
-            <div class="counter-box">
-              <div class="counter-val" data-count="200">200</div>
-              <div class="counter-label">Free Starter Credits</div>
+            <div class="config-row">
+              <span class="config-label">Lighting</span>
+              <button type="button" class="cfg-chip is-active" data-3d-light="sky">Sky ACES</button>
+              <button type="button" class="cfg-chip" data-3d-light="sunset">Sunset AgX</button>
+              <button type="button" class="cfg-chip" data-3d-light="studio">Studio Neutral</button>
             </div>
           </div>
-          <button type="button" class="btn btn-primary magnetic" data-scroll-studio>Launch Studio Workspace →</button>
         </div>
 
-        <div>
-          <div class="russ-callout">
-            <div class="russ-callout-tag">FREE UNLIMITED CHAT &amp; LIVE VOICE</div>
-            <p>Switch seamlessly between <strong>ROG Flash 1.1</strong>, <strong>ROG Hydrogen</strong>, and <strong>ROG Argon</strong> with live web citations, multilingual Live Voice calls (English, Hindi, Bengali, Hinglish), and Cross-Chat Memory.</p>
-          </div>
-          <div class="russ-callout tangerine">
-            <div class="russ-callout-tag">PLAYABLE TASK MODE BUILDER</div>
-            <p>Ask for a Snake game, racing game, calculator, website, animated <code>.webm</code> video, or Word <code>.docx</code> report—Task Mode runs games live right inside the chat with fullscreen play and instant download.</p>
-          </div>
-          <div class="russ-callout cobalt">
-            <div class="russ-callout-tag">SIGNED ANDROID APP (ROGAI v5.0.0)</div>
-            <p>Take your synced Google account, camera book-page Vision scanner, voice dictation, Live Voice call, and playable games anywhere with the lightweight 141 KB <code>ROGai.apk</code>.</p>
+        <!-- Open Transparent Stage with Contained Drag-to-Spin + Orbital Ring -->
+        <div class="story-stage-gap">
+          <div id="hero3dDragZone" class="hero-drag-zone" title="Drag to rotate 3D sculpture or click to spin">
+            <div class="orbital-ring" aria-hidden="true">
+              <svg class="orbital-cursor" viewBox="0 0 24 24" fill="none">
+                <path d="M5 3L19 12.5L12.2 14L9.2 20.5L5 3Z" fill="#ffffff" stroke="#0b1224" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span id="hero3dPerfHud" class="perf-hud-pill">60 FPS · WebGL2</span>
+            <span class="drag-hint-pill">↔ Drag to rotate · Scroll to animate</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- CHAPTER 02: PICK YOUR ENGINE (3 FREE CHAT + 44 STUDIO MODELS) -->
-  <section id="models" class="chapter-section" style="background:linear-gradient(180deg, rgba(234,242,255,0.95), rgba(243,248,255,0.95));">
-    <div class="container">
-      <div class="chapter-head">
-        <div>
-          <div class="chapter-num-outline" aria-hidden="true">02</div>
-          <div class="chapter-eyebrow">CHAPTER 02 / 05 · MODEL ROSTER</div>
-          <h2 class="chapter-title">Pick your <span class="serif-italic">engine.</span></h2>
-          <p class="chapter-sub">Three free unlimited chat &amp; reasoning models on Cloudflare Edge AI, plus 44 curated open-source Video &amp; Image generation models.</p>
-        </div>
-        <button type="button" class="btn btn-outline-dark" data-scroll-studio>Try Models Live →</button>
+      <!-- PDF Cover Bottom Frosted Spec Pill Bar -->
+      <div class="hero-spec-bar">
+        <span>ROG FLASH 1.1 · ROG HYDROGEN · ROG ARGON · 44 STUDIO MODELS</span>
+        <span>FREE UNLIMITED CHAT · ANDROID APK v5.0 · 60FPS WEBGL2</span>
       </div>
+    </section>
 
-      <div class="free-models-strip">
-        <div class="free-model-card">
-          <span class="free-model-tag">FAST · FREE UNLIMITED</span>
-          <h3>⚡ ROG Flash 1.1</h3>
-          <p>Instant responses, fast web research, Hinglish/Hindi/Bengali fluency, and snappy Task Mode app &amp; game generation.</p>
+    <!-- 01 · ABOUT / STACK (PDF Ch. 01 p. 4 — 3D Hero + 4 Companion Sculptures Glide LEFT) -->
+    <section id="about" class="story-section">
+      <div class="story-inner align-right">
+        <div class="story-copy">
+          <span class="chapter-num">01</span>
+          <div class="chapter-kicker">CHAPTER 01 · WHY ROGAISTUDIO</div>
+          <h2 class="chapter-heading">Pick your <span class="serif-italic">AI stack.</span></h2>
+          <p class="chapter-lead">
+            Built on Cloudflare Pages, Workers AI, and D1 SQLite — zero bloated middlemen, instant global edge speed, and real open-source multimodal power in both your browser and Android app.
+          </p>
+          <div class="editorial-grid-2">
+            <div class="editorial-mini">
+              <h3>3 Unlimited Free Minds</h3>
+              <p>ROG Flash 1.1, ROG Hydrogen, and two-pass ROG Argon run free with web research, Vision OCR, and Cross-Chat Memory.</p>
+            </div>
+            <div class="editorial-mini">
+              <h3>44 Video &amp; Image Engines</h3>
+              <p>Text-to-Video, Image-to-Video, and FLUX.1 Schnell image generation with 200 free starter credits on Google sign-in.</p>
+            </div>
+            <div class="editorial-mini">
+              <h3>Playable Task Mode</h3>
+              <p>Ask for an interactive HTML5 game or app and play it live in fullscreen right inside the workspace or Android app.</p>
+            </div>
+            <div class="editorial-mini">
+              <h3>Loudspeaker-Safe Live Voice</h3>
+              <p>Natural multilingual English, Hindi, Hinglish &amp; Bengali voice calls with zero speaker self-interruption.</p>
+            </div>
+          </div>
+          <div class="p19-callout">
+            <div class="p19-callout-tag">REAL TEXT STAYS REAL · 60FPS BUDGET</div>
+            <p>Every headline, model card, and studio button stays crisp HTML above the fixed WebGL2 canvas — screen-reader friendly, SEO indexable, and capped at 2× DPR (1.5× mobile) so it runs smoothly even on 4 GB RAM PCs and budget Android phones.</p>
+          </div>
         </div>
-        <div class="free-model-card">
-          <span class="free-model-tag">BALANCED · VISION &amp; DOCS</span>
-          <h3>🧪 ROG Hydrogen</h3>
-          <p>Powered by Gemma 4 26B for careful 20-page Vision OCR, detailed handwriting/equation reading, and multi-source synthesis.</p>
-        </div>
-        <div class="free-model-card">
-          <span class="free-model-tag">DEEP TWO-PASS VERIFICATION</span>
-          <h3>🔬 ROG Argon</h3>
-          <p>Two-pass precision reasoning (Pass 1 verification plan + Pass 2 final answer) for hard math, science, and complex code.</p>
-        </div>
+        <div class="story-stage-gap" aria-hidden="true"></div>
       </div>
+    </section>
 
-      <div id="modelsShowcaseGrid" class="models-showcase-grid"></div>
-    </div>
-  </section>
-
-  <!-- CHAPTER 03: HOW IT WORKS (3-STEP SCROLL STORY) -->
-  <section id="workflow" class="chapter-section">
-    <div class="container">
-      <div class="chapter-head">
-        <div>
-          <div class="chapter-num-outline" aria-hidden="true">03</div>
-          <div class="chapter-eyebrow">CHAPTER 03 / 05 · WORKFLOW</div>
-          <h2 class="chapter-title">From idea to live creation <span class="serif-italic">in 3 steps.</span></h2>
+    <!-- 02 · MODELS SHOWCASE (3D Hero Swings RIGHT) -->
+    <section id="models" class="story-section">
+      <div class="story-inner">
+        <div class="story-copy">
+          <span class="chapter-num">02</span>
+          <div class="chapter-kicker">CHAPTER 02 · INTELLIGENCE &amp; MEDIA</div>
+          <h2 class="chapter-heading">Three free minds. <span class="serif-italic">Forty-four engines.</span></h2>
+          <p class="chapter-lead">
+            Switch seamlessly between instant everyday chat, deep two-pass verification, and 44 curated video &amp; image generation models without leaving a single workspace.
+          </p>
+          <div class="model-tier-list">
+            <div class="model-tier-card">
+              <div>
+                <h3>ROG Flash 1.1</h3>
+                <p>Ultra-fast everyday chat, coding, homework help, and inline FLUX.1 Schnell image creation.</p>
+              </div>
+              <span class="model-badge">FREE · UNLIMITED</span>
+            </div>
+            <div class="model-tier-card">
+              <div>
+                <h3>ROG Hydrogen</h3>
+                <p>Balanced reasoning, live web research, 20-page PDF/image Gemma-4 Vision OCR, and Task Mode builds.</p>
+              </div>
+              <span class="model-badge">FREE · UNLIMITED</span>
+            </div>
+            <div class="model-tier-card">
+              <div>
+                <h3>ROG Argon</h3>
+                <p>Two-pass deep verification engine — drafts a verification plan first, then synthesizes a high-precision answer.</p>
+              </div>
+              <span class="model-badge">2-PASS PRECISION</span>
+            </div>
+            <div class="model-tier-card">
+              <div>
+                <h3>44 Video &amp; Image Studio Models</h3>
+                <p>Includes ROG Flash 15s Text-to-Video, Image-to-Video, FLUX, and custom Hugging Face Spaces with 200 starter credits.</p>
+              </div>
+              <span class="model-badge">200 FREE CREDITS</span>
+            </div>
+          </div>
+          <a href="#studio" class="btn-hero-primary" style="display:inline-block;">Try All Models in Studio →</a>
         </div>
+        <div class="story-stage-gap" aria-hidden="true"></div>
       </div>
+    </section>
 
-      <div class="workflow-grid">
-        <article class="stack-card">
-          <div class="stack-step">STEP 01 · AUTHENTICATE</div>
-          <h3>Sign in with Google</h3>
-          <p>One-click official Google OAuth with secure HttpOnly sessions, 200 free starter credits, and instant cross-device chat sync.</p>
-        </article>
-        <article class="stack-card">
-          <div class="stack-step">STEP 02 · CHOOSE MODE</div>
-          <h3>Chat, Task, Video or Image</h3>
-          <p>Pick Chat Mode for research, Vision OCR, and FLUX images; Task Mode for playable games &amp; docs; or Video/Image tabs for 44 studio models.</p>
-        </article>
-        <article class="stack-card">
-          <div class="stack-step">STEP 03 · CREATE &amp; EXPORT</div>
-          <h3>Play, Download &amp; Sync</h3>
-          <p>Play games full-screen right inside the chat, export HD <code>.webm</code> videos, <code>.docx</code> Word files, or continue seamlessly on the Android app.</p>
-        </article>
+    <!-- 03 · HOW IT WORKS (3D Hero Glides LEFT) -->
+    <section id="how" class="story-section">
+      <div class="story-inner align-right">
+        <div class="story-copy">
+          <span class="chapter-num">03</span>
+          <div class="chapter-kicker">CHAPTER 03 · WORKFLOW</div>
+          <h2 class="chapter-heading">From prompt to <span class="serif-italic">live creation.</span></h2>
+          <p class="chapter-lead">
+            Zero local installs, zero API key headaches. Open the workspace below or install the signed Android APK to start creating in seconds.
+          </p>
+          <div class="step-stack">
+            <div class="step-card">
+              <span class="step-num">01</span>
+              <div>
+                <h3>Open Free Chat or Sign In with Google</h3>
+                <p>Start chatting immediately with ROG Flash 1.1, Hydrogen, or Argon — or sign in with Google (secure RS256 OIDC + PKCE) to unlock 200 free studio credits and synced Cross-Chat Memory.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">02</span>
+              <div>
+                <h3>Create Games, Images, Videos &amp; OCR</h3>
+                <p>Switch to Task Mode for playable single-file HTML5 games with Fullscreen mode, upload up to 20 pages for Gemma-4 Vision OCR, or launch a multilingual Live Voice call.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">03</span>
+              <div>
+                <h3>Take It Anywhere with ROGai.apk v5.0</h3>
+                <p>Download the signed Android app (SHA-256 verified) for native voice calls, instant game previews, and full mobile studio access on the go.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="story-stage-gap" aria-hidden="true"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CHAPTER 04: THE LIVE AI STUDIO (100% UNCHANGED GENERATION, MODEL BAR & CHAT WORKSPACE!) -->
+    <!-- 04 · UNCHANGED #studio WORKSPACE (Midnight Navy Frame, 100% Intact) -->
+    <div class="studio-chapter-wrap">
+      <div class="studio-chapter-header">
+        <span class="chapter-num">04</span>
+        <div class="chapter-kicker">CHAPTER 04 · LIVE WORKSPACE</div>
+        <h2 class="chapter-heading">The live <span class="serif-italic">AI studio.</span></h2>
+      </div>
   <section id="studio" class="studio-section" data-bg="#151e1d">
     <div class="container">
       <div class="section-head" style="margin-bottom: 32px;">
@@ -2926,78 +2892,76 @@
     </div>
   </section>
 
-  <!-- 7. Testimonials -->
-
-  <!-- CHAPTER 05: CREATOR VOICES & SWISS FAQ -->
-  <section id="faq" class="chapter-section">
-    <div class="container">
-      <div class="chapter-head">
-        <div>
-          <div class="chapter-num-outline" aria-hidden="true">05</div>
-          <div class="chapter-eyebrow">CHAPTER 05 / 05 · REVIEWS &amp; FAQ</div>
-          <h2 class="chapter-title">Everything you <span class="serif-italic">need to know.</span></h2>
-        </div>
-      </div>
-
-      <div class="quotes-grid">
-        <blockquote class="quote-card">
-          <p>"Having ROG Flash 1.1, playable HTML5 games in Task Mode, and Wan 2.2 video generation in one workspace saves me hours every week."</p>
-          <footer class="quote-author"><strong>Aarav M.</strong>Short-Form Video Creator</footer>
-        </blockquote>
-        <blockquote class="quote-card" style="border-left-color:var(--tangerine);">
-          <p>"The 20-page Vision scanner reads handwritten math notebooks cleanly and the Android app syncs every single chat automatically."</p>
-          <footer class="quote-author"><strong>Meera S.</strong>Independent Art Director</footer>
-        </blockquote>
-        <blockquote class="quote-card" style="border-left-color:var(--emerald);">
-          <p>"Smooth 60fps 3D on my laptop without lagging, and Live Voice works cleanly in Hinglish without cutting itself off."</p>
-          <footer class="quote-author"><strong>Rohan K.</strong>Motion Designer</footer>
-        </blockquote>
-      </div>
-
-      <div class="faq-list">
-        <div class="faq-item">
-          <button type="button" class="faq-question"><span>Are ROG Flash 1.1, ROG Hydrogen, and ROG Argon really free?</span><span>+</span></button>
-          <div class="faq-answer">Yes—all three chat models run unlimited for free inside Rogaistudio AI, including web research, Vision OCR, Task Mode playable games, and Live Voice calls.</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-question"><span>How do the 200 free starter credits work?</span><span>+</span></button>
-          <div class="faq-answer">Sign in with your Google account to receive 200 free starter credits for the 44 open-source Video &amp; Image studio models (4–35 credits per run). You can also redeem promo codes anytime.</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-question"><span>How do I play games built in Task Mode?</span><span>+</span></button>
-          <div class="faq-answer">Switch to Task Mode and ask for any game (like Snake, Flappy Bird, or Racing). Rogaistudio launches a live playable preview right in the chat with Restart, Play Fullscreen, and Download HTML buttons—on both Web and Android.</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-question"><span>How do I install the ROGai Android App?</span><span>+</span></button>
-          <div class="faq-answer">Tap <strong>Get App (APK)</strong> in the header or inside the Chat sidebar to download the signed <code>ROGai.apk</code> (v5.0.0) and install it directly on Android 7.0+.</div>
-        </div>
-      </div>
     </div>
-  </section>
 
-  <!-- PAGE-45 EDITORIAL BACK-COVER CTA & FOOTER -->
-  <footer class="backcover-footer">
-    <div class="container">
-      <div class="chapter-eyebrow" style="color:#ffedd5;">THAT'S THE STUDIO · ROGAISTUDIO 2026</div>
-      <h2 class="backcover-title">Now go create something<br /><span class="serif-italic">people stop scrolling for.</span></h2>
-      <div class="hero-cta-row" style="margin-top:22px;">
-        <button type="button" class="btn btn-primary magnetic" data-scroll-studio>Open AI Studio</button>
-        <a href="/ROGai.apk" download="ROGai.apk" class="btn btn-secondary magnetic">Download ROGai.apk (v5.0.0)</a>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 rivalogaistudio (Rogaistudio AI). Built with Three.js, GSAP, Lenis &amp; Cloudflare Workers AI.</span>
-        <div class="footer-links">
-          <a href="/privacy.html">Privacy</a>
-          <a href="/terms.html">Terms</a>
-          <a href="/licenses.html">Licenses</a>
-          <a href="/contact.html">Contact</a>
+    <!-- 05 · REVIEWS, FAQ & LIVE 3D TELEMETRY (3D Hero Glides RIGHT) -->
+    <section id="faq" class="story-section">
+      <div class="story-inner">
+        <div class="story-copy">
+          <span class="chapter-num">05</span>
+          <div class="chapter-kicker">CHAPTER 05 · CREATORS &amp; FAQ</div>
+          <h2 class="chapter-heading">Built for <span class="serif-italic">creators.</span></h2>
+          <div class="editorial-card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:0.9rem;">Live WebGL2 Performance Telemetry (Ch. 10)</strong>
+              <span id="perfCardTelemetry" style="font-family:var(--font-mono);font-size:0.74rem;color:#0369a1;background:#e0f2fe;padding:4px 10px;border-radius:999px;">60 FPS · &lt;100 calls</span>
+            </div>
+            <p style="margin:0;font-size:0.84rem;color:var(--slate-body);line-height:1.5;">
+              Self-hosted Three.js r169 ES Modules, RoomEnvironment PMREM lighting, Fake Blob Shadow, GSAP ScrollTrigger + Lenis momentum scrolling, and automatic off-screen IntersectionObserver pause.
+            </p>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Are ROG Flash 1.1, Hydrogen, and Argon really free &amp; unlimited? <span>+</span></summary>
+              <p>Yes — all three chat models run unlimited for free inside Rogaistudio AI, including web research, Gemma-4 Vision OCR, Task Mode playable games, inline FLUX image generation, and Live Voice calls.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do the 200 free studio credits work for the 44 video/image models? <span>+</span></summary>
+              <p>Sign in with your Google account to receive 200 starter credits automatically. Use them across all 44 video and image generation models or add your own Hugging Face Space ID.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Does the 3D scene slow down phones or 4 GB RAM PCs? <span>+</span></summary>
+              <p>No — DPR is capped at 1.5× on mobile (2× desktop), shadows use a zero-cost Fake Blob Shadow, rendering pauses automatically when off-screen or tab-hidden, and devices without WebGL cleanly show the static poster fallback.</p>
+            </details>
+          </div>
         </div>
+        <div class="story-stage-gap" aria-hidden="true"></div>
       </div>
-    </div>
-  </footer>
+    </section>
 
-  <!-- PRESERVED MODALS, TOAST, LIVE VOICE OVERLAY & CROSS-CHAT MEMORY DRAWER (100% INTACT) -->
-  <!-- Modal 1: Official Google Sign-In with Terms & Privacy Acceptance Gate -->
+    <!-- 06 · BACK COVER FINALE (PDF Page 45 Verbatim Aesthetic — 3D Hero Arrives Center-Stage) -->
+    <footer id="backcover" class="backcover-section">
+      <div class="chapter-kicker">THAT'S ROGAISTUDIO AI</div>
+      <h2 class="chapter-heading" style="max-width:740px;font-size:clamp(2.4rem,5vw,4.2rem);">
+        Now go build something <span class="serif-italic">people stop scrolling for.</span>
+      </h2>
+      <p class="chapter-lead" style="max-width:560px;">
+        Launch the AI studio, open unlimited free chat, or install the signed Android app — everything runs live on Cloudflare's global edge.
+      </p>
+      <div class="backcover-cards">
+        <a href="#studio" class="backcover-card">
+          <div class="bc-tag">CREATE</div>
+          <h3>Open AI Studio</h3>
+          <p>44 video/image engines, playable HTML5 games, and Vision OCR.</p>
+        </a>
+        <a href="/ROGai.apk" download="ROGai.apk" class="backcover-card">
+          <div class="bc-tag">ANDROID · v5.0</div>
+          <h3>Download ROGai.apk</h3>
+          <p>Signed APK with loudspeaker-safe Live Voice &amp; fullscreen games.</p>
+        </a>
+        <a href="#home" class="backcover-card">
+          <div class="bc-tag">3D PLAYGROUND</div>
+          <h3>Back to Top</h3>
+          <p>Swap materials, shapes, lighting moods, or load your own .glb.</p>
+        </a>
+      </div>
+      <p style="margin-top:34px;font-family:var(--font-mono);font-size:0.72rem;opacity:0.82;">
+        <button id="footerPromoBtn" type="button" class="nav-ghost-btn" style="margin-bottom:14px;">Redeem Promo Code / Account</button><br/>© 2026 Rogaistudio AI (rivalogaichat) · Signed APK SHA-256: 601b25324a606943
+      </p>
+    </footer>
+  </main>
+
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-card">
       <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close sign in dialog">&times;</button>
@@ -3220,11 +3184,12 @@
   </div>
 
 
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="/task-engine.js?v=7.1" defer></script>
-  <script src="/chat.js?v=7.1" defer></script>
+  <script src="/task-engine.js?v=8.0" defer></script>
+  <script src="/chat.js?v=8.0" defer></script>
   <script src="/rog-video-engine.js" defer></script>
-  <script src="/scene3d.js?v=7.1" defer></script>
-  <script src="/app.js?v=7.1" defer></script>
+  <script type="module" src="/scene3d.js?v=8.0"></script>
+  <script src="/app.js?v=8.0" defer></script>
 </body>
 </html>
