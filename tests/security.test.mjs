@@ -666,3 +666,144 @@ test('v8.0 Self-hosted Three.js + GSAP + ScrollTrigger + Lenis + Transparent Scr
   assert.ok(html.includes('scroll-story content') && html.includes('id="studio"') && html.includes('id="scrollProgressBar"'));
   assert.ok(s3d.includes('scrollRig') && s3d.includes('parallaxRig') && s3d.includes('dragRig') && s3d.includes('ScrollTrigger'));
 });
+
+import { onRequestGet as pluginsCatalogGet } from '../functions/api/plugins/catalog.js';
+import { onRequestGet as pluginsDownloadGet } from '../functions/api/plugins/download.js';
+import { onRequest as textGardenRoot } from '../functions/text-garden.js';
+import { onRequest as textGardenCatchAll } from '../functions/text-garden/[[path]].js';
+import { onRequest as privateAssetsGate } from '../functions/private-assets/[[path]].js';
+
+function makeMockAuthDb({ isOwner }) {
+  return {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async first() {
+              if (sql.includes('FROM sessions')) {
+                return {
+                  session_id: 'sess-1',
+                  session_created_at: '2026-12-23T00:00:00Z',
+                  session_expires_at: '2027-01-23T00:00:00Z',
+                  user_id: isOwner ? 'owner-1' : 'user-2',
+                  google_sub: isOwner ? 'sub-owner' : 'sub-regular',
+                  email: isOwner ? 'owner@example.com' : 'regular@example.com',
+                  display_name: isOwner ? 'Owner' : 'Regular User',
+                  profile_image: '',
+                  credit_balance: isOwner ? 999999 : 200,
+                  account_status: 'active',
+                  role: isOwner ? 'owner' : 'user',
+                  is_owner: isOwner ? 1 : 0
+                };
+              }
+              return null;
+            },
+            async run() { return { meta: { changes: 1 } }; },
+            async all() { return { results: [] }; }
+          };
+        },
+        async first() {
+          if (sql.includes('FROM admin_settings')) {
+            return { owner_google_sub: 'sub-owner' };
+          }
+          return null;
+        }
+      };
+    }
+  };
+}
+
+test('v9.0 Strict Server-Side Owner-Only Lock rejects guests (401) and non-owners (403) across Plugins, Private Assets, and Text Garden', async () => {
+  const emptyDb = {
+    prepare: () => ({
+      bind: () => ({ first: async () => null, run: async () => ({ meta: { changes: 0 } }) }),
+      first: async () => ({ owner_google_sub: 'sub-owner' })
+    })
+  };
+  const guestEnv = { DB: emptyDb, ASSETS: { fetch: async () => new Response('ok') } };
+  const userEnv = { DB: makeMockAuthDb({ isOwner: false }), ASSETS: { fetch: async () => new Response('ok') } };
+
+  const endpoints = [
+    [pluginsCatalogGet, 'https://rog-aistudio-labs.pages.dev/api/plugins/catalog'],
+    [pluginsDownloadGet, 'https://rog-aistudio-labs.pages.dev/api/plugins/download?id=rivalfx-jsx'],
+    [pluginsDownloadGet, 'https://rog-aistudio-labs.pages.dev/api/plugins/download?id=effectcraft-ffx'],
+    [privateAssetsGate, 'https://rog-aistudio-labs.pages.dev/private-assets/rivalfx/RivalFX%20Studio.jsx'],
+    [textGardenRoot, 'https://rog-aistudio-labs.pages.dev/text-garden'],
+    [textGardenCatchAll, 'https://rog-aistudio-labs.pages.dev/text-garden/index.html'],
+    [textGardenCatchAll, 'https://rog-aistudio-labs.pages.dev/text-garden/js/app.js']
+  ];
+
+  for (const [handler, url] of endpoints) {
+    const guestRes = await handler({ request: new Request(url, { method: 'GET' }), env: guestEnv });
+    assert.equal(guestRes.status, 401, `Guest must get 401 on ${url}`);
+
+    const userRes = await handler({
+      request: new Request(url, { method: 'GET', headers: { Cookie: '__Host-rogai_session=user-token-123' } }),
+      env: userEnv
+    });
+    assert.equal(userRes.status, 403, `Non-owner user must get 403 on ${url}`);
+  }
+});
+
+test('v9.0 Verified Owner (is_owner = 1) can access Plugins Catalog, RivalFX .jsx, EffectCraft FFX, and Text Garden with SAMEORIGIN CSP', async () => {
+  const jsxBytes = fs.readFileSync(path.join(ROOT, 'private-assets/rivalfx/RivalFX Studio.jsx'));
+  const catBytes = fs.readFileSync(path.join(ROOT, 'private-assets/rivalfx/catalog.json'));
+  const tgHtml = fs.readFileSync(path.join(ROOT, 'text-garden/index.html'));
+
+  const ownerEnv = {
+    DB: makeMockAuthDb({ isOwner: true }),
+    ASSETS: {
+      async fetch(req) {
+        const u = new URL(typeof req === 'string' ? req : req.url);
+        if (u.pathname.includes('RivalFX')) return new Response(jsxBytes, { status: 200 });
+        if (u.pathname.includes('catalog.json')) return new Response(catBytes, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        if (u.pathname.includes('/text-garden/index.html')) return new Response(tgHtml, { status: 200, headers: { 'Content-Type': 'text/html' } });
+        return new Response('Not found', { status: 404 });
+      }
+    }
+  };
+  const ownerHeaders = { Cookie: '__Host-rogai_session=owner-token-123' };
+
+  const catRes = await pluginsCatalogGet({
+    request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/catalog', { headers: ownerHeaders }),
+    env: ownerEnv
+  });
+  assert.equal(catRes.status, 200);
+  const catJson = await catRes.json();
+  assert.equal(catJson.is_owner, 1);
+  assert.equal(catJson.plugins.length, 2);
+
+  const dlRival = await pluginsDownloadGet({
+    request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/download?id=rivalfx-jsx', { headers: ownerHeaders }),
+    env: ownerEnv
+  });
+  assert.equal(dlRival.status, 200);
+  assert.ok((dlRival.headers.get('Content-Disposition') || '').includes('RivalFX Studio.jsx'));
+
+  const dlEc = await pluginsDownloadGet({
+    request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/download?id=effectcraft-ffx', { headers: ownerHeaders }),
+    env: ownerEnv
+  });
+  assert.equal(dlEc.status, 302);
+  assert.ok((dlEc.headers.get('Location') || '').startsWith('https://'));
+
+  const tgRes = await textGardenCatchAll({
+    request: new Request('https://rog-aistudio-labs.pages.dev/text-garden/index.html', { headers: ownerHeaders }),
+    env: ownerEnv
+  });
+  assert.equal(tgRes.status, 200);
+  assert.equal(tgRes.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+  assert.ok((tgRes.headers.get('Content-Security-Policy') || '').includes("frame-ancestors 'self'"));
+});
+
+test('v9.0 Migration 0005, TypeBloom Studio deployment, Service Worker bypass, and secret-file exclusions are verified', () => {
+  const sql5 = fs.readFileSync(path.join(ROOT, 'migrations/0005_owner_vault.sql'), 'utf8');
+  assert.ok(sql5.includes('is_owner INTEGER NOT NULL DEFAULT 0'));
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.ok(sw.includes('/text-garden') && sw.includes('/private-assets/'));
+  for (const rel of ['text-garden/index.html', 'text-garden/styles.css', 'text-garden/js/app.js', 'text-garden/js/catalog.js', 'text-garden/js/engines.js', 'text-garden/js/glyphSampler.js', 'text-garden/js/mp4Exporter.js']) {
+    assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing TypeBloom file: ${rel}`);
+  }
+  assert.equal(fs.existsSync(path.join(ROOT, 'wrangler.toml')), false, 'wrangler.toml must be excluded');
+  assert.equal(fs.existsSync(path.join(ROOT, '.dev.vars')), false, '.dev.vars must be excluded');
+});

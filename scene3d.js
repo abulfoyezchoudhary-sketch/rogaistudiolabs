@@ -356,7 +356,7 @@ async function init3DScene() {
       dragState.lastX = e.clientX;
       dragState.lastY = e.clientY;
       dragZone.classList.add('dragging');
-      try { dragZone.setPointerCapture(e.pointerId); } catch {}
+      if (e.pointerType !== 'touch') { try { dragZone.setPointerCapture(e.pointerId); } catch {} }
     });
     window.addEventListener('pointermove', (e) => {
       if (!dragState.active) return;
@@ -553,13 +553,15 @@ async function init3DScene() {
           const p = self.progress;
           if (scrollProgressEl) scrollProgressEl.style.width = `${(p * 100).toFixed(1)}%`;
           if (scrollChapterEl) {
-            if (p < 0.14) scrollChapterEl.textContent = '00 · HERO';
-            else if (p < 0.30) scrollChapterEl.textContent = '01 · STACK';
-            else if (p < 0.48) scrollChapterEl.textContent = '02 · MODELS';
-            else if (p < 0.63) scrollChapterEl.textContent = '03 · WORKFLOW';
-            else if (p < 0.80) scrollChapterEl.textContent = '04 · STUDIO';
-            else if (p < 0.92) scrollChapterEl.textContent = '05 · REVIEWS';
-            else scrollChapterEl.textContent = '06 · SHIP IT';
+            if (p < 0.11) scrollChapterEl.textContent = '00 · HERO';
+            else if (p < 0.22) scrollChapterEl.textContent = '01 · STACK';
+            else if (p < 0.34) scrollChapterEl.textContent = '02 · MODELS';
+            else if (p < 0.45) scrollChapterEl.textContent = '03 · WORKFLOW';
+            else if (p < 0.59) scrollChapterEl.textContent = '04 · STUDIO';
+            else if (p < 0.72) scrollChapterEl.textContent = '05 · PLUGINS';
+            else if (p < 0.84) scrollChapterEl.textContent = '06 · TEXT GARDEN';
+            else if (p < 0.93) scrollChapterEl.textContent = '07 · FAQ';
+            else scrollChapterEl.textContent = '08 · SHIP IT';
           }
         },
       },
@@ -614,6 +616,7 @@ async function init3DScene() {
     const h = window.innerHeight;
     const mob = w <= 768;
     camera.aspect = w / h;
+    camera.fov = mob ? 38 : 35;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mob ? 1.5 : 2));
     renderer.setSize(w, h, false);

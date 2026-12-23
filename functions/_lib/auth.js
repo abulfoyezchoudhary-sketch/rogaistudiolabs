@@ -1,4 +1,4 @@
-// Database-backed persistent sessions, single-owner enforcement, and append-only audit logging
+// Database-backed persistent sessions, single-owner enforcement (is_owner = 1), and append-only audit logging
 
 import { randomToken, sha256Hex } from './crypto.js';
 import { buildCookie, isSecureRequest, jsonResponse, parseCookies } from './security.js';
@@ -63,34 +63,66 @@ export async function getAuthenticatedSession(request, env) {
   const tokenHash = await sha256Hex(rawToken);
   const nowIso = new Date().toISOString();
 
-  const row = await env.DB.prepare(
-    `SELECT
-       s.id AS session_id,
-       s.created_at AS session_created_at,
-       s.expires_at AS session_expires_at,
-       u.id AS user_id,
-       u.google_sub,
-       u.email,
-       u.display_name,
-       u.profile_image,
-       u.credit_balance,
-       u.account_status,
-       u.role
-     FROM sessions s
-     INNER JOIN users u ON u.id = s.user_id
-     WHERE s.session_token_hash = ?
-       AND s.revoked_at IS NULL
-       AND s.expires_at > ?
-       AND u.account_status = 'active'`
-  )
-    .bind(tokenHash, nowIso)
-    .first();
+  // Support both post-0005 (users.is_owner column present) and pre-0005 schemas cleanly
+  let row = null;
+  try {
+    row = await env.DB.prepare(
+      `SELECT
+         s.id AS session_id,
+         s.created_at AS session_created_at,
+         s.expires_at AS session_expires_at,
+         u.id AS user_id,
+         u.google_sub,
+         u.email,
+         u.display_name,
+         u.profile_image,
+         u.credit_balance,
+         u.account_status,
+         u.role,
+         u.is_owner
+       FROM sessions s
+       INNER JOIN users u ON u.id = s.user_id
+       WHERE s.session_token_hash = ?
+         AND s.revoked_at IS NULL
+         AND s.expires_at > ?
+         AND u.account_status = 'active'`
+    )
+      .bind(tokenHash, nowIso)
+      .first();
+  } catch {
+    row = await env.DB.prepare(
+      `SELECT
+         s.id AS session_id,
+         s.created_at AS session_created_at,
+         s.expires_at AS session_expires_at,
+         u.id AS user_id,
+         u.google_sub,
+         u.email,
+         u.display_name,
+         u.profile_image,
+         u.credit_balance,
+         u.account_status,
+         u.role
+       FROM sessions s
+       INNER JOIN users u ON u.id = s.user_id
+       WHERE s.session_token_hash = ?
+         AND s.revoked_at IS NULL
+         AND s.expires_at > ?
+         AND u.account_status = 'active'`
+    )
+      .bind(tokenHash, nowIso)
+      .first();
+  }
 
   if (!row) return null;
 
-  // Independently verify single-owner invariant against admin_settings.owner_google_sub
+  // Independently verify single-owner invariant against admin_settings.owner_google_sub AND is_owner = 1 / role = 'owner'
   const ownerRow = await env.DB.prepare('SELECT owner_google_sub FROM admin_settings WHERE id = 1').first();
-  const isOwner = Boolean(ownerRow && ownerRow.owner_google_sub === row.google_sub && row.role === 'owner');
+  const hasOwnerFlag =
+    typeof row.is_owner !== 'undefined' && row.is_owner !== null
+      ? Number(row.is_owner) === 1 || row.role === 'owner'
+      : row.role === 'owner';
+  const isOwner = Boolean(ownerRow && ownerRow.owner_google_sub === row.google_sub && hasOwnerFlag);
 
   await env.DB.prepare('UPDATE sessions SET last_used_at = ? WHERE id = ?').bind(nowIso, row.session_id).run();
 
@@ -105,7 +137,8 @@ export async function getAuthenticatedSession(request, env) {
       profileImage: row.profile_image,
       creditBalance: row.credit_balance,
       role: isOwner ? 'owner' : 'user',
-      isOwner
+      isOwner,
+      is_owner: isOwner ? 1 : 0
     }
   };
 }
@@ -124,10 +157,47 @@ export async function requireAuth(request, env) {
 export async function requireOwner(request, env) {
   const res = await requireAuth(request, env);
   if (res.error) return res;
-  if (!res.auth.user.isOwner) {
-    return { error: jsonResponse({ error: 'Forbidden. Owner privileges required.' }, 403) };
+  if (!res.auth.user.isOwner || res.auth.user.is_owner !== 1) {
+    return { error: jsonResponse({ error: 'Forbidden. Owner-only access (is_owner = 1) required.' }, 403) };
   }
   return res;
+}
+
+export function ownerDeniedHtmlResponse(status, title, detail) {
+  const safeStatus = status === 401 ? 401 : status === 503 ? 503 : 403;
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${title} — Rogaistudio AI</title>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b1324; color:#f8fafc; font-family:system-ui,-apple-system,sans-serif; padding:20px; }
+  .card { max-width:460px; width:100%; background:#111c2e; border:1px solid rgba(255,90,54,0.35); border-radius:20px; padding:28px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.45); }
+  .pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:5px 12px; border-radius:999px; background:rgba(255,90,54,0.16); color:#ff8a65; margin-bottom:14px; }
+  h1 { margin:0 0 10px; font-size:1.35rem; }
+  p { margin:0 0 20px; font-size:0.92rem; color:#94a3b8; line-height:1.55; }
+  a { display:inline-block; padding:11px 22px; border-radius:999px; background:#ff5a36; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="pill">HTTP ${safeStatus} · OWNER-ONLY VAULT</div>
+    <h1>${title}</h1>
+    <p>${detail}</p>
+    <a href="/#home">Return to Rogaistudio AI</a>
+  </div>
+</body>
+</html>`;
+  return new Response(html, {
+    status: safeStatus,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN'
+    }
+  });
 }
 
 export async function writeAuditLog(db, actorUserId, action, targetType, targetId = '', metadata = {}) {

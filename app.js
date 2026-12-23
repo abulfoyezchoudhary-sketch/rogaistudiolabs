@@ -154,6 +154,7 @@
       lockedAuthBtn.style.display = 'inline-flex';
     }
     renderHistory();
+    if (typeof renderOwnerVaultUI === 'function') renderOwnerVaultUI();
   }
 
   function renderCreditsModal() {
@@ -1157,12 +1158,291 @@
     // Start all GSAP/Lenis/Marquee/SplitText/Cursor animations IMMEDIATELY before network fetches
     try { initMotion(); } catch {}
     bindEvents();
+    bindV9VaultEvents();
     await Promise.all([refreshSession(), refreshModels()]);
     if (window.ScrollTrigger) {
       try { ScrollTrigger.refresh(); } catch {}
     }
     const params = new URLSearchParams(window.location.search);
     if (params.get('auth_error')) showToast('Sign-in failed (' + params.get('auth_error') + '). Please try again.');
+  }
+
+
+  // =========================================================================
+  // v9.0 OWNER-ONLY PLUGINS VAULT, ANIMATED EFFECTCRAFT GUIDE & TEXT GARDEN
+  // =========================================================================
+  let rivalfxCatalogCache = null;
+  let rivalfxActiveCategory = 'All';
+  let installStepIndex = 1;
+  let installStepTimer = null;
+
+  function isVerifiedOwner() {
+    return Boolean(
+      state.authenticated &&
+      state.user &&
+      (state.user.isOwner === true || Number(state.user.is_owner) === 1)
+    );
+  }
+
+  function renderOwnerVaultUI() {
+    const owner = isVerifiedOwner();
+
+    const pBadge = document.getElementById('pluginsAccessBadge');
+    const pLocked = document.getElementById('pluginsVaultLocked');
+    const pUnlocked = document.getElementById('pluginsVaultUnlocked');
+    const pReason = document.getElementById('pluginsLockedReason');
+
+    const tgBadge = document.getElementById('textGardenAccessBadge');
+    const tgLocked = document.getElementById('textGardenLocked');
+    const tgUnlocked = document.getElementById('textGardenUnlocked');
+    const tgReason = document.getElementById('textGardenLockedReason');
+    const tgFrame = document.getElementById('textGardenFrame');
+
+    if (owner) {
+      if (pBadge) { pBadge.textContent = '✓ Owner Verified (is_owner = 1)'; pBadge.className = 'vault-lock-pill is-unlocked'; }
+      if (pLocked) pLocked.hidden = true;
+      if (pUnlocked) pUnlocked.hidden = false;
+
+      if (tgBadge) { tgBadge.textContent = '✓ Owner Verified (is_owner = 1)'; tgBadge.className = 'vault-lock-pill is-unlocked'; }
+      if (tgLocked) tgLocked.hidden = true;
+      if (tgUnlocked) tgUnlocked.hidden = false;
+      if (tgFrame && !tgFrame.getAttribute('src')) {
+        tgFrame.setAttribute('src', '/text-garden/');
+      }
+    } else {
+      const signedInNonOwner = Boolean(state.authenticated && state.user && !owner);
+      if (pBadge) { pBadge.textContent = signedInNonOwner ? '⛔ 403 Owner-Only' : '🔒 Owner Locked'; pBadge.className = 'vault-lock-pill is-locked'; }
+      if (pLocked) pLocked.hidden = false;
+      if (pUnlocked) pUnlocked.hidden = true;
+      if (pReason) {
+        pReason.textContent = signedInNonOwner
+          ? 'Signed in as ' + state.user.email + ' (standard user). Only the verified Owner account (is_owner = 1) can download RivalFX Studio or EffectCraft FFX Edition.'
+          : 'Plugin downloads are strictly enforced on the server (is_owner = 1 via Google OIDC + D1 HttpOnly session). Sign in with the Owner Google account to unlock.';
+      }
+
+      if (tgBadge) { tgBadge.textContent = signedInNonOwner ? '⛔ 403 Owner-Only' : '🔒 Owner Locked'; tgBadge.className = 'vault-lock-pill is-locked'; }
+      if (tgLocked) tgLocked.hidden = false;
+      if (tgUnlocked) tgUnlocked.hidden = true;
+      if (tgFrame && tgFrame.getAttribute('src')) {
+        tgFrame.removeAttribute('src');
+      }
+      if (tgReason) {
+        tgReason.textContent = signedInNonOwner
+          ? 'Signed in as ' + state.user.email + ' (standard user). Text Garden (TypeBloom Studio) is strictly locked server-side to is_owner = 1.'
+          : 'Both the embedded workspace and direct /text-garden/ routes are protected server-side by Cloudflare Pages Functions (is_owner = 1). Sign in as Owner to open TypeBloom Studio.';
+      }
+    }
+  }
+
+  async function triggerOwnerPluginDownload(pluginId) {
+    if (!isVerifiedOwner()) {
+      showToast('Owner-only access (is_owner = 1) required.');
+      openModal('authModal');
+      return;
+    }
+    const isRival = pluginId === 'rivalfx-jsx';
+    const bar = document.getElementById(isRival ? 'dlBarRivalfx' : 'dlBarEffectcraft');
+    const statusEl = document.getElementById(isRival ? 'dlStatusRivalfx' : 'dlStatusEffectcraft');
+    if (bar) bar.style.width = '24%';
+    if (statusEl) statusEl.textContent = 'Verifying Owner session (is_owner = 1)...';
+
+    const dlUrl = '/api/plugins/download?id=' + encodeURIComponent(pluginId);
+
+    if (isRival) {
+      try {
+        const res = await fetch(dlUrl, { credentials: 'same-origin' });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          if (bar) bar.style.width = '0%';
+          if (statusEl) statusEl.textContent = 'Blocked (HTTP ' + res.status + ')';
+          showToast(err.error || 'Download blocked by server (' + res.status + ').');
+          return;
+        }
+        if (bar) bar.style.width = '78%';
+        if (statusEl) statusEl.textContent = 'Streaming RivalFX Studio.jsx...';
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = 'RivalFX Studio.jsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+        if (bar) bar.style.width = '100%';
+        if (statusEl) statusEl.textContent = '✓ Downloaded RivalFX Studio.jsx';
+        showToast('RivalFX Studio.jsx downloaded!');
+      } catch (e) {
+        if (bar) bar.style.width = '0%';
+        if (statusEl) statusEl.textContent = 'Download failed — retry';
+        showToast('Download error: ' + (e.message || 'Network issue'));
+      }
+    } else {
+      // EffectCraft FFX Edition (18.88 MB) — server verifies is_owner = 1 then streams or redirects
+      if (bar) bar.style.width = '68%';
+      if (statusEl) statusEl.textContent = 'Starting verified EffectCraft FFX Edition download...';
+      window.location.href = dlUrl;
+      setTimeout(() => {
+        if (bar) bar.style.width = '100%';
+        if (statusEl) statusEl.textContent = '✓ Download started (effectcraft-ffx-edition.zip)';
+      }, 900);
+    }
+  }
+
+  function renderRivalfxCatalog() {
+    const grid = document.getElementById('rivalfxEffectsGrid');
+    const pills = document.getElementById('rivalfxCategoryPills');
+    const countEl = document.getElementById('rivalfxCatCount');
+    const searchEl = document.getElementById('rivalfxSearchInput');
+    if (!grid || !rivalfxCatalogCache) return;
+
+    const effects = Array.isArray(rivalfxCatalogCache.effects) ? rivalfxCatalogCache.effects : [];
+    const cats = ['All', ...Array.from(new Set(effects.map((e) => e.category || 'General')))];
+
+    if (pills && !pills.childElementCount) {
+      pills.innerHTML = cats
+        .map((c) => '<button type="button" class="rivalfx-pill-btn' + (c === rivalfxActiveCategory ? ' active' : '') + '" data-rfx-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>')
+        .join('');
+      pills.querySelectorAll('.rivalfx-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          rivalfxActiveCategory = btn.getAttribute('data-rfx-cat') || 'All';
+          pills.querySelectorAll('.rivalfx-pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderRivalfxCatalog();
+        });
+      });
+    }
+
+    const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    const filtered = effects.filter((fx) => {
+      if (rivalfxActiveCategory !== 'All' && (fx.category || 'General') !== rivalfxActiveCategory) return false;
+      if (!q) return true;
+      return (
+        String(fx.name || '').toLowerCase().includes(q) ||
+        String(fx.category || '').toLowerCase().includes(q) ||
+        String(fx.description || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (countEl) countEl.textContent = 'Showing ' + filtered.length + ' of ' + effects.length + ' built-in effects';
+    grid.innerHTML = filtered
+      .slice(0, 60)
+      .map((fx) => '<div class="rivalfx-fx-item"><strong>' + escapeHtml(fx.name) + '</strong><span>' + escapeHtml(fx.category || '') + (fx.description ? ' — ' + escapeHtml(fx.description) : '') + '</span></div>')
+      .join('');
+  }
+
+  function setInstallStep(step) {
+    installStepIndex = ((step - 1 + 4) % 4) + 1;
+    document.querySelectorAll('.install-step-card').forEach((card) => {
+      const s = Number(card.getAttribute('data-anim-step'));
+      card.classList.toggle('is-active', s === installStepIndex);
+    });
+    const ind = document.getElementById('stepIndicatorText');
+    if (ind) ind.textContent = 'Step ' + installStepIndex + ' of 4 · EffectCraft Install Flow';
+  }
+
+  function bindV9VaultEvents() {
+    document.getElementById('pluginsOwnerSignInBtn')?.addEventListener('click', () => openModal('authModal'));
+    document.getElementById('textGardenOwnerSignInBtn')?.addEventListener('click', () => openModal('authModal'));
+
+    document.querySelectorAll('[data-plugin-download]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        triggerOwnerPluginDownload(btn.getAttribute('data-plugin-download'));
+      });
+    });
+
+    document.getElementById('openRivalfxCatalogBtn')?.addEventListener('click', async () => {
+      const panel = document.getElementById('rivalfxCatalogPanel');
+      if (!panel) return;
+      panel.hidden = false;
+      if (!rivalfxCatalogCache) {
+        try {
+          const data = await apiJson('/api/plugins/catalog');
+          rivalfxCatalogCache = data.rivalfxCatalog || { effects: [] };
+          renderRivalfxCatalog();
+        } catch (err) {
+          showToast(err.message || 'Owner access required to view catalog.');
+        }
+      } else {
+        renderRivalfxCatalog();
+      }
+    });
+
+    document.getElementById('closeRivalfxCatalogBtn')?.addEventListener('click', () => {
+      const panel = document.getElementById('rivalfxCatalogPanel');
+      if (panel) panel.hidden = true;
+    });
+
+    document.getElementById('rivalfxSearchInput')?.addEventListener('input', renderRivalfxCatalog);
+
+    // Install tabs (EffectCraft / AE Win / AE Mac)
+    document.querySelectorAll('.install-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-install-target');
+        document.querySelectorAll('.install-tab-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        document.querySelectorAll('.install-panel-body').forEach((p) => {
+          p.classList.toggle('active', p.id === 'installPanel-' + target);
+        });
+      });
+    });
+
+    // Animated EffectCraft steps controls
+    document.querySelectorAll('.install-step-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        if (installStepTimer) { clearInterval(installStepTimer); installStepTimer = null; }
+        setInstallStep(Number(card.getAttribute('data-anim-step')) || 1);
+      });
+    });
+    document.getElementById('stepPrevBtn')?.addEventListener('click', () => {
+      if (installStepTimer) { clearInterval(installStepTimer); installStepTimer = null; }
+      setInstallStep(installStepIndex - 1);
+    });
+    document.getElementById('stepNextBtn')?.addEventListener('click', () => {
+      if (installStepTimer) { clearInterval(installStepTimer); installStepTimer = null; }
+      setInstallStep(installStepIndex + 1);
+    });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      installStepTimer = setInterval(() => setInstallStep(installStepIndex + 1), 3800);
+    }
+
+    // Copy path buttons
+    document.querySelectorAll('.btn-copy-path').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-copy-path') || '';
+        copyToClipboard(p);
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        showToast('Install path copied to clipboard');
+      });
+    });
+
+    // Text Garden reload button
+    document.getElementById('tgReloadBtn')?.addEventListener('click', () => {
+      const f = document.getElementById('textGardenFrame');
+      if (f && isVerifiedOwner()) f.setAttribute('src', '/text-garden/?t=' + Date.now());
+    });
+
+    // Mobile chat sidebar drawer toggle
+    document.getElementById('chatSidebarToggle')?.addEventListener('click', () => {
+      const shell = document.getElementById('chatWorkspaceShell');
+      if (shell && window.innerWidth <= 768) {
+        shell.classList.toggle('sidebar-open-mobile');
+      }
+    });
+
+    // GSAP reveal animations for Plugins & Text Garden sections
+    if (window.gsap && window.ScrollTrigger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.from('.plugin-card', {
+        y: 30, opacity: 0, duration: 0.75, stagger: 0.14, ease: 'power3.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: '#plugins', start: 'top 82%', once: true }
+      });
+      gsap.from('.install-step-card', {
+        y: 24, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power2.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: '#installGuideSection', start: 'top 86%', once: true }
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

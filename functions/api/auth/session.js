@@ -45,7 +45,8 @@ export async function onRequestGet({ request, env }) {
       profileImage: auth.user.profileImage,
       creditBalance: auth.user.creditBalance,
       role: auth.user.role,
-      isOwner: auth.user.isOwner
+      isOwner: auth.user.isOwner,
+      is_owner: auth.user.isOwner ? 1 : 0
     },
     preferences: prefs,
     recentRuns: jobsRes.results || [],

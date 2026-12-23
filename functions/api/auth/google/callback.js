@@ -141,6 +141,7 @@ export async function onRequestGet({ request, env }) {
             .bind(profile.sub, user.id, nowIso),
           env.DB.prepare('UPDATE users SET role = ? WHERE id = ?').bind('owner', user.id)
         ]);
+        try { await env.DB.prepare('UPDATE users SET is_owner = 1 WHERE id = ?').bind(user.id).run(); } catch {}
         await writeAuditLog(env.DB, user.id, 'owner_bootstrapped', 'admin_settings', '1', { method: 'google_oidc' });
       } catch {
         // Concurrent owner claim prevented by PRIMARY KEY CHECK (id = 1)

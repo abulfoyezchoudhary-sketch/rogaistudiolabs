@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeBloom Studio — 18,000+ Floral, Anime, Cinema &amp; Sports Text Animations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+JP:wght@600;900&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="garden-shell">
+    <!-- Full-Bleed Live Interactive Canvas Stage (Type Garden-inspired) -->
+    <main class="stage-viewport" id="canvasWrapper">
+      <div class="canvas-stage-frame" id="canvasFrame">
+        <canvas id="mainCanvas" width="1280" height="720"></canvas>
+      </div>
+    </main>
+
+    <!-- Floating Top Navigation Bar -->
+    <header class="floating-topbar glass-panel">
+      <div class="brand-cluster">
+        <button id="btnToggleLibrary" class="pill-toggle active" title="Show / Hide 18,000+ Animation Library">
+          ☰ Library
+        </button>
+        <div class="brand-mark">
+          <span class="brand-flower" aria-hidden="true">✿</span>
+          <div class="brand-copy">
+            <h1>TypeBloom</h1>
+            <span class="count-pill" id="totalCountBadge">18,000 Animations</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-pills">
+        <div class="aspect-group" role="group" aria-label="Aspect Ratio">
+          <button class="aspect-btn active" data-aspect="16:9">16:9</button>
+          <button class="aspect-btn" data-aspect="9:16">9:16</button>
+          <button class="aspect-btn" data-aspect="1:1">1:1</button>
+        </div>
+        <button id="btnBgQuickToggle" class="pill-toggle" title="Toggle Background or Transparent">
+          ◩ With BG
+        </button>
+        <button id="btnReplay" class="pill-toggle" title="Replay animation from start">↺</button>
+        <button id="btnPlayPause" class="pill-toggle" title="Play / Pause">⏸</button>
+      </div>
+
+      <div class="action-cluster">
+        <button id="btnUnlimitedMix" class="btn-glass-accent" title="Generate an infinite unique style mix">
+          ✦ Unlimited Mix
+        </button>
+        <button id="btnToggleInspector" class="pill-toggle" title="Open Style Customizer">
+          ⚙ Customize
+        </button>
+        <button id="btnOpenExport" class="btn-glass-primary">
+          ⬇ Download MP4
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Left Drawer: 18,000+ Virtualized Animation Gallery -->
+    <aside class="floating-drawer drawer-left glass-panel open" id="libraryDrawer">
+      <div class="drawer-head">
+        <div class="search-wrap">
+          <span class="search-glyph">⌕</span>
+          <input id="searchInput" type="text" placeholder="Search 18,000+ (Marvel, SRK, RRR, Messi, Sakura...)" autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-btn" title="Clear search" hidden>×</button>
+        </div>
+
+        <div class="category-pills" id="categoryStrip"></div>
+
+        <div class="drawer-meta">
+          <span id="filteredCount">18,000 animations</span>
+          <label class="fav-check">
+            <input type="checkbox" id="favOnlyCheck" />
+            <span>★ Favorites</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="virtual-viewport" id="virtualViewport">
+        <div class="virtual-spacer" id="virtualSpacer"></div>
+        <div class="virtual-list" id="virtualList"></div>
+      </div>
+    </aside>
+
+    <!-- Floating Right Drawer: Unlimited Customizer -->
+    <aside class="floating-drawer drawer-right glass-panel" id="inspectorDrawer">
+      <div class="inspector-head">
+        <h3>Unlimited Customizer</h3>
+        <div class="inspector-head-actions">
+          <button id="btnResetControls" class="text-link">Reset</button>
+          <button id="btnCloseInspector" class="clear-btn static">×</button>
+        </div>
+      </div>
+
+      <div class="inspector-scroll">
+        <div class="control-block">
+          <label>Background Mode</label>
+          <div class="seg-grid" id="bgModeControl">
+            <button class="seg-btn active" data-bg="theme">With BG</button>
+            <button class="seg-btn" data-bg="transparent">Transparent</button>
+            <button class="seg-btn" data-bg="greenscreen">Green Screen</button>
+            <button class="seg-btn" data-bg="black">Pure Black</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label for="engineSelect">World / VFX Engine (18 Engines)</label>
+          <select id="engineSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <label for="motionSelect">Motion Choreography</label>
+          <select id="motionSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <label for="fontSelect">Typography</label>
+          <select id="fontSelect">
+            <option value="'Playfair Display', Georgia, serif">Playfair Display (Botanical Serif)</option>
+            <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond (Editorial)</option>
+            <option value="'Cinzel', Georgia, serif">Cinzel (Cinema / Marvel / Epic)</option>
+            <option value="'Noto Serif JP', serif">Noto Serif JP (Anime / Kanji)</option>
+            <option value="'Syne', sans-serif">Syne (Mass Action / Bold)</option>
+            <option value="'Outfit', sans-serif">Outfit (Modern Clean)</option>
+            <option value="'Space Grotesk', sans-serif">Space Grotesk (Sci-Fi / Cyber)</option>
+            <option value="'JetBrains Mono', monospace">JetBrains Mono (HUD / Matrix)</option>
+          </select>
+        </div>
+
+        <div class="control-block">
+          <label for="paletteSelect">Color Palette (42 Palettes)</label>
+          <select id="paletteSelect"></select>
+          <div class="swatch-bar" id="paletteSwatches"></div>
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderSize">Text Size</label>
+            <span id="valSize">100%</span>
+          </div>
+          <input type="range" id="sliderSize" min="50" max="160" value="100" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderSpeed">Animation Speed</label>
+            <span id="valSpeed">1.0×</span>
+          </div>
+          <input type="range" id="sliderSpeed" min="30" max="250" value="100" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderDensity">Flora / VFX Density</label>
+            <span id="valDensity">100%</span>
+          </div>
+          <input type="range" id="sliderDensity" min="25" max="220" value="100" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderGlow">Glow &amp; Bloom</label>
+            <span id="valGlow">65%</span>
+          </div>
+          <input type="range" id="sliderGlow" min="0" max="150" value="65" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderSeed">Variation Seed</label>
+            <button id="btnNewSeed" class="text-link">Shuffle 🎲</button>
+          </div>
+          <input type="range" id="sliderSeed" min="1" max="99999" value="1337" />
+        </div>
+
+        <div class="inspector-exports">
+          <button id="btnQuickPNG" class="btn-glass-secondary">Download PNG</button>
+          <button id="btnQuickSVG" class="btn-glass-secondary">Download SVG</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Floating Bottom Type Garden Dock -->
+    <footer class="floating-dock glass-panel">
+      <div class="dock-top">
+        <div class="active-badge">
+          <span class="cat-dot" id="activeCategoryTag">Floral &amp; Garden</span>
+          <strong id="activePresetName">Crimson Rose Vine Bloom</strong>
+          <span class="sub-code" id="activePresetSub">#00001 • Grow &amp; Bloom • Rose Noir</span>
+        </div>
+        <button id="btnFavoriteActive" class="fav-star-btn" title="Favorite this animation">☆</button>
+      </div>
+
+      <div class="dock-input-row">
+        <textarea id="userTextInput" rows="1" placeholder="Type anything to grow flowers, Marvel portals, RRR fire, Messi confetti... (Shift+Enter for new line)">TypeBloom</textarea>
+      </div>
+
+      <div class="dock-chips">
+        <button class="sample-chip" data-sample="TypeBloom">✿ TypeBloom</button>
+        <button class="sample-chip" data-sample="IRON MAN">⚡ IRON MAN</button>
+        <button class="sample-chip" data-sample="PATHAAN">🎬 PATHAAN</button>
+        <button class="sample-chip" data-sample="PUSHPA">🔥 PUSHPA</button>
+        <button class="sample-chip" data-sample="MESSI 10">⚽ MESSI 10</button>
+        <button class="sample-chip" data-sample="KOHLI 18">🏏 KOHLI 18</button>
+        <button class="sample-chip" data-sample="桜 SAKURA">🌸 桜 SAKURA</button>
+        <button class="sample-chip" data-sample="INTERSTELLAR">🌌 INTERSTELLAR</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-backdrop" id="exportModal" hidden>
+    <div class="modal-card glass-panel" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="modal-header">
+        <h3 id="exportModalTitle">Download Text Animation</h3>
+        <button id="btnCloseExport" class="clear-btn static">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="export-grid">
+          <div class="control-block full-span">
+            <label for="exportFormat">Export Format</label>
+            <select id="exportFormat">
+              <option value="mp4">MP4 Video (H.264 — With Background, CapCut / AE / Reels)</option>
+              <option value="webm-alpha">Transparent WebM (VP9 Alpha — True No-Background)</option>
+              <option value="mp4-green">MP4 Green Screen (Chroma Key — No-Background MP4)</option>
+              <option value="mp4-black">MP4 Pure Black (Screen / Add Blend Mode)</option>
+              <option value="png">High-Res PNG Still (With or Without Background)</option>
+            </select>
+          </div>
+
+          <div class="control-block">
+            <label for="exportBg">Background</label>
+            <select id="exportBg">
+              <option value="theme">With Style Background</option>
+              <option value="transparent">Without Background (Transparent)</option>
+              <option value="greenscreen">Chroma Green (#00FF00)</option>
+              <option value="black">Pure Black (#000000)</option>
+            </select>
+          </div>
+
+          <div class="control-block">
+            <label for="exportRes">Resolution</label>
+            <select id="exportRes">
+              <option value="720">720p HD (Fast)</option>
+              <option value="1080" selected>1080p Full HD</option>
+            </select>
+          </div>
+
+          <div class="control-block">
+            <label for="exportDuration">Duration</label>
+            <select id="exportDuration">
+              <option value="3">3 seconds</option>
+              <option value="5" selected>5 seconds</option>
+              <option value="8">8 seconds</option>
+              <option value="12">12 seconds</option>
+            </select>
+          </div>
+
+          <div class="control-block">
+            <label for="exportFps">Frame Rate</label>
+            <select id="exportFps">
+              <option value="30" selected>30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="export-note">
+          Renders 100% locally in your browser with zero watermark. Pick <strong>MP4 Video</strong> for instant sharing, or <strong>Transparent WebM / MP4 Green Screen</strong> to drop straight onto any video timeline without a background.
+        </div>
+
+        <div class="progress-wrap" id="exportProgressWrap" hidden>
+          <div class="progress-bar"><div class="progress-fill" id="exportProgressFill"></div></div>
+          <div class="progress-label" id="exportProgressLabel">Rendering frame 0 / 150...</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancelExport" class="btn-glass-secondary">Cancel</button>
+        <button id="btnStartExport" class="btn-glass-primary">Render &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/glyphSampler.js"></script>
+  <script src="js/engines.js"></script>
+  <script src="js/mp4Exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
