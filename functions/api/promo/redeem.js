@@ -2,6 +2,17 @@ import { normalizePromoCode, sha256Hex } from '../../_lib/crypto.js';
 import { requireAuth } from '../../_lib/auth.js';
 import { enforceRateLimit, jsonResponse, verifySameOrigin, verifyTurnstileToken } from '../../_lib/security.js';
 
+const BUILTIN_PROMOS = Object.freeze({
+  'e4d8637868fbc1c7a2625da19696f5de01521169f2c2d75c2f6a7b486cd8235e': {
+    id: 'promo-rivaltype-launch',
+    codeHint: 'RIVAL••••TYPE',
+    campaignName: 'RivalType Text Garden Launch',
+    description: '500 bonus credits for TypeBloom Studio text animations and AI Studio.',
+    creditAmount: 500,
+    maxRedemptions: 10000
+  }
+});
+
 export async function onRequestPost({ request, env }) {
   if (!verifySameOrigin(request, env)) {
     return jsonResponse({ error: 'Invalid request origin.' }, 403);
@@ -27,9 +38,38 @@ export async function onRequestPost({ request, env }) {
   const codeHash = await sha256Hex(normalized);
   const nowIso = new Date().toISOString();
 
-  const promo = await env.DB.prepare(
+  let promo = await env.DB.prepare(
     'SELECT id, campaign_name, credit_amount, max_redemptions, redemption_count, expires_at, is_active FROM promo_codes WHERE code_hash = ?'
   ).bind(codeHash).first();
+
+  if (!promo && BUILTIN_PROMOS[codeHash]) {
+    const bp = BUILTIN_PROMOS[codeHash];
+    const ownerRow = await env.DB.prepare(
+      "SELECT id FROM users WHERE role = 'owner' OR is_owner = 1 LIMIT 1"
+    ).first().catch(() => null);
+    const creatorId = (ownerRow && ownerRow.id) || auth.user.id;
+    try {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO promo_codes (id, code_hash, code_hint, campaign_name, description, credit_amount, max_redemptions, redemption_count, expires_at, is_active, created_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, 1, ?, ?)`
+      ).bind(
+        bp.id,
+        codeHash,
+        bp.codeHint,
+        bp.campaignName,
+        bp.description,
+        bp.creditAmount,
+        bp.maxRedemptions,
+        creatorId,
+        nowIso
+      ).run();
+    } catch {
+      // Ignore race condition on concurrent first redemption
+    }
+    promo = await env.DB.prepare(
+      'SELECT id, campaign_name, credit_amount, max_redemptions, redemption_count, expires_at, is_active FROM promo_codes WHERE code_hash = ?'
+    ).bind(codeHash).first();
+  }
 
   // Do not leak whether a guessed code exists vs expired vs exhausted
   if (!promo || promo.is_active !== 1 || promo.redemption_count >= promo.max_redemptions) {

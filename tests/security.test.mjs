@@ -765,11 +765,146 @@ test('v9.1 Verified Owner (is_owner = 1) accesses Plugins Catalog, RivalFX .jsx,
   assert.equal(tgRes.headers.get('X-Frame-Options'), 'SAMEORIGIN');
 });
 
-test('v9.1 Google Search Console verification file exists verbatim at root and TypeBloom 19,000+ Character Animations is deployed', () => {
+test('v9.2 Google Search Console verification file exists verbatim at root and TypeBloom Studio v3.5 Pro Mobile Arcade is deployed', () => {
   const gsc = fs.readFileSync(path.join(ROOT, 'google41aac2df2968243d.html'), 'utf8').trim();
   assert.equal(gsc, 'google-site-verification: google41aac2df2968243d.html');
   const tgHtml = fs.readFileSync(path.join(ROOT, 'text-garden/index.html'), 'utf8');
-  assert.ok(tgHtml.includes('19,000+'), 'TypeBloom Studio must be the upgraded 19,000+ Character Animations build');
+  assert.ok(tgHtml.includes('TypeBloom Studio v3.5') && tgHtml.includes('720 Pro Styles'), 'TypeBloom Studio v3.5 must be deployed in text-garden/index.html');
   assert.equal(fs.existsSync(path.join(ROOT, 'wrangler.toml')), false);
   assert.equal(fs.existsSync(path.join(ROOT, '.dev.vars')), false);
+});
+
+test('v9.2 Text Garden tiered credit pricing scales by animation complexity, avatar, resolution, and FPS', async () => {
+  const { computeBaseAnimationCredits, computeTextGardenExportCredits } = await import('../functions/_lib/text-garden-pricing.js');
+  // Base animation tiers
+  assert.equal(computeBaseAnimationCredits({ engine: 'motion', hasAvatar: false }), 2);
+  assert.equal(computeBaseAnimationCredits({ engine: 'neon', hasAvatar: false }), 2);
+  assert.equal(computeBaseAnimationCredits({ engine: 'fire', hasAvatar: false }), 3);
+  assert.equal(computeBaseAnimationCredits({ engine: 'half_floral', hasAvatar: false }), 4);
+  assert.equal(computeBaseAnimationCredits({ engine: 'floral', hasAvatar: false }), 5);
+  assert.equal(computeBaseAnimationCredits({ engine: 'bollywood', hasAvatar: true, inAnim: 'fade' }), 5);
+  assert.equal(computeBaseAnimationCredits({ engine: 'marvel', species: 1, hasAvatar: true }), 6);
+  assert.equal(computeBaseAnimationCredits({ engine: 'marvel', species: 0, hasAvatar: true }), 7);
+
+  // Size / Resolution / FPS scaling
+  const pngLight = computeTextGardenExportCredits({ engine: 'motion', format: 'png', resolution: 1080, fps: 30 });
+  assert.equal(pngLight.totalCredits, 2);
+
+  const hdSpidey = computeTextGardenExportCredits({ engine: 'marvel', species: 0, hasAvatar: true, format: 'mp4', resolution: 1080, fps: 30 });
+  assert.equal(hdSpidey.totalCredits, 9); // 7 base + 2 (1080p)
+
+  const ultraSpideyAlpha = computeTextGardenExportCredits({ engine: 'marvel', species: 0, hasAvatar: true, format: 'webm-alpha', resolution: 1080, fps: 60 });
+  assert.equal(ultraSpideyAlpha.totalCredits, 12); // 7 base + 2 (1080p) + 2 (60fps) + 1 (alpha)
+});
+
+test('v9.2 Server-side promo code rivaltype redeems 500 credits atomically, blocks duplicates, and never leaks in frontend', async () => {
+  const { onRequestPost: redeemPost } = await import('../functions/api/promo/redeem.js');
+  const { sha256Hex } = await import('../functions/_lib/crypto.js');
+
+  // Verify zero hardcoded promo code in frontend bundles
+  for (const rel of ['index.html', 'app.js', 'text-garden/index.html', 'text-garden/js/app.js']) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8').toLowerCase();
+    assert.ok(!content.includes('rivaltype'), `Frontend file ${rel} must not contain hardcoded promo code`);
+  }
+
+  // Mock D1 database supporting promo_codes, promo_redemptions, users, credit_ledger, rate_limits
+  const rawSessionToken = 'promo-test-session-token';
+  const sessionHash = await sha256Hex(rawSessionToken);
+  const state = {
+    users: new Map([['u-owner', { id: 'u-owner', email: 'owner@example.com', display_name: 'Owner', profile_image: '', credit_balance: 100, account_status: 'active', role: 'owner', is_owner: 1 }]]),
+    promos: new Map(),
+    redemptions: new Set(),
+    ledger: []
+  };
+
+  const mockDB = {
+    prepare(sql) {
+      return {
+        _binds: [],
+        bind(...args) { this._binds = args; return this; },
+        async first() {
+          if (sql.includes('FROM sessions s') && sql.includes('JOIN users u')) {
+            if (this._binds[0] !== sessionHash) return null;
+            const u = state.users.get('u-owner');
+            return { session_id: 's1', user_id: u.id, expires_at: new Date(Date.now() + 3600_000).toISOString(), revoked_at: null, ...u };
+          }
+          if (sql.includes('FROM rate_limits')) return null;
+          if (sql.includes('FROM promo_codes WHERE code_hash')) {
+            return state.promos.get(this._binds[0]) || null;
+          }
+          if (sql.includes('FROM users WHERE role =')) {
+            return { id: 'u-owner' };
+          }
+          if (sql.includes('FROM promo_redemptions WHERE promo_id')) {
+            return state.redemptions.has(`${this._binds[0]}:${this._binds[1]}`) ? { id: 'r1' } : null;
+          }
+          if (sql.includes('SELECT credit_balance FROM users WHERE id')) {
+            const u = state.users.get(this._binds[0]);
+            return u ? { credit_balance: u.credit_balance } : null;
+          }
+          return null;
+        },
+        async run() {
+          if (sql.includes('INSERT OR IGNORE INTO promo_codes')) {
+            const [id, code_hash, code_hint, campaign_name, description, credit_amount, max_redemptions] = this._binds;
+            if (!state.promos.has(code_hash)) {
+              state.promos.set(code_hash, { id, code_hash, code_hint, campaign_name, description, credit_amount, max_redemptions, redemption_count: 0, expires_at: null, is_active: 1 });
+            }
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes('UPDATE promo_codes SET redemption_count = redemption_count + 1')) {
+            const promoId = this._binds[0];
+            for (const p of state.promos.values()) {
+              if (p.id === promoId && p.is_active === 1 && p.redemption_count < p.max_redemptions) {
+                p.redemption_count += 1;
+                return { meta: { changes: 1 } };
+              }
+            }
+            return { meta: { changes: 0 } };
+          }
+          if (sql.includes('INSERT INTO promo_redemptions')) {
+            state.redemptions.add(`${this._binds[1]}:${this._binds[2]}`);
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes('UPDATE users SET credit_balance = credit_balance +')) {
+            const [amt, , uid] = this._binds;
+            state.users.get(uid).credit_balance += amt;
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes('INSERT INTO credit_ledger')) {
+            state.ledger.push(this._binds);
+            return { meta: { changes: 1 } };
+          }
+          return { meta: { changes: 1 } };
+        }
+      };
+    },
+    async batch(stmts) {
+      for (const s of stmts) await s.run();
+      return [];
+    }
+  };
+
+  const env = { DB: mockDB, APP_ORIGIN: 'https://rog-aistudio-labs.pages.dev' };
+  const makeReq = (code) => new Request('https://rog-aistudio-labs.pages.dev/api/promo/redeem', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://rog-aistudio-labs.pages.dev',
+      Cookie: `rogai_session=${rawSessionToken}`
+    },
+    body: JSON.stringify({ code })
+  });
+
+  // First redemption succeeds with +500 credits
+  const res1 = await redeemPost({ request: makeReq('rivaltype'), env });
+  assert.equal(res1.status, 200);
+  const data1 = await res1.json();
+  assert.equal(data1.ok, true);
+  assert.equal(data1.creditsAwarded, 500);
+  assert.equal(data1.creditBalance, 600);
+
+  // Duplicate redemption is blocked (409)
+  const res2 = await redeemPost({ request: makeReq('RIVALTYPE'), env });
+  assert.equal(res2.status, 409);
 });

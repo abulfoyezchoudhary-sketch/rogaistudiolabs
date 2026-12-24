@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogaistudio-ai-shell-v9.1';
+const CACHE_NAME = 'rogaistudio-ai-shell-v9.2';
 const SHELL_ASSETS = ['/', '/index.html', '/app.js?v=9.1', '/chat.js?v=8.1', '/task-engine.js?v=8.1', '/scene3d.js?v=8.1', '/rog-video-engine.js', '/manifest.json', '/logo.png', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {

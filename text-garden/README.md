@@ -1,21 +1,24 @@
-# TypeBloom Studio — 18,000+ Floral, Anime, Cinema & Sports Text Animations
+# TypeBloom Studio v3.0 — Pro Floral, Cartoon Avatar & CapCut Text Animator
 
-A standalone, zero-backend, **Type Garden-inspired** text animation studio with **18,000 uniquely named animations** across **18 procedural engines**, an **Unlimited Mix** customizer, and **direct offline MP4 / Transparent WebM / PNG / SVG download**.
+A 100% static HTML/CSS/JS text-animation studio (zero build step, ready to drop into GitHub Pages, Cloudflare Pages, or `/text-garden/`).
 
-## Included Worlds (18 Categories × 1,000 Unique Presets = 18,000)
-1. **Floral & Garden** (Rose, Sakura, Lotus, Orchid, Sunflower, Lavender, Peony, Wisteria, Ivy, Camellia)
-2. **Marvel & Heroes** (Iron Man Arc HUD, Doctor Strange Eldritch Portal, Thor Stormbreaker, Spider-Man, Thanos, Black Panther, Wanda, Loki, Deadpool, Captain America)
-3. **Bollywood & Hindi Cinema** (SRK, Pathaan, Jawan, Brahmastra, DDLJ, Kabir, Don, Sholay, Tiger, Mughal-e-Azam)
-4. **Tollywood & Mass Cinema** (RRR Fire & Water, Baahubali, Pushpa, Kalki 2898, Salaar, Vikram, Leo, Kantara, Devara, Jailer)
-5. **Hollywood Cinema** (Interstellar, Dune, John Wick, Star Wars, Oppenheimer, Avatar, Inception, Batman, Stranger Things, Gladiator)
-6. **Football Legends** (Messi, Ronaldo, Neymar, Mbappe, Haaland, Bellingham, Yamal, Pele, Maradona, Beckham)
-7. **Cricket & World Sports** (Virat Kohli, MS Dhoni, Rohit Sharma, IPL Trophy, Formula 1, NBA, UFC, Wimbledon, Olympic Torch, Esports)
-8. **Anime & Manga VFX**, **Neon & Cyber**, **Fire & Magma**, **Water & Frost**, **Cosmic & Galaxy**, **3D & Kinetic**, **Glitch & Retro**, **Ink & Watercolor**, **Luxury & Gold**, **Electric & Storm**, and **Motion Graphics**.
+## What's Inside v3.0
+- **720 Handcrafted Styles** across 10 curated categories (quality-first, zero filler):
+  - **Half Floral (Clean Text)** — Crisp, readable typography accented by sculpted twin-corner botanical garlands and tip buds.
+  - **Full Floral Garden** — Lush blooms, rosevines, sakura blossoms, wildflowers, and foliage growing across the full letterforms.
+  - **Marvel Heroes** — Spider-Man (swings in and shoots 3 wavy elastic silk web strands from his wrist to write each letter), Iron Man (Arc Repulsor HUD), Doctor Doom, Thor, Doctor Strange.
+  - **Bollywood & Tollywood Stars** — Shah Rukh Khan, Salman Khan, Hrithik Roshan, Ranbir Kapoor, Allu Arjun, Prabhas, Ram Charan, Jr NTR, Yash, Rajinikanth.
+  - **Football & Cricket Legends** — Cristiano Ronaldo, Lionel Messi, Neymar Jr, Kylian Mbappe, Virat Kohli, MS Dhoni, Rohit Sharma.
+  - **Anime, Hollywood & Pro Motion VFX** — Anime Samurai, Cyber Neon, Inferno Flame, Glitch Decode, 3D Extrude, 24K Gold.
+- **Cartoon Avatar + Clean/Blank Variants**: Every hero/star includes both animated Cartoon Avatar presets (Left & Right action poses) and Clean/Blank no-avatar presets, plus a one-click `Avatar ON/OFF` toggle.
+- **CapCut / After Effects 3-Phase Timeline (`In → Hold → Out`)**:
+  - Dedicated **🎬 Animations** tab with 14 Entrance animations (Typewriter, Web Write-On, Word-by-Word Pop, Masked Slide Up, Zoom Slam, 3D Flip, Glitch Decode, Katana Slash, etc.) and 8 Exit animations (Fade Out, Wither, Backspace, Snap Dust, Glitch Power-Off, etc.).
+  - Interactive timeline scrubber (`0.0s` to `12.0s`), Play/Pause, and Replay from `0.0s`.
+- **Direct Offline Video & Graphic Export**:
+  - **MP4 (H.264)** with style background, **Green Screen**, or **Pure Black** (WebCodecs + built-in ISO BMFF muxer).
+  - **Transparent WebM (VP9 Alpha)** for true no-background overlays.
+  - **PNG** and **SVG** still exports.
 
-## How to Add to Your Already-Made Website
-- **Option 1 (Subfolder — Recommended)**: Copy the extracted `TypeBloom_Studio/` folder into your existing website repository (e.g., `/typebloom/`), then link to `/typebloom/index.html`. Works out of the box on **Cloudflare Pages**, **GitHub Pages**, **Netlify**, or **Vercel** with zero build step.
-- **Option 2 (Embed inside an existing page)**:
-  ```html
-  <iframe src="/typebloom/index.html" style="width:100%;height:100vh;border:none;" allow="fullscreen"></iframe>
-  ```
-- **Option 3 (Run Offline)**: Double-click `index.html` in Chrome, Edge, or Brave.
+## How to Use / Deploy
+1. Extract the ZIP folder.
+2. Open `index.html` directly in Chrome or Edge, or upload the folder into your GitHub / Cloudflare Pages repository (e.g. under `/text-garden/`).

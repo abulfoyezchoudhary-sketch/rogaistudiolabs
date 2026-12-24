@@ -1,8 +1,8 @@
 /* ==========================================================================
-   TypeBloom Studio — Glyph Contour & Anchor Point Sampler
-   Samples any typed text (multi-line, Unicode, Emoji, CJK, Indic) into
-   exact edge points and interior points so stems, petals, flames, and
-   anime VFX grow directly out of the letterforms.
+   TypeBloom Studio v3.0 — Per-Character & Glyph Contour Sampler
+   Computes exact per-character coordinates (for Typewriter, Word-by-Word,
+   Elastic Bounce, Spider-Man Web-Writing, and AE/CapCut In/Out timelines)
+   plus sampled glyph contour points with outward normals.
    ========================================================================== */
 
 (function (global) {
@@ -20,11 +20,10 @@
     const maxLineChars = Math.max(...lines.map((l) => Math.max(l.length, 1)));
     const scaleFactor = (sizePct || 100) / 100;
 
-    // Fit font size dynamically to canvas width and line count
-    const baseByWidth = (width * 0.78) / Math.max(maxLineChars * 0.62, 2.4);
-    const baseByHeight = (height * 0.62) / Math.max(lines.length * 1.18, 1.15);
-    const fontSize = Math.max(36, Math.min(240, Math.min(baseByWidth, baseByHeight) * scaleFactor));
-    const lineHeight = fontSize * 1.16;
+    const baseByWidth = (width * 0.74) / Math.max(maxLineChars * 0.62, 2.4);
+    const baseByHeight = (height * 0.58) / Math.max(lines.length * 1.18, 1.15);
+    const fontSize = Math.max(36, Math.min(220, Math.min(baseByWidth, baseByHeight) * scaleFactor));
+    const lineHeight = fontSize * 1.18;
 
     ctx.font = `700 ${fontSize}px ${fontFamily}`;
     ctx.textAlign = 'center';
@@ -33,27 +32,73 @@
     const totalH = lines.length * lineHeight;
     const startY = height / 2 - totalH / 2 + lineHeight / 2;
 
-    const lineLayouts = lines.map((line, idx) => {
-      const y = startY + idx * lineHeight;
-      const metrics = ctx.measureText(line);
+    const chars = [];
+    let globalCharIdx = 0;
+    let globalWordIdx = 0;
+
+    const lineLayouts = lines.map((line, lineIdx) => {
+      const y = startY + lineIdx * lineHeight;
+      const fullWidth = ctx.measureText(line).width;
+      const startX = width / 2 - fullWidth / 2;
+
+      // Measure each character's exact center X for per-character animations
+      let cursorX = startX;
+      const glyphs = Array.from(line);
+      let inWord = false;
+
+      for (let g = 0; g < glyphs.length; g++) {
+        const ch = glyphs[g];
+        const cw = ctx.measureText(ch).width;
+        const isSpace = ch === ' ';
+        if (!isSpace && !inWord) {
+          inWord = true;
+          globalWordIdx++;
+        } else if (isSpace) {
+          inWord = false;
+        }
+        chars.push({
+          char: ch,
+          isSpace,
+          x: cursorX + cw / 2,
+          left: cursorX,
+          right: cursorX + cw,
+          y,
+          width: cw,
+          lineIdx,
+          charIdx: globalCharIdx,
+          wordIdx: Math.max(0, globalWordIdx - 1)
+        });
+        cursorX += cw;
+        globalCharIdx++;
+      }
+
       return {
         text: line,
         x: width / 2,
         y,
-        width: metrics.width
+        width: fullWidth,
+        left: startX,
+        right: startX + fullWidth
       };
     });
 
+    const totalChars = Math.max(1, chars.length);
+    const totalWords = Math.max(1, globalWordIdx);
+    const maxLineW = Math.max(...lineLayouts.map((l) => l.width), 80);
+
     return {
       lines: lineLayouts,
+      chars,
+      totalChars,
+      totalWords,
       fontSize,
       lineHeight,
       fontSpec: `700 ${fontSize}px ${fontFamily}`,
       bounds: {
-        minX: width / 2 - Math.max(...lineLayouts.map((l) => l.width)) / 2,
-        maxX: width / 2 + Math.max(...lineLayouts.map((l) => l.width)) / 2,
-        minY: startY - fontSize * 0.55,
-        maxY: startY + (lines.length - 1) * lineHeight + fontSize * 0.55
+        minX: width / 2 - maxLineW / 2,
+        maxX: width / 2 + maxLineW / 2,
+        minY: startY - fontSize * 0.54,
+        maxY: startY + (lines.length - 1) * lineHeight + fontSize * 0.54
       }
     };
   }
@@ -70,7 +115,6 @@
     offCtx.clearRect(0, 0, sampleW, sampleH);
     const layout = computeLayout(offCtx, text, width, height, fontFamily, sizePct);
 
-    // Draw scaled text onto offscreen sampler
     const sx = sampleW / width;
     const sy = sampleH / height;
     offCtx.save();
@@ -87,7 +131,6 @@
 
     const img = offCtx.getImageData(0, 0, sampleW, sampleH).data;
     const edgePoints = [];
-    const fillPoints = [];
     const step = 3;
 
     for (let y = step; y < sampleH - step; y += step) {
@@ -99,15 +142,13 @@
           const up = img[((y - step) * sampleW + x) * 4 + 3];
           const down = img[((y + step) * sampleW + x) * 4 + 3];
 
-          const worldX = x / sx;
-          const worldY = y / sy;
-          const progress = Math.max(0, Math.min(1, (worldX - layout.bounds.minX) / Math.max(1, layout.bounds.maxX - layout.bounds.minX)));
-
           if (left < 128 || right < 128 || up < 128 || down < 128) {
-            // Compute outward normal for natural stem/petal/flame direction
+            const worldX = x / sx;
+            const worldY = y / sy;
             let nx = (left < 128 ? -1 : 0) + (right < 128 ? 1 : 0);
             let ny = (up < 128 ? -1 : 0) + (down < 128 ? 1 : 0);
             const len = Math.hypot(nx, ny) || 1;
+            const progress = Math.max(0, Math.min(1, (worldX - layout.bounds.minX) / Math.max(1, layout.bounds.maxX - layout.bounds.minX)));
             edgePoints.push({
               x: worldX,
               y: worldY,
@@ -115,19 +156,13 @@
               ny: ny / len,
               progress
             });
-          } else if (((x + y) % 9) === 0) {
-            fillPoints.push({ x: worldX, y: worldY, progress });
           }
         }
       }
     }
 
     lastCacheKey = key;
-    lastResult = {
-      layout,
-      edgePoints,
-      fillPoints
-    };
+    lastResult = { layout, edgePoints };
     return lastResult;
   }
 

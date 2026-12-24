@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TypeBloom Studio — 19,000+ Floral, Half-Floral, Hero, Cinema &amp; Sports Animations</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TypeBloom Studio v3.5 — Pro Floral, Cartoon Avatar &amp; CapCut Text Animator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+JP:wght@600;900&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -11,6 +11,9 @@
 </head>
 <body>
   <div class="garden-shell">
+    <!-- Mobile Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
     <!-- Full-Bleed Live Interactive Canvas Stage -->
     <main class="stage-viewport" id="canvasWrapper">
       <div class="canvas-stage-frame" id="canvasFrame">
@@ -18,17 +21,17 @@
       </div>
     </main>
 
-    <!-- Floating Top Navigation Bar -->
+    <!-- Floating Top Navigation Bar (PC + Mobile Responsive) -->
     <header class="floating-topbar glass-panel">
       <div class="brand-cluster">
-        <button id="btnToggleLibrary" class="pill-toggle active" title="Show / Hide 19,000+ Animation Library">
-          ☰ Library
+        <button id="btnToggleLibrary" class="pill-toggle active" title="Show / Hide 720 Curated Styles">
+          ☰ Styles
         </button>
         <div class="brand-mark">
           <span class="brand-flower" aria-hidden="true">✿</span>
           <div class="brand-copy">
             <h1>TypeBloom</h1>
-            <span class="count-pill" id="totalCountBadge">19,000 Animations</span>
+            <span class="count-pill" id="totalCountBadge">720 Pro Styles</span>
           </div>
         </div>
       </div>
@@ -42,36 +45,44 @@
         <button id="btnBgQuickToggle" class="pill-toggle" title="Toggle Background or Transparent">
           ◩ With BG
         </button>
-        <button id="btnReplay" class="pill-toggle" title="Replay animation from start">↺</button>
-        <button id="btnPlayPause" class="pill-toggle" title="Play / Pause">⏸</button>
+        <button id="btnAvatarQuickToggle" class="pill-toggle active" title="Toggle Cartoon Avatar ON/OFF">
+          🧑 Avatar ON
+        </button>
       </div>
 
       <div class="action-cluster">
-        <button id="btnUnlimitedMix" class="btn-glass-accent" title="Generate an infinite unique style mix">
-          ✦ Unlimited Mix
+        <button id="btnCreditBalance" class="pill-toggle credit-pill" title="Your Rogaistudio Credits — Click to Redeem Promo Code">
+          ⚡ <span id="creditBalanceVal">--</span> cr
         </button>
-        <button id="btnToggleInspector" class="pill-toggle" title="Open Style Customizer">
-          ⚙ Customize
+        <button id="btnUnlimitedMix" class="btn-glass-accent" title="Randomize style & animation">
+          ✦ Mix
+        </button>
+        <button id="btnToggleInspector" class="pill-toggle active" title="Open Animations & Customizer">
+          🎬 Animations
         </button>
         <button id="btnOpenExport" class="btn-glass-primary">
-          ⬇ Download MP4
+          ⬇ Export MP4
         </button>
       </div>
     </header>
 
-    <!-- Floating Left Drawer: 19,000+ Virtualized Animation Gallery -->
+    <!-- Floating Left Drawer: 720 Handcrafted Curated Styles -->
     <aside class="floating-drawer drawer-left glass-panel open" id="libraryDrawer">
       <div class="drawer-head">
+        <div class="drawer-title-row">
+          <span class="drawer-title">720 Pro Styles</span>
+          <button id="btnCloseLibrary" class="drawer-close-btn" title="Close Styles Drawer">×</button>
+        </div>
         <div class="search-wrap">
           <span class="search-glyph">⌕</span>
-          <input id="searchInput" type="text" placeholder="Search Spider-Man, Iron Man, Doom, SRK, Ronaldo, Kohli, Half Floral..." autocomplete="off" />
+          <input id="searchInput" type="text" placeholder="Search Spider-Man, Half Floral, Thanos, SRK, Ronaldo, Kohli..." autocomplete="off" />
           <button id="clearSearchBtn" class="clear-btn" title="Clear search" hidden>×</button>
         </div>
 
         <div class="category-pills" id="categoryStrip"></div>
 
         <div class="drawer-meta">
-          <span id="filteredCount">19,000 animations</span>
+          <span id="filteredCount">720 styles</span>
           <label class="fav-check">
             <input type="checkbox" id="favOnlyCheck" />
             <span>★ Favorites</span>
@@ -85,17 +96,112 @@
       </div>
     </aside>
 
-    <!-- Floating Right Drawer: Unlimited Customizer -->
-    <aside class="floating-drawer drawer-right glass-panel" id="inspectorDrawer">
-      <div class="inspector-head">
-        <h3>Unlimited Customizer</h3>
-        <div class="inspector-head-actions">
-          <button id="btnResetControls" class="text-link">Reset</button>
-          <button id="btnCloseInspector" class="clear-btn static">×</button>
+    <!-- Floating Right Drawer: Pro CapCut/AE Animations Tab + Style/Avatar Tab -->
+    <aside class="floating-drawer drawer-right glass-panel open" id="inspectorDrawer">
+      <div class="inspector-top-row">
+        <div class="inspector-tabs">
+          <button class="tab-btn active" data-tab="anim">🎬 Animations</button>
+          <button class="tab-btn" data-tab="style">🎨 Style &amp; Avatar</button>
+        </div>
+        <button id="btnCloseInspector" class="drawer-close-btn" title="Close Animations Drawer">×</button>
+      </div>
+
+      <!-- TAB 1: DEDICATED ANIMATIONS SECTION (IN / HOLD / OUT TIMELINE) -->
+      <div class="inspector-scroll" id="tabAnim">
+        <div class="control-block">
+          <label>Quick Pro Presets</label>
+          <div class="anim-preset-strip">
+            <button type="button" class="anim-preset-chip" data-in="typewriter" data-out="backspace" data-indur="1.8" data-outdur="0.9">⌨️ Typewriter</button>
+            <button type="button" class="anim-preset-chip" data-in="webwrite" data-out="fadeout" data-indur="2.0" data-outdur="0.8">🕸️ Web Write</button>
+            <button type="button" class="anim-preset-chip" data-in="wordpop" data-out="zoomout" data-indur="1.5" data-outdur="0.7">⚡ CapCut Pop</button>
+            <button type="button" class="anim-preset-chip" data-in="slideup" data-out="slidedown" data-indur="1.4" data-outdur="0.8">🎬 Cinema</button>
+            <button type="button" class="anim-preset-chip" data-in="glitchdecode" data-out="glitchout" data-indur="1.6" data-outdur="0.7">👾 Glitch</button>
+            <button type="button" class="anim-preset-chip" data-in="slashin" data-out="snapdust" data-indur="1.5" data-outdur="1.0">⚔️ Slash</button>
+          </div>
+        </div>
+
+        <div class="phase-visualizer" aria-label="Timeline Phase Breakdown">
+          <div class="phase-seg phase-in" id="phaseInBar">IN</div>
+          <div class="phase-seg phase-hold" id="phaseHoldBar">HOLD</div>
+          <div class="phase-seg phase-out" id="phaseOutBar">OUT</div>
+        </div>
+
+        <div class="control-block">
+          <label for="inAnimSelect">In Animation (Entrance)</label>
+          <select id="inAnimSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderInDur">In Duration</label>
+            <span id="valInDur">1.8s</span>
+          </div>
+          <input type="range" id="sliderInDur" min="4" max="35" value="18" />
+        </div>
+
+        <div class="control-block">
+          <label for="outAnimSelect">Out Animation (Exit)</label>
+          <select id="outAnimSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderOutDur">Out Duration</label>
+            <span id="valOutDur">0.9s</span>
+          </div>
+          <input type="range" id="sliderOutDur" min="3" max="25" value="9" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderTotalDur">Total Video Length</label>
+            <span id="valTotalDur">5.0s</span>
+          </div>
+          <input type="range" id="sliderTotalDur" min="3" max="12" value="5" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-row">
+            <label for="sliderSpeed">Effect Speed</label>
+            <span id="valSpeed">1.0×</span>
+          </div>
+          <input type="range" id="sliderSpeed" min="40" max="220" value="100" />
+        </div>
+
+        <div class="timeline-info-box">
+          Your rendered MP4 / Transparent WebM video automatically plays the full <strong>In → Hold → Out</strong> timeline from 0.0s to end.
+        </div>
+
+        <div class="inspector-exports">
+          <button id="btnQuickPNG" class="btn-glass-secondary">PNG Frame</button>
+          <button id="btnQuickSVG" class="btn-glass-secondary">SVG Vector</button>
         </div>
       </div>
 
-      <div class="inspector-scroll">
+      <!-- TAB 2: STYLE & CARTOON AVATAR CUSTOMIZER -->
+      <div class="inspector-scroll" id="tabStyle" hidden>
+        <div class="control-block">
+          <label for="avatarSelect">Cartoon Avatar (43 Characters)</label>
+          <select id="avatarSelect"></select>
+        </div>
+
+        <div class="control-block">
+          <label>Avatar Position</label>
+          <div class="seg-grid" id="avatarPoseControl">
+            <button class="seg-btn active" data-pose="left">Left Action</button>
+            <button class="seg-btn" data-pose="right">Right Action</button>
+          </div>
+        </div>
+
+        <div class="control-block mobile-aspect-block">
+          <label>Canvas Ratio</label>
+          <div class="seg-grid three-col" id="mobileAspectControl">
+            <button class="seg-btn aspect-sync active" data-aspect="16:9">16:9</button>
+            <button class="seg-btn aspect-sync" data-aspect="9:16">9:16</button>
+            <button class="seg-btn aspect-sync" data-aspect="1:1">1:1</button>
+          </div>
+        </div>
+
         <div class="control-block">
           <label>Background Mode</label>
           <div class="seg-grid" id="bgModeControl">
@@ -107,31 +213,21 @@
         </div>
 
         <div class="control-block">
-          <label for="engineSelect">Style Engine (19 Engines)</label>
-          <select id="engineSelect"></select>
-        </div>
-
-        <div class="control-block">
-          <label for="motionSelect">Motion Choreography</label>
-          <select id="motionSelect"></select>
-        </div>
-
-        <div class="control-block">
           <label for="fontSelect">Typography</label>
           <select id="fontSelect">
-            <option value="'Playfair Display', Georgia, serif">Playfair Display (Botanical Serif)</option>
+            <option value="'Playfair Display', Georgia, serif">Playfair Display (Botanical)</option>
             <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond (Editorial)</option>
             <option value="'Cinzel', Georgia, serif">Cinzel (Cinema / Epic)</option>
             <option value="'Noto Serif JP', serif">Noto Serif JP (Anime / Kanji)</option>
-            <option value="'Syne', sans-serif">Syne (Mass Action / Bold)</option>
+            <option value="'Syne', sans-serif">Syne (Bold Display)</option>
             <option value="'Outfit', sans-serif">Outfit (Modern Clean)</option>
-            <option value="'Space Grotesk', sans-serif">Space Grotesk (Sci-Fi / Cyber)</option>
-            <option value="'JetBrains Mono', monospace">JetBrains Mono (HUD / Matrix)</option>
+            <option value="'Space Grotesk', sans-serif">Space Grotesk (Sci-Fi / HUD)</option>
+            <option value="'JetBrains Mono', monospace">JetBrains Mono (Code / Matrix)</option>
           </select>
         </div>
 
         <div class="control-block">
-          <label for="paletteSelect">Color Palette (44 Palettes)</label>
+          <label for="paletteSelect">Color Palette</label>
           <select id="paletteSelect"></select>
           <div class="swatch-bar" id="paletteSwatches"></div>
         </div>
@@ -141,15 +237,7 @@
             <label for="sliderSize">Text Size</label>
             <span id="valSize">100%</span>
           </div>
-          <input type="range" id="sliderSize" min="50" max="160" value="100" />
-        </div>
-
-        <div class="control-block">
-          <div class="slider-row">
-            <label for="sliderSpeed">Animation Speed</label>
-            <span id="valSpeed">1.0×</span>
-          </div>
-          <input type="range" id="sliderSpeed" min="30" max="250" value="100" />
+          <input type="range" id="sliderSize" min="50" max="155" value="100" />
         </div>
 
         <div class="control-block">
@@ -157,7 +245,7 @@
             <label for="sliderDensity">Flora / VFX Density</label>
             <span id="valDensity">100%</span>
           </div>
-          <input type="range" id="sliderDensity" min="20" max="220" value="100" />
+          <input type="range" id="sliderDensity" min="25" max="200" value="100" />
         </div>
 
         <div class="control-block">
@@ -167,130 +255,191 @@
           </div>
           <input type="range" id="sliderGlow" min="0" max="150" value="65" />
         </div>
-
-        <div class="control-block">
-          <div class="slider-row">
-            <label for="sliderSeed">Variation Seed</label>
-            <button id="btnNewSeed" class="text-link">Shuffle 🎲</button>
-          </div>
-          <input type="range" id="sliderSeed" min="1" max="99999" value="1337" />
-        </div>
-
-        <div class="inspector-exports">
-          <button id="btnQuickPNG" class="btn-glass-secondary">Download PNG</button>
-          <button id="btnQuickSVG" class="btn-glass-secondary">Download SVG</button>
-        </div>
       </div>
     </aside>
 
-    <!-- Floating Bottom Type Garden Dock -->
+    <!-- Floating Bottom Dock: Pro Timeline Scrubber + Live Type Garden Input -->
     <footer class="floating-dock glass-panel">
+      <div class="timeline-bar">
+        <button id="btnPlayPause" class="tl-btn" title="Play / Pause">⏸</button>
+        <button id="btnReplay" class="tl-btn" title="Replay from 0.0s">↺</button>
+        <input type="range" id="timelineScrubber" min="0" max="500" value="0" class="tl-scrubber" />
+        <span class="tl-timecode" id="timecodeLabel">0.0s / 5.0s</span>
+      </div>
+
       <div class="dock-top">
         <div class="active-badge">
-          <span class="cat-dot" id="activeCategoryTag">Full Floral</span>
-          <strong id="activePresetName">Crimson Rose Full Vine Bloom</strong>
-          <span class="sub-code" id="activePresetSub">#00001 • Grow &amp; Bloom • Rose Noir</span>
+          <span class="cat-dot" id="activeCategoryTag">Half Floral</span>
+          <strong id="activePresetName">Half-Floral Rose — Corner Garland</strong>
+          <span class="sub-code" id="activePresetSub">#001 • Typewriter → Wither</span>
         </div>
-        <button id="btnFavoriteActive" class="fav-star-btn" title="Favorite this animation">☆</button>
+        <button id="btnFavoriteActive" class="fav-star-btn" title="Favorite this style">☆</button>
       </div>
 
       <div class="dock-input-row">
-        <textarea id="userTextInput" rows="1" placeholder="Type anything to grow Half/Full Flowers, Spider-Man webs, Iron Man HUD, Ronaldo SIUUU, Kohli pyro...">TypeBloom</textarea>
+        <textarea id="userTextInput" rows="1" placeholder="Type anything to animate letter-by-letter...">TypeBloom</textarea>
       </div>
 
       <div class="dock-chips">
         <button class="sample-chip" data-sample="TypeBloom" data-cat="half_floral">🌸 Half Floral</button>
-        <button class="sample-chip" data-sample="SPIDER-MAN" data-subject="Spider-Man">🕸️ Spider-Man Web</button>
-        <button class="sample-chip" data-sample="IRON MAN" data-subject="Iron Man">⚡ Iron Man HUD</button>
-        <button class="sample-chip" data-sample="DOOM" data-subject="Doctor Doom">💚 Doctor Doom</button>
-        <button class="sample-chip" data-sample="SHAH RUKH" data-subject="Shah Rukh Khan">🎬 Shah Rukh Khan</button>
+        <button class="sample-chip" data-sample="SPIDER-MAN" data-subject="Spider-Man">🕸️ Spider-Man</button>
+        <button class="sample-chip" data-sample="IRON MAN" data-subject="Iron Man">⚡ Iron Man</button>
+        <button class="sample-chip" data-sample="THANOS" data-subject="Thanos">💎 Thanos</button>
+        <button class="sample-chip" data-sample="SHAH RUKH" data-subject="Shah Rukh Khan">🎬 SRK</button>
         <button class="sample-chip" data-sample="PUSHPA" data-subject="Allu Arjun">🔥 Allu Arjun</button>
         <button class="sample-chip" data-sample="RONALDO 7" data-subject="Cristiano Ronaldo">⚽ Ronaldo</button>
         <button class="sample-chip" data-sample="MESSI 10" data-subject="Lionel Messi">⚽ Messi</button>
-        <button class="sample-chip" data-sample="KOHLI 18" data-subject="Virat Kohli">🏏 Virat Kohli</button>
+        <button class="sample-chip" data-sample="KOHLI 18" data-subject="Virat Kohli">🏏 Kohli</button>
+        <button class="sample-chip" data-sample="BATMAN" data-subject="Batman">🦇 Batman</button>
       </div>
     </footer>
   </div>
 
-  <!-- Export Modal -->
+  <!-- Export Modal + Side Time-Pass Arcade (Tic-Tac-Toe & Neon Snake) -->
   <div class="modal-backdrop" id="exportModal" hidden>
-    <div class="modal-card glass-panel" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card modal-wide glass-panel" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
       <div class="modal-header">
-        <h3 id="exportModalTitle">Download Text Animation</h3>
+        <h3 id="exportModalTitle">Export Video (Full In → Hold → Out Timeline)</h3>
         <button id="btnCloseExport" class="clear-btn static">×</button>
       </div>
 
-      <div class="modal-body">
-        <div class="export-grid">
-          <div class="control-block full-span">
-            <label for="exportFormat">Export Format</label>
-            <select id="exportFormat">
-              <option value="mp4">MP4 Video (H.264 — With Background, CapCut / AE / Reels)</option>
-              <option value="webm-alpha">Transparent WebM (VP9 Alpha — True No-Background)</option>
-              <option value="mp4-green">MP4 Green Screen (Chroma Key — No-Background MP4)</option>
-              <option value="mp4-black">MP4 Pure Black (Screen / Add Blend Mode)</option>
-              <option value="png">High-Res PNG Still (With or Without Background)</option>
-            </select>
+      <div class="export-split-layout">
+        <!-- LEFT COLUMN: Export Settings & Progress -->
+        <div class="modal-body export-col-left">
+          <div class="export-grid">
+            <div class="control-block full-span">
+              <label for="exportFormat">Export Format</label>
+              <select id="exportFormat">
+                <option value="mp4">MP4 Video (H.264 — With Background, CapCut / AE / Reels)</option>
+                <option value="webm-alpha">Transparent WebM (VP9 Alpha — True No-Background)</option>
+                <option value="mp4-green">MP4 Green Screen (Chroma Key — No-Background MP4)</option>
+                <option value="mp4-black">MP4 Pure Black (Screen / Add Blend Mode)</option>
+                <option value="png">High-Res PNG Still (Current Frame)</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <label for="exportBg">Background</label>
+              <select id="exportBg">
+                <option value="theme">With Style Background</option>
+                <option value="transparent">Without Background (Transparent)</option>
+                <option value="greenscreen">Chroma Green (#00FF00)</option>
+                <option value="black">Pure Black (#000000)</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <label for="exportRes">Resolution</label>
+              <select id="exportRes">
+                <option value="720">720p HD (Fast)</option>
+                <option value="1080" selected>1080p Full HD</option>
+              </select>
+            </div>
+
+            <div class="control-block full-span">
+              <label for="exportFps">Frame Rate</label>
+              <select id="exportFps">
+                <option value="30" selected>30 fps (Smooth &amp; Fast)</option>
+                <option value="60">60 fps (Ultra Smooth)</option>
+              </select>
+            </div>
           </div>
 
-          <div class="control-block">
-            <label for="exportBg">Background</label>
-            <select id="exportBg">
-              <option value="theme">With Style Background</option>
-              <option value="transparent">Without Background (Transparent)</option>
-              <option value="greenscreen">Chroma Green (#00FF00)</option>
-              <option value="black">Pure Black (#000000)</option>
-            </select>
+          <div class="export-note">
+            Exports the exact timeline (<strong id="exportDurSummary">5.0s</strong>) with your <strong>In → Hold → Out</strong> animations, 100% offline in your browser. Play a quick game on the right while rendering!
           </div>
 
-          <div class="control-block">
-            <label for="exportRes">Resolution</label>
-            <select id="exportRes">
-              <option value="720">720p HD (Fast)</option>
-              <option value="1080" selected>1080p Full HD</option>
-            </select>
+          <div class="export-credit-box" id="exportCreditBox">
+            <div class="export-credit-row">
+              <span>Render Cost</span>
+              <strong id="exportCreditCost">4 Credits</strong>
+            </div>
+            <div class="export-credit-sub" id="exportCreditBreakdown">Base animation + resolution/FPS sizing</div>
+            <div class="export-credit-err" id="exportCreditErr" hidden></div>
           </div>
 
-          <div class="control-block">
-            <label for="exportDuration">Duration</label>
-            <select id="exportDuration">
-              <option value="3">3 seconds</option>
-              <option value="5" selected>5 seconds</option>
-              <option value="8">8 seconds</option>
-              <option value="12">12 seconds</option>
-            </select>
+          <div class="progress-wrap" id="exportProgressWrap" hidden>
+            <div class="progress-bar"><div class="progress-fill" id="exportProgressFill"></div></div>
+            <div class="progress-label" id="exportProgressLabel">Rendering frame 0 / 150...</div>
           </div>
 
-          <div class="control-block">
-            <label for="exportFps">Frame Rate</label>
-            <select id="exportFps">
-              <option value="30" selected>30 fps</option>
-              <option value="60">60 fps</option>
-            </select>
+          <div class="modal-footer-inline">
+            <button id="btnCancelExport" class="btn-glass-secondary">Cancel</button>
+            <button id="btnStartExport" class="btn-glass-primary">Render &amp; Download</button>
           </div>
         </div>
 
-        <div class="export-note">
-          Renders 100% locally in your browser with zero watermark. Pick <strong>MP4 Video</strong> for instant sharing, or <strong>Transparent WebM / MP4 Green Screen</strong> to drop straight onto any video timeline without a background.
-        </div>
+        <!-- RIGHT COLUMN: Time-Pass Mini-Games Sidebar (Tic-Tac-Toe & Snake) -->
+        <aside class="export-game-sidebar" aria-label="Export Time-Pass Mini-Games">
+          <div class="game-sidebar-head">
+            <span class="game-badge">🎮 Export Time-Pass</span>
+            <div class="game-tabs">
+              <button type="button" id="gameTabTtt" class="game-tab active">❌⭕ Tic-Tac-Toe</button>
+              <button type="button" id="gameTabSnake" class="game-tab">🐍 Snake</button>
+            </div>
+          </div>
 
-        <div class="progress-wrap" id="exportProgressWrap" hidden>
-          <div class="progress-bar"><div class="progress-fill" id="exportProgressFill"></div></div>
-          <div class="progress-label" id="exportProgressLabel">Rendering frame 0 / 150...</div>
-        </div>
-      </div>
+          <!-- Tic-Tac-Toe Pane -->
+          <div class="game-pane" id="paneTtt">
+            <div class="game-meta-row">
+              <span id="tttStatus">Your turn (X)</span>
+              <span id="tttScore" class="game-score">You 0 • Draw 0 • AI 0</span>
+            </div>
+            <div class="ttt-board" id="tttBoard"></div>
+            <button type="button" id="btnTttReset" class="btn-glass-secondary game-action-btn">↺ New Round</button>
+          </div>
 
-      <div class="modal-footer">
-        <button id="btnCancelExport" class="btn-glass-secondary">Cancel</button>
-        <button id="btnStartExport" class="btn-glass-primary">Render &amp; Download</button>
+          <!-- Neon Snake Pane -->
+          <div class="game-pane" id="paneSnake" hidden>
+            <div class="game-meta-row">
+              <span id="snakeScore" class="game-score">Score 0 • Best 0</span>
+              <button type="button" id="btnSnakeRestart" class="game-mini-btn">↺ Restart</button>
+            </div>
+            <div class="snake-stage">
+              <canvas id="snakeCanvas" width="224" height="224"></canvas>
+            </div>
+            <div class="snake-dpad" aria-label="Snake Touch Controls">
+              <button type="button" class="dpad-btn dpad-up" data-dir="up">▲</button>
+              <div class="dpad-mid">
+                <button type="button" class="dpad-btn" data-dir="left">◀</button>
+                <button type="button" class="dpad-btn" data-dir="down">▼</button>
+                <button type="button" class="dpad-btn" data-dir="right">▶</button>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   </div>
 
   <script src="js/catalog.js"></script>
   <script src="js/glyphSampler.js"></script>
+  <script src="js/avatars.js"></script>
   <script src="js/engines.js"></script>
   <script src="js/mp4Exporter.js"></script>
+  <script src="js/games.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- Promo Code Redemption Modal -->
+  <div class="modal-backdrop" id="promoModal" hidden>
+    <div class="modal-card glass-panel" role="dialog" aria-modal="true" aria-labelledby="promoModalTitle">
+      <div class="modal-header">
+        <h3 id="promoModalTitle">Redeem Credits Promo Code</h3>
+        <button id="btnClosePromo" class="clear-btn static" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="export-note">Current Balance: <strong id="promoCurrentBal">--</strong> credits. Enter your Rogaistudio promo code below to add credits to your account.</p>
+        <div class="control-block">
+          <label for="promoCodeInput">Promo Code</label>
+          <input id="promoCodeInput" type="text" placeholder="Enter promo code" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="export-credit-err" id="promoStatusMsg" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelPromo" class="pill-toggle" type="button">Close</button>
+        <button id="btnSubmitPromo" class="btn-glass-primary" type="button">Redeem Code</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
