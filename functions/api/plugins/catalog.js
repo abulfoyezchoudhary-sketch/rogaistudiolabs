@@ -28,12 +28,7 @@ export async function onRequestGet({ request, env }) {
         sizeLabel: '54 KB · ScriptUI Panel',
         downloadUrl: '/api/plugins/download?id=rivalfx-jsx',
         compatibility: ['EffectCraft', 'Adobe After Effects'],
-        effectCount: rivalfxCatalog && Array.isArray(rivalfxCatalog.effects) ? rivalfxCatalog.effects.length : 350,
-        highlights: [
-          '350+ built-in presets across 9 categories (Shakes, Twixtor, Deep Glow, Transitions, CC, Glitch, Text, Camera, Graph Curves)',
-          'Live Value & Speed Graph Editor with 49 curated curves + Flow CSS cubic-bezier',
-          'Universal .FFX / .XML / .AEP / .ECPROJ preset & batch folder importer'
-        ]
+        effectCount: rivalfxCatalog && Array.isArray(rivalfxCatalog.effects) ? rivalfxCatalog.effects.length : 350
       },
       {
         id: 'effectcraft-ffx',
@@ -42,12 +37,7 @@ export async function onRequestGet({ request, env }) {
         filename: 'effectcraft-ffx-edition.zip',
         sizeLabel: '18.88 MB · Full FFX Edition Package',
         downloadUrl: '/api/plugins/download?id=effectcraft-ffx',
-        compatibility: ['Windows 10/11 x64', 'After Effects .ffx Presets'],
-        highlights: [
-          'Native binary RIFX/Egg! .ffx preset importer with CTI retiming',
-          'Smart Third-Party Effect Mapper (S_Shake, Deep Glow, Trapcode Shine, RSMB)',
-          'Recursive .ffx + .ecpreset scanning & OS drag-and-drop + bundled Pro Graph Presets.jsx'
-        ]
+        compatibility: ['Windows 10/11 x64', 'After Effects .ffx Presets']
       }
     ],
     rivalfxCatalog

@@ -1,6 +1,4 @@
 // Strict Server-Side Owner-Only Gate for ALL /text-garden/* assets (HTML, CSS, JS)
-// Guests receive 401, non-owner users receive 403 — TypeBloom Studio files are never served without is_owner = 1.
-
 import { requireOwner, ownerDeniedHtmlResponse } from '../_lib/auth.js';
 
 export async function onRequest({ request, env }) {

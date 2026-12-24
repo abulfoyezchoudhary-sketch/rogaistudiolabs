@@ -1,6 +1,4 @@
 // Server-Side Owner-Only Plugin Download Endpoint (requires is_owner = 1)
-// Enforces Google OIDC + D1 single-owner HttpOnly session cookie before serving any plugin file or redirect.
-
 import { requireOwner, writeAuditLog } from '../../_lib/auth.js';
 import { jsonResponse } from '../../_lib/security.js';
 
@@ -42,7 +40,6 @@ export async function onRequestGet({ request, env }) {
       filename: 'effectcraft-ffx-edition.zip'
     }).catch(() => {});
 
-    // 1. Prefer owner-configured Cloudflare Pages secret/env URL (e.g. GitHub Release or R2 signed URL)
     const configuredUrl = env && env.EFFECTCRAFT_DOWNLOAD_URL ? String(env.EFFECTCRAFT_DOWNLOAD_URL).trim() : '';
     if (configuredUrl && /^https:\/\/.+/i.test(configuredUrl)) {
       return new Response(null, {
@@ -55,7 +52,6 @@ export async function onRequestGet({ request, env }) {
       });
     }
 
-    // 2. If the owner placed effectcraft-ffx-edition.zip into /private-assets/ (<= 25 MB CF Pages limit), stream it directly
     if (env && env.ASSETS) {
       try {
         const localZipUrl = new URL('/private-assets/effectcraft-ffx-edition.zip', url.origin);
@@ -74,7 +70,6 @@ export async function onRequestGet({ request, env }) {
       } catch {}
     }
 
-    // 3. Fallback: redirect verified owner (is_owner = 1) to private Google Drive download
     return new Response(null, {
       status: 302,
       headers: {

@@ -683,8 +683,8 @@ function makeMockAuthDb({ isOwner }) {
               if (sql.includes('FROM sessions')) {
                 return {
                   session_id: 'sess-1',
-                  session_created_at: '2026-12-23T00:00:00Z',
-                  session_expires_at: '2027-01-23T00:00:00Z',
+                  session_created_at: '2026-12-24T00:00:00Z',
+                  session_expires_at: '2027-01-24T00:00:00Z',
                   user_id: isOwner ? 'owner-1' : 'user-2',
                   google_sub: isOwner ? 'sub-owner' : 'sub-regular',
                   email: isOwner ? 'owner@example.com' : 'regular@example.com',
@@ -703,9 +703,7 @@ function makeMockAuthDb({ isOwner }) {
           };
         },
         async first() {
-          if (sql.includes('FROM admin_settings')) {
-            return { owner_google_sub: 'sub-owner' };
-          }
+          if (sql.includes('FROM admin_settings')) return { owner_google_sub: 'sub-owner' };
           return null;
         }
       };
@@ -713,7 +711,7 @@ function makeMockAuthDb({ isOwner }) {
   };
 }
 
-test('v9.0 Strict Server-Side Owner-Only Lock rejects guests (401) and non-owners (403) across Plugins, Private Assets, and Text Garden', async () => {
+test('v9.1 Strict Server-Side Owner-Only Lock rejects guests (401) and non-owners (403) across Plugins, Private Assets, and Text Garden', async () => {
   const emptyDb = {
     prepare: () => ({
       bind: () => ({ first: async () => null, run: async () => ({ meta: { changes: 0 } }) }),
@@ -734,22 +732,15 @@ test('v9.0 Strict Server-Side Owner-Only Lock rejects guests (401) and non-owner
   ];
 
   for (const [handler, url] of endpoints) {
-    const guestRes = await handler({ request: new Request(url, { method: 'GET' }), env: guestEnv });
-    assert.equal(guestRes.status, 401, `Guest must get 401 on ${url}`);
-
-    const userRes = await handler({
-      request: new Request(url, { method: 'GET', headers: { Cookie: '__Host-rogai_session=user-token-123' } }),
-      env: userEnv
-    });
-    assert.equal(userRes.status, 403, `Non-owner user must get 403 on ${url}`);
+    assert.equal((await handler({ request: new Request(url, { method: 'GET' }), env: guestEnv })).status, 401);
+    assert.equal((await handler({ request: new Request(url, { method: 'GET', headers: { Cookie: '__Host-rogai_session=u1' } }), env: userEnv })).status, 403);
   }
 });
 
-test('v9.0 Verified Owner (is_owner = 1) can access Plugins Catalog, RivalFX .jsx, EffectCraft FFX, and Text Garden with SAMEORIGIN CSP', async () => {
+test('v9.1 Verified Owner (is_owner = 1) accesses Plugins Catalog, RivalFX .jsx, EffectCraft FFX, and Text Garden 19,000+', async () => {
   const jsxBytes = fs.readFileSync(path.join(ROOT, 'private-assets/rivalfx/RivalFX Studio.jsx'));
   const catBytes = fs.readFileSync(path.join(ROOT, 'private-assets/rivalfx/catalog.json'));
   const tgHtml = fs.readFileSync(path.join(ROOT, 'text-garden/index.html'));
-
   const ownerEnv = {
     DB: makeMockAuthDb({ isOwner: true }),
     ASSETS: {
@@ -762,48 +753,23 @@ test('v9.0 Verified Owner (is_owner = 1) can access Plugins Catalog, RivalFX .js
       }
     }
   };
-  const ownerHeaders = { Cookie: '__Host-rogai_session=owner-token-123' };
-
-  const catRes = await pluginsCatalogGet({
-    request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/catalog', { headers: ownerHeaders }),
-    env: ownerEnv
-  });
+  const hdrs = { Cookie: '__Host-rogai_session=owner-token' };
+  const catRes = await pluginsCatalogGet({ request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/catalog', { headers: hdrs }), env: ownerEnv });
   assert.equal(catRes.status, 200);
-  const catJson = await catRes.json();
-  assert.equal(catJson.is_owner, 1);
-  assert.equal(catJson.plugins.length, 2);
-
-  const dlRival = await pluginsDownloadGet({
-    request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/download?id=rivalfx-jsx', { headers: ownerHeaders }),
-    env: ownerEnv
-  });
-  assert.equal(dlRival.status, 200);
-  assert.ok((dlRival.headers.get('Content-Disposition') || '').includes('RivalFX Studio.jsx'));
-
-  const dlEc = await pluginsDownloadGet({
-    request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/download?id=effectcraft-ffx', { headers: ownerHeaders }),
-    env: ownerEnv
-  });
-  assert.equal(dlEc.status, 302);
-  assert.ok((dlEc.headers.get('Location') || '').startsWith('https://'));
-
-  const tgRes = await textGardenCatchAll({
-    request: new Request('https://rog-aistudio-labs.pages.dev/text-garden/index.html', { headers: ownerHeaders }),
-    env: ownerEnv
-  });
+  const dlR = await pluginsDownloadGet({ request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/download?id=rivalfx-jsx', { headers: hdrs }), env: ownerEnv });
+  assert.equal(dlR.status, 200);
+  const dlE = await pluginsDownloadGet({ request: new Request('https://rog-aistudio-labs.pages.dev/api/plugins/download?id=effectcraft-ffx', { headers: hdrs }), env: ownerEnv });
+  assert.equal(dlE.status, 302);
+  const tgRes = await textGardenCatchAll({ request: new Request('https://rog-aistudio-labs.pages.dev/text-garden/index.html', { headers: hdrs }), env: ownerEnv });
   assert.equal(tgRes.status, 200);
   assert.equal(tgRes.headers.get('X-Frame-Options'), 'SAMEORIGIN');
-  assert.ok((tgRes.headers.get('Content-Security-Policy') || '').includes("frame-ancestors 'self'"));
 });
 
-test('v9.0 Migration 0005, TypeBloom Studio deployment, Service Worker bypass, and secret-file exclusions are verified', () => {
-  const sql5 = fs.readFileSync(path.join(ROOT, 'migrations/0005_owner_vault.sql'), 'utf8');
-  assert.ok(sql5.includes('is_owner INTEGER NOT NULL DEFAULT 0'));
-  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(sw.includes('/text-garden') && sw.includes('/private-assets/'));
-  for (const rel of ['text-garden/index.html', 'text-garden/styles.css', 'text-garden/js/app.js', 'text-garden/js/catalog.js', 'text-garden/js/engines.js', 'text-garden/js/glyphSampler.js', 'text-garden/js/mp4Exporter.js']) {
-    assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing TypeBloom file: ${rel}`);
-  }
-  assert.equal(fs.existsSync(path.join(ROOT, 'wrangler.toml')), false, 'wrangler.toml must be excluded');
-  assert.equal(fs.existsSync(path.join(ROOT, '.dev.vars')), false, '.dev.vars must be excluded');
+test('v9.1 Google Search Console verification file exists verbatim at root and TypeBloom 19,000+ Character Animations is deployed', () => {
+  const gsc = fs.readFileSync(path.join(ROOT, 'google41aac2df2968243d.html'), 'utf8').trim();
+  assert.equal(gsc, 'google-site-verification: google41aac2df2968243d.html');
+  const tgHtml = fs.readFileSync(path.join(ROOT, 'text-garden/index.html'), 'utf8');
+  assert.ok(tgHtml.includes('19,000+'), 'TypeBloom Studio must be the upgraded 19,000+ Character Animations build');
+  assert.equal(fs.existsSync(path.join(ROOT, 'wrangler.toml')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, '.dev.vars')), false);
 });

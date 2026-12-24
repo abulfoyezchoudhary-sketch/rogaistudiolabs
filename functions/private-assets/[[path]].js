@@ -1,6 +1,4 @@
 // Strict Server-Side Owner-Only Gate for /private-assets/*
-// Prevents any guest or non-owner from bypassing /api/plugins/download via direct static URLs.
-
 import { requireOwner } from '../_lib/auth.js';
 
 export async function onRequest({ request, env }) {

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'rogaistudio-ai-shell-v9.0';
-const SHELL_ASSETS = ['/', '/index.html', '/app.js?v=9.0', '/chat.js?v=8.1', '/task-engine.js?v=8.1', '/scene3d.js?v=8.1', '/rog-video-engine.js', '/manifest.json', '/logo.png', '/icon-192.png'];
+const CACHE_NAME = 'rogaistudio-ai-shell-v9.1';
+const SHELL_ASSETS = ['/', '/index.html', '/app.js?v=9.1', '/chat.js?v=8.1', '/task-engine.js?v=8.1', '/scene3d.js?v=8.1', '/rog-video-engine.js', '/manifest.json', '/logo.png', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_ASSETS)).catch(() => {}));
@@ -15,13 +15,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Never cache API responses or Owner-Only vault routes in Service Worker
   if (
     event.request.method !== 'GET' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/text-garden') ||
     url.pathname.startsWith('/private-assets/') ||
-    url.pathname.startsWith('/plugins/')
+    url.pathname.startsWith('/plugins/') ||
+    url.pathname === '/google41aac2df2968243d.html'
   ) {
     return;
   }

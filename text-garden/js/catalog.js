@@ -1,22 +1,23 @@
 /* ==========================================================================
-   TypeBloom Studio — 18,000+ Unique Named Text Animation Catalog
-   18 Bespoke Procedural Engines x 1,000 Unique Named Presets Each = 18,000
-   Includes Floral & Garden, Marvel, Bollywood, Tollywood, Hollywood,
-   Footballers, Cricket & World Sports, Anime & Manga, and 10 VFX Engines.
+   TypeBloom Studio — 19,000+ Unique Named Text Animation Catalog
+   Every character, actor, hero, and sports legend leads the preset name
+   (e.g. "Spider-Man — ...", "Shah Rukh Khan — ...", "Cristiano Ronaldo — ...")
+   and maps to its own bespoke procedural Canvas2D visual effect!
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
   const CATEGORIES = [
-    { id: 'all', label: 'All (18,000)', icon: '✦', engine: null },
-    { id: 'floral', label: 'Floral & Garden', icon: '🌹', engine: 'floral' },
-    { id: 'marvel', label: 'Marvel & Heroes', icon: '🛡️', engine: 'marvel' },
-    { id: 'bollywood', label: 'Bollywood & Hindi', icon: '🎬', engine: 'bollywood' },
-    { id: 'tollywood', label: 'Tollywood & Mass', icon: '🔥', engine: 'tollywood' },
-    { id: 'hollywood', label: 'Hollywood Cinema', icon: '🎥', engine: 'hollywood' },
-    { id: 'football', label: 'Football Legends', icon: '⚽', engine: 'football' },
-    { id: 'sports', label: 'Cricket & Sports', icon: '🏏', engine: 'sports' },
+    { id: 'all', label: 'All (19,000)', icon: '✦', engine: null },
+    { id: 'floral', label: 'Full Floral', icon: '🌹', engine: 'floral' },
+    { id: 'half_floral', label: 'Half Floral (Clean Text)', icon: '🌸', engine: 'half_floral' },
+    { id: 'marvel', label: 'Iron Man, Spider-Man & Heroes', icon: '🕸️', engine: 'marvel' },
+    { id: 'bollywood', label: 'SRK, Salman & Hindi Stars', icon: '🎬', engine: 'bollywood' },
+    { id: 'tollywood', label: 'Prabhas, Allu Arjun & South', icon: '🔥', engine: 'tollywood' },
+    { id: 'hollywood', label: 'Interstellar, Batman & Cinema', icon: '🎥', engine: 'hollywood' },
+    { id: 'football', label: 'Ronaldo, Messi & Football', icon: '⚽', engine: 'football' },
+    { id: 'sports', label: 'Kohli, Dhoni & World Sports', icon: '🏏', engine: 'sports' },
     { id: 'anime', label: 'Anime & Manga', icon: '⚔️', engine: 'anime' },
     { id: 'neon', label: 'Neon & Cyber', icon: '⚡', engine: 'neon' },
     { id: 'fire', label: 'Fire & Magma', icon: '🌋', engine: 'fire' },
@@ -87,76 +88,93 @@
     { id: 'ghibli-meadow', name: 'Meadow Daylight', bg: '#e8f4f8', bg2: '#d5ebd6', text: '#1b3022', primary: '#2b9348', secondary: '#ff758f', accent: '#f4a261' },
     { id: 'obsidian-chrome', name: 'Obsidian Chrome', bg: '#07080a', bg2: '#181b22', text: '#f8fafc', primary: '#94a3b8', secondary: '#e2e8f0', accent: '#38bdf8' },
     { id: 'amethyst-dream', name: 'Amethyst Dream', bg: '#0f071c', bg2: '#241042', text: '#faf5ff', primary: '#d946ef', secondary: '#f0abfc', accent: '#22d3ee' },
-    // 12 New Cinema & Sports Palettes
-    { id: 'stark-arc', name: 'Stark Arc HUD', bg: '#080406', bg2: '#24080c', text: '#fff7ed', primary: '#ef4444', secondary: '#38bdf8', accent: '#facc15' },
+    // Character, Cinema & Sports Palettes
+    { id: 'spidey-web', name: 'Spider-Man Web', bg: '#0b0a14', bg2: '#240b18', text: '#ffffff', primary: '#ef4444', secondary: '#e2e8f0', accent: '#3b82f6' },
+    { id: 'stark-arc', name: 'Iron Man Arc HUD', bg: '#080406', bg2: '#24080c', text: '#fff7ed', primary: '#ef4444', secondary: '#38bdf8', accent: '#facc15' },
+    { id: 'doom-latveria', name: 'Doctor Doom Emerald', bg: '#040d08', bg2: '#0a2618', text: '#e2e8f0', primary: '#10b981', secondary: '#94a3b8', accent: '#4ade80' },
     { id: 'eldritch-portal', name: 'Eldritch Portal', bg: '#090604', bg2: '#261406', text: '#fffbeb', primary: '#f97316', secondary: '#fde047', accent: '#fb923c' },
     { id: 'vibranium-pulse', name: 'Wakanda Vibranium', bg: '#080512', bg2: '#1e0e38', text: '#f5f3ff', primary: '#a855f7', secondary: '#e879f9', accent: '#38bdf8' },
-    { id: 'bollywood-royal', name: 'Bollywood Royal', bg: '#16060b', bg2: '#360c19', text: '#fef9c3', primary: '#f59e0b', secondary: '#fb7185', accent: '#fde047' },
-    { id: 'marigold-cinema', name: 'Marigold Premiere', bg: '#140b04', bg2: '#2e1906', text: '#fffbeb', primary: '#fb923c', secondary: '#facc15', accent: '#e11d48' },
-    { id: 'rrr-clash', name: 'RRR Fire & Water', bg: '#070912', bg2: '#1f1210', text: '#ffffff', primary: '#ff4d00', secondary: '#00b4ff', accent: '#ffd166' },
-    { id: 'pushpa-sandal', name: 'Red Sandalwood Fire', bg: '#0f0605', bg2: '#2e0d08', text: '#fff7ed', primary: '#dc2626', secondary: '#f59e0b', accent: '#fbbf24' },
-    { id: 'dune-spice', name: 'Arrakis Dune Spice', bg: '#140d07', bg2: '#332011', text: '#fef3c7', primary: '#d97706', secondary: '#fbbf24', accent: '#38bdf8' },
+    { id: 'bollywood-royal', name: 'Shahi Gold', bg: '#16060b', bg2: '#360c19', text: '#fef9c3', primary: '#f59e0b', secondary: '#fb7185', accent: '#fde047' },
+    { id: 'marigold-cinema', name: 'Marigold Bloom', bg: '#140b04', bg2: '#2e1906', text: '#fffbeb', primary: '#fb923c', secondary: '#facc15', accent: '#e11d48' },
+    { id: 'rrr-clash', name: 'Fire & Water', bg: '#070912', bg2: '#1f1210', text: '#ffffff', primary: '#ff4d00', secondary: '#00b4ff', accent: '#ffd166' },
+    { id: 'pushpa-sandal', name: 'Red Sandalwood', bg: '#0f0605', bg2: '#2e0d08', text: '#fff7ed', primary: '#dc2626', secondary: '#f59e0b', accent: '#fbbf24' },
+    { id: 'dune-spice', name: 'Arrakis Spice', bg: '#140d07', bg2: '#332011', text: '#fef3c7', primary: '#d97706', secondary: '#fbbf24', accent: '#38bdf8' },
     { id: 'pandora-bio', name: 'Pandora Biolume', bg: '#040a14', bg2: '#091f38', text: '#ecfeff', primary: '#06b6d4', secondary: '#c084fc', accent: '#34d399' },
     { id: 'worldcup-gold', name: 'World Cup Gold', bg: '#04120c', bg2: '#0c2e1f', text: '#fefce8', primary: '#facc15', secondary: '#38bdf8', accent: '#4ade80' },
     { id: 'stadium-pyro', name: 'Stadium Floodlight', bg: '#060a14', bg2: '#0f1c38', text: '#ffffff', primary: '#3b82f6', secondary: '#facc15', accent: '#ef4444' },
     { id: 'f1-apex', name: 'F1 Apex Red', bg: '#09090b', bg2: '#24080b', text: '#ffffff', primary: '#ef4444', secondary: '#f8fafc', accent: '#f59e0b' }
   ];
 
-  // 10 x 10 x 10 = 1,000 guaranteed-unique names per category (18 x 1,000 = 18,000 total!)
+  // For character/actor/player categories, `leadWithSubject: true` puts the person/character FIRST!
+  // Example: "Spider-Man — Crimson Web Stitch", "Shah Rukh Khan — Golden Arms Aura", "Cristiano Ronaldo — SIUUU Shockwave"
   const TAXONOMY = {
     floral: {
       adjectives: ['Crimson', 'Velvet', 'Dewdrop', 'Moonlit', 'Wild', 'Botanical', 'Gilded', 'Spring', 'Enchanted', 'Ivory'],
       subjects: ['Rose', 'Sakura', 'Lotus', 'Orchid', 'Sunflower', 'Lavender', 'Peony', 'Wisteria', 'Ivy', 'Camellia'],
-      styles: ['Vine Bloom', 'Stem Garden', 'Petal Drift', 'Thorn Crown', 'Leaf Canopy', 'Bud Sprout', 'Pollen Glow', 'Meadow Swirl', 'Garland Weave', 'Blossom Cascade'],
+      styles: ['Full Vine Bloom', 'Lush Stem Garden', 'Petal Drift', 'Thorn Crown', 'Leaf Canopy', 'Bud Sprout', 'Pollen Glow', 'Meadow Swirl', 'Garland Weave', 'Blossom Cascade'],
       palettes: ['rose-noir', 'paper-garden', 'sakura-dusk', 'moss-ivory', 'citrus-bloom', 'lavender-mist', 'sunflower-field', 'lotus-pond', 'blush-editorial', 'ghibli-meadow'],
       fonts: [0, 1, 2, 3],
       icon: '🌹'
     },
+    half_floral: {
+      adjectives: ['Subtle', 'Delicate', 'Minimal', 'Corner', 'Light', 'Airy', 'Pastel', 'Clean', 'Soft', 'Botanical'],
+      subjects: ['Rose', 'Sakura', 'Lotus', 'Orchid', 'Sunflower', 'Lavender', 'Peony', 'Wisteria', 'Fern', 'Camellia'],
+      styles: ['Half-Floral Trim', 'Edge Accent', 'Corner Vine', 'Top-Tip Bloom', 'Light Stem', 'Clear-Text Garland', 'Pressed Petal', 'Side Sprout', 'Delicate Bud', 'Whisper Leaf'],
+      palettes: ['paper-garden', 'blush-editorial', 'ghibli-meadow', 'rose-noir', 'sakura-dusk', 'lavender-mist', 'moss-ivory', 'lotus-pond'],
+      fonts: [0, 1, 5, 2],
+      icon: '🌸'
+    },
     marvel: {
-      adjectives: ['Stark', 'Asgardian', 'Multiverse', 'Wakandan', 'Infinity', 'Symbiote', 'Quantum', 'Scarlet', 'Avenger', 'Cosmic'],
-      subjects: ['Iron Man', 'Thor', 'Spider-Man', 'Doctor Strange', 'Thanos', 'Black Panther', 'Wanda', 'Loki', 'Deadpool', 'Captain America'],
-      styles: ['Arc HUD', 'Eldritch Portal', 'Stormbreaker Arc', 'Web Sling', 'Snap Dust', 'Vibranium Pulse', 'Chaos Hex', 'TVA Glitch', 'Shield Ricochet', 'Endgame Entrance'],
-      palettes: ['stark-arc', 'eldritch-portal', 'vibranium-pulse', 'thunder-zenitsu', 'akira-red', 'cobalt-plasma', 'imperial-gold'],
+      leadWithSubject: true,
+      subjects: ['Spider-Man', 'Iron Man', 'Doctor Doom', 'Thor', 'Doctor Strange', 'Thanos', 'Black Panther', 'Scarlet Witch', 'Loki', 'Deadpool'],
+      adjectives: ['Web-Sling', 'Mark-85', 'Latverian', 'Stormbreaker', 'Eldritch', 'Infinity', 'Vibranium', 'Chaos Hex', 'TVA Time', 'Katana'],
+      styles: ['Text Stitch', 'Arc HUD', 'Emerald Rune', 'Thunder Strike', 'Portal Sparks', 'Snap Dust', 'Claw Slash', 'Magic Tendril', 'Glitch Illusion', 'Comic Burst'],
+      subjectPalettes: ['spidey-web', 'stark-arc', 'doom-latveria', 'thunder-zenitsu', 'eldritch-portal', 'amethyst-dream', 'vibranium-pulse', 'akira-red', 'emerald-velvet', 'akira-red'],
       fonts: [2, 4, 6, 7],
-      icon: '🛡️'
+      icon: '🕸️'
     },
     bollywood: {
-      adjectives: ['Blockbuster', 'Royal', 'Retro 70s', 'Shahi', 'Pathaan', 'Astraverse', 'Mumbai', 'Desi', 'Dhamaka', 'Filmfare'],
-      subjects: ['SRK', 'Jawan', 'Brahmastra', 'DDLJ', 'Kabir', 'Don', 'Sholay', 'Tiger', 'Rocky', 'Mughal-e-Azam'],
-      styles: ['Spotlight Spread', 'Marigold Shower', 'Gold Marquee', 'Agni Reveal', 'Mass Entry', 'Action Flare', 'Mustard Petals', 'Crimson Grit', 'Red Carpet', 'Interval Slam'],
-      palettes: ['bollywood-royal', 'marigold-cinema', 'imperial-gold', 'crimson-ink', 'demon-flame', 'rose-noir'],
+      leadWithSubject: true,
+      subjects: ['Shah Rukh Khan', 'Salman Khan', 'Hrithik Roshan', 'Ranbir Kapoor', 'Akshay Kumar', 'Aamir Khan', 'Ranveer Singh', 'Amitabh Bachchan', 'Vicky Kaushal', 'Kartik Aaryan'],
+      adjectives: ['Iconic', 'Royal', 'Golden', 'Agni', 'Khiladi', 'Classic', 'Saffron', '70s Retro', 'Tactical', 'Haunted'],
+      styles: ['Arms Aura', 'Bracelet Glint', 'Chrome Wind', 'Astra Flame', 'Stunt Ring', 'Film Reel', 'Gulal Cloud', 'Marquee 3D', 'Radar Ember', 'Candle Mist'],
+      subjectPalettes: ['bollywood-royal', 'cobalt-plasma', 'obsidian-chrome', 'demon-flame', 'citrus-bloom', 'sumi-paper', 'marigold-cinema', 'imperial-gold', 'jade-bamboo', 'emerald-velvet'],
       fonts: [2, 0, 4, 5],
       icon: '🎬'
     },
     tollywood: {
-      adjectives: ['Mass', 'Pan-India', 'Mighty', 'Fiery', 'Rebel', 'Dynasty', 'Sandalwood', 'Charcoal', 'Roaring', 'Mythic'],
-      subjects: ['RRR', 'Baahubali', 'Pushpa', 'Kalki 2898', 'Salaar', 'Vikram', 'Leo', 'Kantara', 'Devara', 'Jailer'],
-      styles: ['Fire & Water', 'Wildfire Blaze', 'War Banner', 'Ash Storm', 'Divine Torch', 'Gold Mine Dust', 'LCU Neon Smoke', 'Slow-Mo Title', 'Chariot Rise', 'Thundering Intro'],
-      palettes: ['rrr-clash', 'pushpa-sandal', 'demon-flame', 'imperial-gold', 'solar-eclipse', 'obsidian-chrome'],
+      leadWithSubject: true,
+      subjects: ['Prabhas', 'Allu Arjun', 'Ram Charan', 'Jr NTR', 'Yash', 'Rajinikanth', 'Vijay', 'Kamal Haasan', 'Mahesh Babu', 'Rishab Shetty'],
+      adjectives: ['Colossal', 'Wildfire', 'Blazing', 'Tidal', '24K Gold', 'Superstar', 'LCU Frost', 'Tactical', 'Storm', 'Divine'],
+      styles: ['War Ash', 'Sandalwood Blaze', 'Fire Vortex', 'Ocean Surge', 'Mine Dust', 'Shades Glint', 'Smoke Shatter', 'Laser Grid', 'Lightning Aura', 'Fire Torch'],
+      subjectPalettes: ['obsidian-chrome', 'pushpa-sandal', 'demon-flame', 'water-breathing', 'imperial-gold', 'thunder-zenitsu', 'akira-red', 'crimson-ink', 'cobalt-plasma', 'solar-eclipse'],
       fonts: [2, 4, 5, 6],
       icon: '🔥'
     },
     hollywood: {
-      adjectives: ['IMAX', 'Oscar', 'Anamorphic', 'Noir', 'Sci-Fi', 'Galactic', 'Desert', 'Atomic', 'Continental', 'Cyber'],
-      subjects: ['Interstellar', 'Dune', 'John Wick', 'Star Wars', 'Oppenheimer', 'Avatar', 'Inception', 'Batman', 'Stranger Things', 'Gladiator'],
-      styles: ['Black Hole Ring', 'Spice Sandstorm', 'Lightsaber Sweep', 'Trinity Flash', 'Pandora Glow', 'City Fold', 'Neon Rain', 'Synth Title', 'Lens Flare', 'Trailer Reveal'],
-      palettes: ['dune-spice', 'pandora-bio', 'solar-eclipse', 'cyber-tokyo', 'obsidian-chrome', 'akira-red', 'imperial-gold'],
-      fonts: [2, 6, 4, 1],
+      leadWithSubject: true,
+      subjects: ['Interstellar', 'Batman', 'John Wick', 'Dune', 'Star Wars', 'Avatar', 'Oppenheimer', 'The Matrix', 'Inception', 'Stranger Things'],
+      adjectives: ['Gargantua', 'Gotham', 'Continental', 'Arrakis', 'Lightsaber', 'Pandora', 'Trinity', 'Digital', 'Folding', 'Upside-Down'],
+      styles: ['Black Hole Ring', 'Signal Rain', 'Neon Tracer', 'Spice Storm', 'Plasma Clash', 'Biolume Spores', 'Atomic Flash', 'Code Decode', 'Blueprint Grid', '80s Neon Tube'],
+      subjectPalettes: ['solar-eclipse', 'obsidian-chrome', 'cyber-tokyo', 'dune-spice', 'cobalt-plasma', 'pandora-bio', 'demon-flame', 'matrix-code', 'ice-crystal', 'akira-red'],
+      fonts: [2, 6, 4, 7],
       icon: '🎥'
     },
     football: {
-      adjectives: ['World Cup', 'Champions', 'Golden Boot', 'El Clasico', 'Samba', 'Galactico', 'Stadium', 'Matchday', 'Ballon dOr', 'Derby'],
-      subjects: ['Messi', 'Ronaldo', 'Neymar', 'Mbappe', 'Haaland', 'Bellingham', 'Yamal', 'Pele', 'Maradona', 'Beckham'],
-      styles: ['SIUUU Shockwave', 'Gold Confetti', 'Top-Bin Trail', 'Floodlight Sweep', 'Pitch Pyro', 'Free-Kick Curve', 'Hat-Trick Burst', 'Trophy Lift', 'Walkout Banner', 'Goal Explosion'],
-      palettes: ['worldcup-gold', 'stadium-pyro', 'emerald-velvet', 'imperial-gold', 'cobalt-plasma', 'f1-apex'],
+      leadWithSubject: true,
+      subjects: ['Cristiano Ronaldo', 'Lionel Messi', 'Neymar Jr', 'Kylian Mbappe', 'Erling Haaland', 'Jude Bellingham', 'Lamine Yamal', 'Pele', 'Diego Maradona', 'David Beckham'],
+      adjectives: ['SIUUU', 'World Cup', 'Samba', 'Supersonic', 'Viking', 'Bernabeu', 'Prodigy', '1970 Gold', 'Celestial', 'Free-Kick'],
+      styles: ['Shockwave Slam', 'Gold Confetti', 'Carnival Trail', 'Speed Blur', 'Frost Thunder', 'Spotlight Beam', 'Neon Dribble', 'Trophy Flare', 'Stadium Smoke', 'Curve Arc'],
+      subjectPalettes: ['imperial-gold', 'worldcup-gold', 'moss-ivory', 'stadium-pyro', 'ice-crystal', 'diamond-prism', 'f1-apex', 'sunflower-field', 'water-breathing', 'akira-red'],
       fonts: [4, 5, 6, 2],
       icon: '⚽'
     },
     sports: {
-      adjectives: ['Championship', 'Stadium', 'Olympic', 'Grand Prix', 'Playoff', 'Knockout', 'All-Star', 'Super Over', 'Victory', 'Pro-League'],
-      subjects: ['Virat Kohli', 'MS Dhoni', 'Rohit Sharma', 'IPL Trophy', 'Formula 1', 'NBA Slam', 'UFC Octagon', 'Wimbledon', 'Olympic Torch', 'Esports Arena'],
-      styles: ['Sixer Firework', 'Apex Speed Trail', 'Stadium Pyro', 'Gold Spark', 'Ring Spotlight', 'Flame Relay', 'Crowd Roar', 'Trophy Shine', 'MVP Intro', 'Finish Line'],
-      palettes: ['stadium-pyro', 'f1-apex', 'worldcup-gold', 'imperial-gold', 'demon-flame', 'cyber-tokyo'],
+      leadWithSubject: true,
+      subjects: ['Virat Kohli', 'MS Dhoni', 'Rohit Sharma', 'Sachin Tendulkar', 'Jasprit Bumrah', 'Lewis Hamilton', 'LeBron James', 'Roger Federer', 'Conor McGregor', 'Usain Bolt'],
+      adjectives: ['Chase-Master', 'Captain Cool', 'Hitman', 'Timeless', 'Yorker', 'Apex F1', 'King NBA', 'Wimbledon', 'Octagon', 'Lightning'],
+      styles: ['Sixer Pyro', 'Helicopter Spin', 'Pull-Shot Wave', 'Golden Sunbeam', 'Laser Stumps', 'Speed Streaks', 'Crown Slam', 'Grass Arc', 'Cage Sparks', 'Track Bolt'],
+      subjectPalettes: ['akira-red', 'stadium-pyro', 'cobalt-plasma', 'imperial-gold', 'cyber-tokyo', 'f1-apex', 'bollywood-royal', 'emerald-velvet', 'jade-bamboo', 'thunder-zenitsu'],
       fonts: [4, 5, 6, 2],
       icon: '🏏'
     },
@@ -261,36 +279,43 @@
     for (let c = 0; c < catKeys.length; c++) {
       const catId = catKeys[c];
       const tax = TAXONOMY[catId];
-      const adjLen = tax.adjectives.length;
       const subLen = tax.subjects.length;
+      const adjLen = tax.adjectives.length;
       const styLen = tax.styles.length;
 
-      for (let a = 0; a < adjLen; a++) {
-        for (let s = 0; s < subLen; s++) {
+      for (let s = 0; s < subLen; s++) {
+        for (let a = 0; a < adjLen; a++) {
           for (let k = 0; k < styLen; k++) {
-            const paletteId = tax.palettes[(a * 7 + s * 3 + k) % tax.palettes.length];
+            const paletteId = tax.subjectPalettes
+              ? tax.subjectPalettes[s % tax.subjectPalettes.length]
+              : tax.palettes[(a * 7 + s * 3 + k) % tax.palettes.length];
             const motionIdx = (a * 3 + s * 5 + k) % MOTIONS.length;
             const fontIdx = tax.fonts[(a + s + k) % tax.fonts.length];
-            const name = `${tax.adjectives[a]} ${tax.subjects[s]} ${tax.styles[k]}`;
+
+            // Put character/actor/player name FIRST when leadWithSubject is set!
+            const name = tax.leadWithSubject
+              ? `${tax.subjects[s]} — ${tax.adjectives[a]} ${tax.styles[k]}`
+              : `${tax.adjectives[a]} ${tax.subjects[s]} ${tax.styles[k]}`;
 
             list.push({
               id: globalIndex,
               code: `#${String(globalIndex).padStart(5, '0')}`,
               name,
-              searchKey: `${name} ${catId} ${MOTIONS[motionIdx].label} ${PALETTE_MAP[paletteId].name}`.toLowerCase(),
+              subject: tax.subjects[s],
+              searchKey: `${name} ${tax.subjects[s]} ${catId} ${MOTIONS[motionIdx].label} ${PALETTE_MAP[paletteId].name}`.toLowerCase(),
               category: catId,
               engine: catId,
               icon: tax.icon,
-              species: s,
+              species: s,        // Maps directly to bespoke character/actor/player/flower sub-engine!
               variant: k,
               intensity: a,
               motion: MOTIONS[motionIdx].id,
               motionLabel: MOTIONS[motionIdx].label,
               paletteId,
               font: FONTS[fontIdx],
-              density: 0.75 + ((a + s) % 6) * 0.14,
-              speed: 0.8 + ((k + a) % 5) * 0.12,
-              glow: 0.4 + ((s + k) % 6) * 0.14,
+              density: catId === 'half_floral' ? 0.45 + (a % 4) * 0.08 : 0.78 + ((a + s) % 5) * 0.14,
+              speed: 0.85 + ((k + a) % 5) * 0.12,
+              glow: 0.42 + ((s + k) % 6) * 0.13,
               seed: (globalIndex * 2654435761) >>> 0
             });
             globalIndex++;

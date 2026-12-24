@@ -1,6 +1,6 @@
 /* ==========================================================================
    TypeBloom Studio — Type Garden Floating-Glass UI Controller
-   18,000+ Virtualized Animations + Unlimited Mix + Offline MP4 / Transparent
+   19,000+ Virtualized Animations + Character-First Quick Jump + Offline MP4
    ========================================================================== */
 
 (function () {
@@ -229,7 +229,6 @@
   function initControls() {
     els.totalCountBadge.textContent = `${CATALOG.length.toLocaleString()} Animations`;
 
-    // Collapsible floating drawers (clean Type Garden Zen mode!)
     els.btnToggleLibrary.addEventListener('click', () => {
       const isOpen = els.libraryDrawer.classList.toggle('open');
       els.btnToggleLibrary.classList.toggle('active', isOpen);
@@ -245,7 +244,6 @@
       els.btnToggleInspector.classList.remove('active');
     });
 
-    // Category pills
     els.categoryStrip.innerHTML = CATEGORIES.map(
       (c) => `<button class="cat-pill${c.id === 'all' ? ' active' : ''}" data-cat="${c.id}">${c.icon} ${c.label}</button>`
     ).join('');
@@ -265,7 +263,6 @@
     els.motionSelect.innerHTML = MOTIONS.map((m) => `<option value="${m.id}">${m.label}</option>`).join('');
     els.paletteSelect.innerHTML = PALETTES.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
 
-    // Search
     let searchTimer = null;
     els.searchInput.addEventListener('input', () => {
       state.searchQuery = els.searchInput.value;
@@ -284,7 +281,6 @@
       filterCatalog();
     });
 
-    // Virtual list scroll & click
     els.virtualViewport.addEventListener('scroll', renderVirtualRows, { passive: true });
     els.virtualList.addEventListener('click', (e) => {
       const row = e.target.closest('.preset-row');
@@ -294,7 +290,6 @@
       if (found) selectPreset(found);
     });
 
-    // Aspect ratio buttons
     document.querySelectorAll('.aspect-group .aspect-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.aspect = btn.dataset.aspect;
@@ -303,40 +298,31 @@
       });
     });
 
-    // Live text input
     els.userTextInput.addEventListener('input', () => {
       state.text = els.userTextInput.value;
       state.time = Math.min(state.time, 0.35);
     });
 
-    // Smart sample chips that also jump to matching themed category!
-    const chipCategoryMap = {
-      'TypeBloom': 'floral',
-      'IRON MAN': 'marvel',
-      'PATHAAN': 'bollywood',
-      'PUSHPA': 'tollywood',
-      'MESSI 10': 'football',
-      'KOHLI 18': 'sports',
-      '桜 SAKURA': 'anime',
-      'INTERSTELLAR': 'hollywood'
-    };
-
+    // Character-specific quick chips jump directly to that exact character/actor/player!
     document.querySelectorAll('.dock-chips .sample-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const sample = chip.dataset.sample;
+        const targetSubject = chip.dataset.subject;
+        const targetCat = chip.dataset.cat;
         state.text = sample;
         els.userTextInput.value = sample;
-        const targetCat = chipCategoryMap[sample];
-        if (targetCat) {
-          const match = CATALOG.find((item) => item.category === targetCat);
-          if (match) selectPreset(match);
-        } else {
-          state.time = 0;
+
+        let match = null;
+        if (targetSubject) {
+          match = CATALOG.find((item) => item.subject === targetSubject);
+        } else if (targetCat) {
+          match = CATALOG.find((item) => item.category === targetCat);
         }
+        if (match) selectPreset(match);
+        else state.time = 0;
       });
     });
 
-    // Stage controls
     els.btnFavoriteActive.addEventListener('click', () => {
       const id = state.activePreset.id;
       if (state.favorites.has(id)) state.favorites.delete(id);
@@ -362,7 +348,6 @@
       syncInspectorUI();
     });
 
-    // Unlimited Mix
     els.btnUnlimitedMix.addEventListener('click', () => {
       const randPreset = CATALOG[Math.floor(Math.random() * CATALOG.length)];
       const randPalette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
@@ -377,7 +362,6 @@
       syncInspectorUI();
     });
 
-    // Inspector controls
     els.bgModeControl.addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn');
       if (!btn) return;
@@ -419,7 +403,6 @@
       window.TypeBloomExporter.exportSVG(els.mainCanvas, state.text, state, state.activePreset.name);
     });
 
-    // Export Modal
     const openModal = () => {
       els.exportBg.value = state.bgMode;
       els.exportFormat.value = state.bgMode === 'transparent' ? 'webm-alpha' : state.bgMode === 'greenscreen' ? 'mp4-green' : state.bgMode === 'black' ? 'mp4-black' : 'mp4';
@@ -497,7 +480,7 @@
   requestAnimationFrame(tick);
 })();
 
-// Auto-collapse library drawer on mobile phones so the live canvas stage is immediately visible
+// Auto-collapse library drawer on narrow phones so the live canvas stage is immediately visible
 if (typeof window !== 'undefined' && window.innerWidth <= 768) {
   const lib = document.getElementById('libraryDrawer');
   const btn = document.getElementById('btnToggleLibrary');

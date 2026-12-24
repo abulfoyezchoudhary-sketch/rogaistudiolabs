@@ -63,7 +63,6 @@ export async function getAuthenticatedSession(request, env) {
   const tokenHash = await sha256Hex(rawToken);
   const nowIso = new Date().toISOString();
 
-  // Support both post-0005 (users.is_owner column present) and pre-0005 schemas cleanly
   let row = null;
   try {
     row = await env.DB.prepare(
@@ -116,7 +115,6 @@ export async function getAuthenticatedSession(request, env) {
 
   if (!row) return null;
 
-  // Independently verify single-owner invariant against admin_settings.owner_google_sub AND is_owner = 1 / role = 'owner'
   const ownerRow = await env.DB.prepare('SELECT owner_google_sub FROM admin_settings WHERE id = 1').first();
   const hasOwnerFlag =
     typeof row.is_owner !== 'undefined' && row.is_owner !== null

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TypeBloom Studio — 18,000+ Floral, Anime, Cinema &amp; Sports Text Animations</title>
+  <title>TypeBloom Studio — 19,000+ Floral, Half-Floral, Hero, Cinema &amp; Sports Animations</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+JP:wght@600;900&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="garden-shell">
-    <!-- Full-Bleed Live Interactive Canvas Stage (Type Garden-inspired) -->
+    <!-- Full-Bleed Live Interactive Canvas Stage -->
     <main class="stage-viewport" id="canvasWrapper">
       <div class="canvas-stage-frame" id="canvasFrame">
         <canvas id="mainCanvas" width="1280" height="720"></canvas>
@@ -21,14 +21,14 @@
     <!-- Floating Top Navigation Bar -->
     <header class="floating-topbar glass-panel">
       <div class="brand-cluster">
-        <button id="btnToggleLibrary" class="pill-toggle active" title="Show / Hide 18,000+ Animation Library">
+        <button id="btnToggleLibrary" class="pill-toggle active" title="Show / Hide 19,000+ Animation Library">
           ☰ Library
         </button>
         <div class="brand-mark">
           <span class="brand-flower" aria-hidden="true">✿</span>
           <div class="brand-copy">
             <h1>TypeBloom</h1>
-            <span class="count-pill" id="totalCountBadge">18,000 Animations</span>
+            <span class="count-pill" id="totalCountBadge">19,000 Animations</span>
           </div>
         </div>
       </div>
@@ -59,19 +59,19 @@
       </div>
     </header>
 
-    <!-- Floating Left Drawer: 18,000+ Virtualized Animation Gallery -->
+    <!-- Floating Left Drawer: 19,000+ Virtualized Animation Gallery -->
     <aside class="floating-drawer drawer-left glass-panel open" id="libraryDrawer">
       <div class="drawer-head">
         <div class="search-wrap">
           <span class="search-glyph">⌕</span>
-          <input id="searchInput" type="text" placeholder="Search 18,000+ (Marvel, SRK, RRR, Messi, Sakura...)" autocomplete="off" />
+          <input id="searchInput" type="text" placeholder="Search Spider-Man, Iron Man, Doom, SRK, Ronaldo, Kohli, Half Floral..." autocomplete="off" />
           <button id="clearSearchBtn" class="clear-btn" title="Clear search" hidden>×</button>
         </div>
 
         <div class="category-pills" id="categoryStrip"></div>
 
         <div class="drawer-meta">
-          <span id="filteredCount">18,000 animations</span>
+          <span id="filteredCount">19,000 animations</span>
           <label class="fav-check">
             <input type="checkbox" id="favOnlyCheck" />
             <span>★ Favorites</span>
@@ -107,7 +107,7 @@
         </div>
 
         <div class="control-block">
-          <label for="engineSelect">World / VFX Engine (18 Engines)</label>
+          <label for="engineSelect">Style Engine (19 Engines)</label>
           <select id="engineSelect"></select>
         </div>
 
@@ -121,7 +121,7 @@
           <select id="fontSelect">
             <option value="'Playfair Display', Georgia, serif">Playfair Display (Botanical Serif)</option>
             <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond (Editorial)</option>
-            <option value="'Cinzel', Georgia, serif">Cinzel (Cinema / Marvel / Epic)</option>
+            <option value="'Cinzel', Georgia, serif">Cinzel (Cinema / Epic)</option>
             <option value="'Noto Serif JP', serif">Noto Serif JP (Anime / Kanji)</option>
             <option value="'Syne', sans-serif">Syne (Mass Action / Bold)</option>
             <option value="'Outfit', sans-serif">Outfit (Modern Clean)</option>
@@ -131,7 +131,7 @@
         </div>
 
         <div class="control-block">
-          <label for="paletteSelect">Color Palette (42 Palettes)</label>
+          <label for="paletteSelect">Color Palette (44 Palettes)</label>
           <select id="paletteSelect"></select>
           <div class="swatch-bar" id="paletteSwatches"></div>
         </div>
@@ -157,7 +157,7 @@
             <label for="sliderDensity">Flora / VFX Density</label>
             <span id="valDensity">100%</span>
           </div>
-          <input type="range" id="sliderDensity" min="25" max="220" value="100" />
+          <input type="range" id="sliderDensity" min="20" max="220" value="100" />
         </div>
 
         <div class="control-block">
@@ -187,26 +187,27 @@
     <footer class="floating-dock glass-panel">
       <div class="dock-top">
         <div class="active-badge">
-          <span class="cat-dot" id="activeCategoryTag">Floral &amp; Garden</span>
-          <strong id="activePresetName">Crimson Rose Vine Bloom</strong>
+          <span class="cat-dot" id="activeCategoryTag">Full Floral</span>
+          <strong id="activePresetName">Crimson Rose Full Vine Bloom</strong>
           <span class="sub-code" id="activePresetSub">#00001 • Grow &amp; Bloom • Rose Noir</span>
         </div>
         <button id="btnFavoriteActive" class="fav-star-btn" title="Favorite this animation">☆</button>
       </div>
 
       <div class="dock-input-row">
-        <textarea id="userTextInput" rows="1" placeholder="Type anything to grow flowers, Marvel portals, RRR fire, Messi confetti... (Shift+Enter for new line)">TypeBloom</textarea>
+        <textarea id="userTextInput" rows="1" placeholder="Type anything to grow Half/Full Flowers, Spider-Man webs, Iron Man HUD, Ronaldo SIUUU, Kohli pyro...">TypeBloom</textarea>
       </div>
 
       <div class="dock-chips">
-        <button class="sample-chip" data-sample="TypeBloom">✿ TypeBloom</button>
-        <button class="sample-chip" data-sample="IRON MAN">⚡ IRON MAN</button>
-        <button class="sample-chip" data-sample="PATHAAN">🎬 PATHAAN</button>
-        <button class="sample-chip" data-sample="PUSHPA">🔥 PUSHPA</button>
-        <button class="sample-chip" data-sample="MESSI 10">⚽ MESSI 10</button>
-        <button class="sample-chip" data-sample="KOHLI 18">🏏 KOHLI 18</button>
-        <button class="sample-chip" data-sample="桜 SAKURA">🌸 桜 SAKURA</button>
-        <button class="sample-chip" data-sample="INTERSTELLAR">🌌 INTERSTELLAR</button>
+        <button class="sample-chip" data-sample="TypeBloom" data-cat="half_floral">🌸 Half Floral</button>
+        <button class="sample-chip" data-sample="SPIDER-MAN" data-subject="Spider-Man">🕸️ Spider-Man Web</button>
+        <button class="sample-chip" data-sample="IRON MAN" data-subject="Iron Man">⚡ Iron Man HUD</button>
+        <button class="sample-chip" data-sample="DOOM" data-subject="Doctor Doom">💚 Doctor Doom</button>
+        <button class="sample-chip" data-sample="SHAH RUKH" data-subject="Shah Rukh Khan">🎬 Shah Rukh Khan</button>
+        <button class="sample-chip" data-sample="PUSHPA" data-subject="Allu Arjun">🔥 Allu Arjun</button>
+        <button class="sample-chip" data-sample="RONALDO 7" data-subject="Cristiano Ronaldo">⚽ Ronaldo</button>
+        <button class="sample-chip" data-sample="MESSI 10" data-subject="Lionel Messi">⚽ Messi</button>
+        <button class="sample-chip" data-sample="KOHLI 18" data-subject="Virat Kohli">🏏 Virat Kohli</button>
       </div>
     </footer>
   </div>
